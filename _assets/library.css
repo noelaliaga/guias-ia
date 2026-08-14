@@ -1,0 +1,925 @@
+/* ============================================================================
+   BIBLIOTECA — LENGUAJE DE DISEÑO COMPARTIDO                    v1.0 · 2026-08-13
+   ----------------------------------------------------------------------------
+   Esta hoja define lo que TODAS las guías comparten: tokens, rejilla, escala
+   tipográfica, navegación y los bloques modulares de contenido.
+
+   La personalidad de cada guía NO vive aquí. Vive en themes.css, activada por
+   el atributo `data-guia` del <body>.
+
+   Cómo se usa una guía:
+     <body data-guia="git">
+       <link rel="stylesheet" href="/_assets/library.css">
+       <link rel="stylesheet" href="/_assets/themes.css">
+
+   REGLAS QUE NO SE ROMPEN
+     · Contraste ≥ 4.5:1 en texto de cuerpo. Verificado, no estimado.
+     · El contenido se lee sin JavaScript. Las animaciones mejoran lo ya visible.
+     · prefers-reduced-motion se respeta en todo, scroll suave incluido.
+     · Ningún dato solo por color.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- TOKENS -- */
+:root{
+  /* Superficies. Escala de 4 pasos, del fondo a la superficie elevada. */
+  --bg:#0b0d10;
+  --bg-2:#0f1217;
+  --surface:#14181f;
+  --surface-2:#1a1f28;
+
+  /* Tinta. 3 pasos. --ink-3 verificado a 5.32:1 sobre --surface. */
+  --ink:#f3f5f7;
+  --ink-2:#a4adba;
+  --ink-3:#8a939f;
+
+  /* Trazo */
+  --line:rgba(255,255,255,.08);
+  --line-2:rgba(255,255,255,.14);
+  --line-3:rgba(255,255,255,.22);
+
+  /* Acento de la biblioteca. Constante en las 9 guías: es la marca. */
+  --accent:#5eead4;
+  --accent-ink:#0b0d10;
+
+  /* Acento temático. Lo sobrescribe cada tema. Por defecto = acento. */
+  --topic:#5eead4;
+  --topic-soft:rgba(94,234,212,.10);
+  --topic-line:rgba(94,234,212,.28);
+
+  /* Semánticos. Solo para significado, nunca decorativos. */
+  --danger:#fb7185;
+  --warn:#fbbf24;
+  --ok:#4ade80;
+
+  /* Tipografía */
+  --font-display:'Space Grotesk',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+
+  /* Escala modular 1.25. Fluida en los pasos altos. */
+  --t-xs:11px;
+  --t-sm:13px;
+  --t-base:16px;
+  --t-md:18px;
+  --t-lg:clamp(19px,2.2vw,22px);
+  --t-xl:clamp(22px,3.4vw,29px);
+  --t-2xl:clamp(28px,5.4vw,46px);
+
+  /* Espaciado. Un solo ritmo para toda la biblioteca. */
+  --s-1:4px;  --s-2:8px;  --s-3:12px; --s-4:16px;
+  --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px;
+  --s-9:clamp(56px,8vw,96px);
+
+  /* Geometría. Radios contenidos: ≥18px lee a consumer, no a herramienta. */
+  --r-sm:8px; --r:12px; --r-lg:16px;
+
+  /* Medidas */
+  --col:min(940px,100%);          /* columna de lectura, ancha a propósito */
+  --col-wide:min(1280px,100%);    /* sangrado: diagramas, tablas, momentos */
+  --rail:264px;                   /* índice lateral */
+  --nav-h:56px;
+
+  /* Movimiento */
+  --e-out:cubic-bezier(.2,.7,.2,1);
+  --t-fast:140ms;
+  --t-mid:260ms;
+
+  /* Capas. Escala semántica, nunca 9999. */
+  --z-rail:10; --z-nav:20; --z-progress:30; --z-skip:40;
+}
+
+/* ------------------------------------------------------------------ BASE -- */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:var(--t-base);
+  line-height:1.75;              /* texto claro sobre oscuro pide más aire */
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;             /* red de seguridad; el layout no debe necesitarla */
+}
+a{color:inherit}
+img,svg{max-width:100%;height:auto}
+::selection{background:rgba(94,234,212,.25);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+
+/* Tipografía base */
+h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:var(--t-2xl);font-weight:700;line-height:1.05}
+h2{font-size:var(--t-xl);font-weight:700;line-height:1.15;margin-bottom:var(--s-4)}
+h3{font-size:var(--t-lg);font-weight:600;line-height:1.25;margin:var(--s-5) 0 var(--s-2)}
+h4{font-size:var(--t-md);font-weight:600;margin:var(--s-4) 0 var(--s-2)}
+p{color:var(--ink-2);margin-bottom:var(--s-4);text-wrap:pretty;max-width:82ch}
+strong{color:var(--ink);font-weight:600}
+em{color:var(--ink);font-style:italic}
+ul,ol{color:var(--ink-2);margin:0 0 var(--s-4) var(--s-5);max-width:82ch}
+li{margin-bottom:var(--s-2)}
+li::marker{color:var(--ink-3)}
+code{font-family:var(--font-mono);font-size:.87em}
+:where(p,li,td) code{
+  color:var(--topic);background:var(--topic-soft);
+  border:1px solid var(--topic-line);border-radius:6px;padding:1px 6px;
+}
+hr{border:0;border-top:1px solid var(--line);margin:var(--s-7) 0}
+
+/* Accesibilidad */
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:var(--z-skip);
+  background:var(--surface);color:var(--ink);padding:var(--s-3) var(--s-5);
+  border:1px solid var(--line-2);border-radius:0 0 var(--r) 0;
+  font-family:var(--font-display);font-weight:600;
+}
+.skip:focus{left:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ------------------------------------------------------------- ESTRUCTURA -- */
+.progress{
+  position:fixed;inset-block-start:0;inset-inline-start:0;
+  height:2px;width:0;z-index:var(--z-progress);
+  background:var(--topic);opacity:.6;
+}
+
+.shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh}
+
+.rail{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-inline-end:1px solid var(--line);
+  background:rgba(11,13,16,.62);backdrop-filter:blur(10px);
+  padding:var(--s-5) var(--s-3);z-index:var(--z-rail);
+}
+.rail-brand{
+  display:flex;align-items:center;gap:var(--s-2);
+  font-family:var(--font-display);font-weight:600;font-size:var(--t-sm);
+  padding:0 var(--s-2);color:var(--ink);text-decoration:none;
+}
+.rail-brand .dot{width:7px;height:7px;border-radius:50%;background:var(--topic);flex-shrink:0}
+.rail-meta{
+  margin:var(--s-2) var(--s-2) var(--s-5);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+.rail-nav{display:flex;flex-direction:column;gap:1px}
+.rail-nav a{
+  display:flex;gap:var(--s-2);align-items:baseline;
+  padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);
+  text-decoration:none;color:var(--ink-2);font-size:var(--t-sm);
+  transition:background var(--t-fast),color var(--t-fast);
+}
+.rail-nav a:hover{background:var(--surface);color:var(--ink)}
+.rail-nav a[aria-current="true"]{background:var(--surface-2);color:var(--topic)}
+.rail-nav .n{font-family:var(--font-mono);font-size:10px;color:var(--ink-3);min-width:16px}
+.rail-nav a[aria-current="true"] .n{color:var(--topic)}
+.rail-back{
+  display:block;margin:var(--s-5) var(--s-2) 0;padding-top:var(--s-4);
+  border-top:1px solid var(--line);
+  font-size:var(--t-sm);color:var(--ink-3);text-decoration:none;
+  transition:color var(--t-fast);
+}
+.rail-back:hover{color:var(--topic)}
+
+.topbar{display:none}
+
+/* El documento pone el margen; la columna solo pone su medida y se centra.
+   Historial de este bloque, para no repetir ninguno de los dos errores:
+     v1 — columna estrecha centrada en el 1fr sobrante → el rail quedaba
+          huérfano, con un hueco enorme entre el índice y el texto.
+     v2 — columna estrecha anclada al rail → el texto se iba a la izquierda y
+          sobraba media pantalla a la derecha.
+     v3 — columna ANCHA y centrada, con margen simétrico. El texto ocupa la
+          página, el rail queda pegado al texto y no sobra un lado. */
+.doc{
+  min-width:0;
+  padding-inline:clamp(var(--s-4),4vw,72px);
+}
+.col     { max-width:var(--col);      margin-inline:auto }
+.col-wide{ max-width:var(--col-wide); margin-inline:auto }
+
+/* Sangrado: la columna de lectura se ensancha hasta --col-wide para diagramas
+   grandes, tablas y momentos visuales. El margen negativo es exactamente la
+   mitad de la diferencia, así que sigue centrado respecto al texto. */
+.bleed{
+  max-width:none;
+  margin-inline:calc((var(--col) - var(--col-wide)) / 2);
+}
+@media(max-width:1100px){
+  .bleed{margin-inline:0}
+}
+@media(max-width:900px){
+  .doc{padding-inline:var(--s-5)}
+  .col,.col-wide{margin-inline:auto}
+}
+
+.crumbs{
+  font-family:var(--font-mono);font-size:var(--t-xs);color:var(--ink-3);
+  letter-spacing:.04em;padding-top:var(--s-6);
+}
+.crumbs a{color:var(--ink-3);text-decoration:none}
+.crumbs a:hover{color:var(--topic)}
+
+/* Sección genérica. El separador y el marcador los decide el tema. */
+.sec{padding-block:var(--s-7);scroll-margin-top:var(--s-6)}
+.sec + .sec{border-top:1px solid var(--line)}
+
+/* ------------------------------------------------------------- MOVIMIENTO -- */
+/* El contenido es visible por defecto. .rise SOLO añade entrada cuando hay JS
+   y el usuario no ha pedido reducir movimiento. Nunca esconde nada por sí solo. */
+.js .rise{opacity:0;transform:translateY(8px);transition:opacity var(--t-mid) var(--e-out),transform var(--t-mid) var(--e-out)}
+.js .rise.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rise{opacity:1;transform:none;transition:none}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ============================================================================
+   BLOQUES MODULARES
+   Cada guía elige los suyos. Ninguna los usa todos: ahí nace su composición.
+   ========================================================================== */
+
+/* --- b-hero ---------------------------------------------------------------
+   Cabecera de guía. El tema decide si lleva visual, retícula o nada.        */
+.b-hero{padding-block:var(--s-6) var(--s-7)}
+.b-hero h1{margin-bottom:var(--s-4)}
+.b-hero .kicker{
+  display:inline-flex;align-items:center;gap:var(--s-2);
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:var(--s-4);
+}
+.b-hero .kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--topic)}
+.b-hero .promise{font-size:var(--t-md);color:var(--ink-2);line-height:1.6;max-width:74ch}
+.b-meta{
+  display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);margin-top:var(--s-5);
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-3);
+  padding-top:var(--s-4);border-top:1px solid var(--line);
+}
+.b-meta b{color:var(--ink-2);font-weight:500}
+.b-meta .cat{color:var(--topic)}
+
+/* --- b-tldr — qué aprenderás --------------------------------------------- */
+.b-tldr{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:var(--s-5) var(--s-5);margin-block:var(--s-5);
+}
+.b-tldr h2{
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-bottom:var(--s-3);
+}
+.b-tldr ul{margin:0;list-style:none}
+.b-tldr li{
+  display:flex;gap:var(--s-3);align-items:baseline;
+  font-size:var(--t-base);color:var(--ink-2);margin-bottom:var(--s-2);
+}
+.b-tldr li::before{content:"→";color:var(--topic);font-family:var(--font-mono);flex-shrink:0}
+.b-tldr li:last-child{margin-bottom:0}
+
+/* --- b-concept — idea clave ---------------------------------------------- */
+.b-concept{
+  margin-block:var(--s-6);padding:var(--s-5);
+  background:var(--surface);border:1px solid var(--topic-line);border-radius:var(--r-lg);
+}
+.b-concept .label{
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--topic);display:block;margin-bottom:var(--s-3);
+}
+.b-concept p{font-size:var(--t-md);color:var(--ink);margin:0;line-height:1.55;font-family:var(--font-display);font-weight:500}
+
+/* --- b-diagram — SLOT SUSTITUIBLE ----------------------------------------
+   Para cambiar un diagrama: exporta tu Excalidraw como SVG y sustituye el
+   contenido de <figure>, dejando figcaption. No hay que tocar CSS.          */
+.b-diagram{margin-block:var(--s-6);}
+.b-diagram .frame{
+  background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s-5);overflow-x:auto;
+}
+.b-diagram svg{display:block;margin-inline:auto;max-width:100%;height:auto}
+.b-diagram figcaption{
+  margin-top:var(--s-3);font-size:var(--t-sm);color:var(--ink-3);
+  text-align:center;text-wrap:pretty;
+}
+/* Trazo sketch compartido por todos los diagramas dibujados a mano */
+.dgm{--dgm-stroke:var(--line-3);--dgm-ink:var(--ink-2)}
+.dgm text{font-family:var(--font-mono);fill:var(--ink-2);font-size:12px}
+.dgm .t-lg{font-family:var(--font-display);fill:var(--ink);font-size:14px;font-weight:600}
+.dgm .t-dim{fill:var(--ink-3);font-size:11px}
+.dgm .box{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
+.dgm .box-on{fill:var(--topic-soft);stroke:var(--topic-line);stroke-width:1.5}
+.dgm .box-bad{fill:rgba(251,113,133,.08);stroke:rgba(251,113,133,.35);stroke-width:1.5}
+.dgm .ln{stroke:var(--line-3);stroke-width:1.5;fill:none;stroke-linecap:round}
+.dgm .ln-on{stroke:var(--topic);stroke-width:1.5;fill:none;stroke-linecap:round}
+.dgm .ln-bad{stroke:var(--danger);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-dasharray:5 4}
+.dgm .fill-on{fill:var(--topic)}
+.dgm .fill-bad{fill:var(--danger)}
+
+/* --- b-steps — paso a paso visual ---------------------------------------- */
+.b-steps{list-style:none;margin:var(--s-5) 0;counter-reset:paso}
+.b-steps > li{
+  counter-increment:paso;position:relative;
+  padding-inline-start:var(--s-7);padding-bottom:var(--s-5);margin:0;
+}
+.b-steps > li::before{
+  content:counter(paso,decimal-leading-zero);
+  position:absolute;inset-inline-start:0;top:0;
+  width:30px;height:30px;border-radius:var(--r-sm);
+  display:grid;place-items:center;
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  color:var(--topic);background:var(--topic-soft);border:1px solid var(--topic-line);
+}
+.b-steps > li:not(:last-child)::after{
+  content:"";position:absolute;inset-inline-start:15px;top:34px;bottom:6px;
+  width:1px;background:linear-gradient(var(--line-2),transparent);
+}
+.b-steps h3{margin-top:0;margin-bottom:var(--s-2)}
+.b-steps > li > :last-child{margin-bottom:0}
+
+/* --- b-errorfix — error / solución ---------------------------------------- */
+.b-errorfix{
+  display:grid;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+  margin-block:var(--s-5);
+}
+@media(min-width:720px){.b-errorfix{grid-template-columns:1fr 1fr}}
+.b-errorfix > div{background:var(--surface);padding:var(--s-5)}
+.b-errorfix .h{
+  display:flex;align-items:center;gap:var(--s-2);
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.1em;
+  text-transform:uppercase;margin-bottom:var(--s-3);
+}
+.b-errorfix .bad .h{color:var(--danger)}
+.b-errorfix .good .h{color:var(--ok)}
+.b-errorfix p:last-child,.b-errorfix ul:last-child{margin-bottom:0}
+
+/* --- b-callout — nota / aviso --------------------------------------------
+   Sin border-left de color: prohibido por el sistema. Fondo tintado + etiqueta. */
+.b-callout{
+  margin-block:var(--s-5);padding:var(--s-4) var(--s-5);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  color:var(--ink-2);
+}
+.b-callout .h{
+  display:block;font-family:var(--font-mono);font-size:var(--t-xs);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:var(--s-2);color:var(--ink-3);
+}
+.b-callout > :last-child{margin-bottom:0}
+.b-callout.is-warn{background:rgba(251,113,133,.06);border-color:rgba(251,113,133,.28)}
+.b-callout.is-warn .h{color:var(--danger)}
+.b-callout.is-key{background:var(--topic-soft);border-color:var(--topic-line)}
+.b-callout.is-key .h{color:var(--topic)}
+
+/* --- b-code --------------------------------------------------------------- */
+.b-code{
+  font-family:var(--font-mono);font-size:var(--t-sm);line-height:1.8;
+  background:#0a0c0f;border:1px solid var(--line);border-radius:var(--r);
+  padding:var(--s-4) var(--s-5);margin-block:var(--s-4);
+  overflow-x:auto;color:var(--ink);
+}
+.b-code .c{color:var(--ink-3)}
+.b-code .k{color:var(--topic)}
+.b-code .s{color:var(--ok)}
+.b-code .w{color:var(--danger)}
+
+/* --- b-compare — tabla ----------------------------------------------------
+   SIEMPRE dentro de .b-compare: el wrapper es lo que evita el desbordamiento
+   horizontal a 320px (bloqueante B3 del QA del 13/08).                      */
+.b-compare{margin-block:var(--s-5);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.b-compare table{width:100%;border-collapse:collapse;font-size:var(--t-base);min-width:min(100%,420px)}
+.b-compare th,.b-compare td{
+  text-align:start;padding:var(--s-3) var(--s-4);
+  border-bottom:1px solid var(--line);vertical-align:top;
+}
+.b-compare th{
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-3);font-weight:500;white-space:nowrap;
+}
+.b-compare td{color:var(--ink-2)}
+.b-compare tr:last-child td{border-bottom:0}
+
+/* --- b-checklist ---------------------------------------------------------- */
+.b-checklist{list-style:none;margin:var(--s-5) 0}
+.b-checklist li{
+  display:flex;gap:var(--s-3);align-items:flex-start;
+  padding:var(--s-3) 0;border-bottom:1px solid var(--line);
+  color:var(--ink-2);margin:0;
+}
+.b-checklist li:last-child{border-bottom:0}
+.b-checklist li::before{
+  content:"";flex-shrink:0;width:16px;height:16px;margin-top:5px;
+  border:1.5px solid var(--line-3);border-radius:4px;
+}
+
+/* --- b-timeline ----------------------------------------------------------- */
+.b-timeline{list-style:none;margin:var(--s-5) 0;position:relative;padding-inline-start:var(--s-6)}
+.b-timeline::before{content:"";position:absolute;inset-inline-start:5px;top:6px;bottom:6px;width:1px;background:var(--line-2)}
+.b-timeline li{position:relative;padding-bottom:var(--s-5);margin:0}
+.b-timeline li::before{
+  content:"";position:absolute;inset-inline-start:calc(-1 * var(--s-6) + 1px);top:8px;
+  width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--topic);
+}
+.b-timeline .when{
+  display:block;font-family:var(--font-mono);font-size:var(--t-xs);
+  letter-spacing:.06em;text-transform:uppercase;color:var(--topic);margin-bottom:var(--s-1);
+}
+
+/* --- b-summary — resumen visual final ------------------------------------- */
+.b-summary{
+  margin-block:var(--s-6);padding:var(--s-5);
+  background:var(--bg-2);border:1px solid var(--line-2);border-radius:var(--r-lg);
+}
+.b-summary h2{font-size:var(--t-lg);margin-bottom:var(--s-4)}
+.b-summary ol{margin-inline-start:var(--s-5)}
+.b-summary li{color:var(--ink-2)}
+.b-summary li strong{display:block;color:var(--ink);font-family:var(--font-display)}
+
+/* --- b-next — siguiente guía + cierre ------------------------------------- */
+.b-next{margin-block:var(--s-6) 0}
+.b-next .card{
+  display:block;text-decoration:none;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s-5);transition:border-color var(--t-fast),background var(--t-fast);
+}
+.b-next .card:hover{border-color:var(--line-3);background:var(--surface-2)}
+.b-next .label{
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:var(--s-2);
+}
+.b-next .card h3{margin:0 0 var(--s-2);color:var(--ink)}
+.b-next .card p{margin:0;font-size:var(--t-sm)}
+.b-next .card:hover h3{color:var(--topic)}
+
+/* --- b-outro — cierre suave con redes ------------------------------------- */
+.b-outro{
+  margin-block:var(--s-7);padding-top:var(--s-6);border-top:1px solid var(--line);
+}
+.b-outro p{font-size:var(--t-sm);color:var(--ink-3);max-width:60ch}
+.b-outro .links{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-4)}
+.b-outro .links a{
+  display:inline-flex;align-items:center;gap:var(--s-2);min-height:44px;
+  padding:var(--s-3) var(--s-5);text-decoration:none;
+  font-family:var(--font-display);font-weight:500;font-size:var(--t-sm);color:var(--ink);
+  background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);
+  transition:border-color var(--t-fast),color var(--t-fast);
+}
+.b-outro .links a:hover{border-color:var(--topic);color:var(--topic)}
+
+/* --- fuentes -------------------------------------------------------------- */
+.b-sources{margin-top:var(--s-6);font-size:var(--t-sm);color:var(--ink-3)}
+.b-sources a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.b-sources a:hover{color:var(--topic)}
+
+/* --- pie ------------------------------------------------------------------ */
+.doc-foot{
+  border-top:1px solid var(--line);margin-top:var(--s-7);
+  padding-block:var(--s-6) var(--s-7);
+}
+.doc-foot p{font-size:var(--t-sm);color:var(--ink-3);margin-bottom:var(--s-2)}
+.doc-foot a{color:var(--ink-2);text-decoration:none}
+.doc-foot a:hover{color:var(--topic)}
+
+/* ------------------------------------------------------------- RESPONSIVE -- */
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .rail{display:none}
+  .topbar{
+    display:flex;position:sticky;top:0;z-index:var(--z-nav);
+    align-items:center;justify-content:space-between;gap:var(--s-4);
+    height:var(--nav-h);padding-inline:var(--s-4);
+    background:rgba(11,13,16,.88);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .who{
+    display:flex;align-items:center;gap:var(--s-2);min-width:0;
+    font-family:var(--font-display);font-weight:600;font-size:var(--t-sm);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .topbar .who .dot{width:7px;height:7px;border-radius:50%;background:var(--topic);flex-shrink:0}
+  .topbar a.back{
+    font-family:var(--font-mono);font-size:var(--t-xs);color:var(--ink-3);
+    text-decoration:none;flex-shrink:0;min-height:44px;display:flex;align-items:center;
+  }
+  .topbar a.back:hover{color:var(--topic)}
+  .col,.col-wide{padding-inline:var(--s-5)}
+}
+@media(max-width:520px){
+  .col,.col-wide{padding-inline:var(--s-4)}
+  .sec{padding-block:var(--s-6)}
+  .b-errorfix > div,.b-tldr,.b-concept,.b-summary,.b-diagram .frame{padding:var(--s-4)}
+  .b-compare th,.b-compare td{padding:var(--s-2) var(--s-3)}
+}
+
+/* ============================================================================
+   TANDA 2 — BLOQUES AÑADIDOS EL 13/08/2026                            v1.1
+   ----------------------------------------------------------------------------
+   Añadidos tras el análisis de juanaia.com (ver _assets/REFERENCIA_VISUAL.md).
+   El hallazgo no era «usar tarjetas»: era CAMBIAR DE TIPO DE TARJETA según lo
+   que la información necesita. Eso solo ya crea ritmo.
+
+   REGLA QUE NO SE NEGOCIA
+     Ningún bloque de aquí es obligatorio. Si las nueve guías usan los catorce,
+     volvemos a tener nueve páginas iguales, que es justo lo que veníamos a
+     resolver. Cada guía elige tres o cuatro y deja el resto.
+
+   Todos heredan el acento con --topic / --topic-soft / --topic-line, así que
+   una guía nueva no toca este archivo: solo declara su --topic en themes.css.
+   ========================================================================== */
+
+/* ------------------------------------------------------- CONTENEDOR -- */
+/* .shell pasa a ser contenedor de consulta para que .bleed-full pueda medir
+   el ancho real de la ventana sin usar 100vw (que incluye la barra de scroll
+   y provoca desbordes).
+   OJO: la contención de estilo anula los counter-reset puestos EN el propio
+   elemento contenido. Por eso el contenedor va en .shell y no en .doc: así el
+   `counter-reset:sec` que themes.css pone en .doc sigue contando. Si mueves
+   esto a .doc, la numeración de secciones se queda clavada en 01.            */
+.shell{container-type:inline-size}
+
+/* .bleed rompe la columna y llega hasta el borde del texto.
+   .bleed-full va más lejos: hasta el borde derecho del documento.
+   Úsalo para UNO o DOS momentos por guía (la cabecera, una pausa). Si todo
+   sangra a tope, nada sangra.                                                */
+.bleed-full{
+  max-width:none;
+  width:calc(100cqw - var(--rail));
+  margin-inline-start:calc(-1 * clamp(var(--s-5),6vw,104px));
+}
+@supports not (width:100cqw){
+  .bleed-full{width:calc(100% + clamp(var(--s-5),6vw,104px) + var(--s-5))}
+}
+@media(max-width:900px){
+  .bleed-full{width:calc(100% + var(--s-5) * 2);margin-inline:calc(-1 * var(--s-5))}
+}
+@media(max-width:520px){
+  .bleed-full{width:calc(100% + var(--s-4) * 2);margin-inline:calc(-1 * var(--s-4))}
+}
+
+/* -------------------------------------------------------- AMBIENTE -- */
+/* Aurora muy desaturada + trama de puntos, fijas al viewport y teñidas con
+   el --topic de cada guía vía color-mix: una guía nueva no configura nada.
+   Existe porque un negro liso se lee muerto; el objetivo es que se note la
+   profundidad, no la capa. Si en alguna guía compite con el contenido, se
+   apaga con `body{--amb:0}`.
+   El fondo de <body> se propaga al lienzo, así que estas capas en z-index -1
+   quedan por encima de él y por debajo de todo el contenido.                 */
+body[data-guia]::before,
+body[data-guia]::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  opacity:var(--amb,1);
+}
+body[data-guia]::before{
+  background:
+    radial-gradient(46% 36% at 82% 4%,rgba(255,255,255,.05),transparent 70%),
+    radial-gradient(54% 44% at 2% 58%,rgba(255,255,255,.035),transparent 72%);
+}
+@supports (color:color-mix(in srgb,red,blue)){
+  body[data-guia]::before{
+    background:
+      radial-gradient(46% 36% at 82% 4%,color-mix(in srgb,var(--topic) 14%,transparent),transparent 70%),
+      radial-gradient(54% 44% at 2% 58%,color-mix(in srgb,var(--topic) 9%,transparent),transparent 72%),
+      radial-gradient(42% 34% at 96% 96%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 70%);
+  }
+}
+body[data-guia]::after{
+  background-image:radial-gradient(rgba(255,255,255,.14) .5px,transparent .5px);
+  background-size:4px 4px;opacity:calc(var(--amb,1) * .55);
+}
+/* Deriva lentísima: 90 s por vuelta, 1,2% de recorrido. No se ve moverse; se
+   nota que la página no está congelada. Fuera con movimiento reducido.       */
+@media(prefers-reduced-motion:no-preference){
+  body[data-guia]::before{animation:amb-drift 90s ease-in-out infinite alternate}
+}
+@keyframes amb-drift{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(-1.2%,1%,0) scale(1.04)}
+}
+
+/* ---------------------------------------------------------- ICONOS -- */
+/* Sistema propio: glifos de línea, trazo 1.5, dibujados en el mismo pulso que
+   los diagramas. Nada de emoji (renderiza distinto en cada sistema y desentona
+   sobre negro). Pintan con currentColor, así que heredan el --topic.
+   Los <symbol> viven en un <svg hidden> al principio del <body> de cada guía
+   (bloque marcado como SET DE ICONOS: cópialo tal cual).
+   Uso: <svg class="ico" aria-hidden="true"><use href="#i-term"/></svg>       */
+.ico{
+  width:1em;height:1em;fill:none;stroke:currentColor;
+  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;
+}
+
+/* ------------------------------------------- b-term — LA VENTANA -- */
+/* Ventana de terminal con cromo real: tres puntos, nombre del archivo en mono
+   y hueco para el botón de copiar. Sirve para DOS cosas:
+     · envolver un .b-code (bloque de comandos)         → <div class="b-term" data-copy>
+     · una sesión en vivo con salida por líneas         → añade .is-live y .body
+   Va a negro puro a propósito: en una página oscura, un bloque del mismo tono
+   que --surface no es un bloque, es un párrafo con otra letra.
+   NO lo uses para citar una línea suelta: para eso está <code>.              */
+.b-term{
+  margin-block:var(--s-5);
+  background:var(--term-bg,#000206);
+  border:1px solid var(--topic-line);border-radius:var(--r-lg);overflow:hidden;
+  box-shadow:0 24px 60px -28px rgba(0,0,0,.85);
+}
+.b-term > .bar{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:var(--s-3);min-height:44px;
+  padding:6px var(--s-4);
+  background:var(--term-bar,#0a0a11);border-bottom:1px solid var(--line);
+}
+.b-term .dots{display:flex;gap:6px;flex-shrink:0}
+.b-term .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14)}
+/* Apagados a propósito: leen como cromo de ventana, no como semáforo de estado. */
+.b-term .dots i:nth-child(1){background:rgba(251,113,133,.5)}
+.b-term .dots i:nth-child(2){background:rgba(251,191,36,.5)}
+.b-term .dots i:nth-child(3){background:rgba(74,222,128,.5)}
+.b-term .name{
+  justify-self:center;text-align:center;max-width:100%;
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.12em;
+  color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.b-term .tag{
+  justify-self:end;flex-shrink:0;white-space:nowrap;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--topic);
+  border:1px solid var(--topic-line);border-radius:999px;padding:3px 10px;
+}
+.b-term > .b-code{margin:0;border:0;border-radius:0;background:transparent}
+.b-term > .body{padding:var(--s-4) var(--s-4) var(--s-5);overflow-x:auto;
+  font-family:var(--font-mono);font-size:var(--t-sm);line-height:1.8}
+.b-term > .body p{margin:0;max-width:none;color:var(--ink-2);
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.b-term > .body p + p{margin-top:2px}
+.b-term .tp{color:var(--topic)}   /* el prompt */
+.b-term .tu{color:var(--ink)}     /* lo que escribe la persona */
+.b-term .tok{color:var(--ok)}     /* algo que ha ido bien */
+.b-term .tdim{color:var(--ink-3)} /* eco del sistema */
+.b-term-note{
+  margin-top:calc(var(--s-3) * -1 + var(--s-4));
+  font-size:var(--t-sm);color:var(--ink-3);text-align:center;text-wrap:pretty;
+}
+/* El cursor: lo único que distingue una terminal viva de una captura. */
+.b-cur{
+  display:inline-block;width:.58em;height:1.05em;vertical-align:-.18em;
+  background:var(--topic);animation:b-cur 1.06s steps(1,end) infinite;
+}
+@keyframes b-cur{0%,54%{opacity:1}54.01%,100%{opacity:0}}
+/* Botón de copiar. Se CREA desde JS: sin JS no aparece un botón muerto y los
+   comandos siguen ahí para seleccionarlos a mano. Marca el contenedor con
+   data-copy y el script lo inyecta en .bar.                                  */
+.b-copy{
+  justify-self:end;margin-block:-8px;margin-inline-end:calc(var(--s-4) * -.5);
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;padding:0 10px;
+  background:transparent;border:0;border-radius:var(--r-sm);cursor:pointer;
+  color:var(--ink-3);font-family:var(--font-mono);font-size:var(--t-xs);
+  transition:color var(--t-fast),background var(--t-fast),transform 130ms var(--e-out);
+}
+.b-copy:hover{color:var(--topic);background:var(--topic-soft)}
+.b-copy:active{transform:scale(.94)}
+.b-copy[data-done]{color:var(--ok)}
+@media(max-width:560px){
+  .b-term .tag{display:none}
+  .b-term > .bar{grid-template-columns:auto minmax(0,1fr)}
+  .b-term .name{justify-self:start;text-align:start}
+}
+
+/* ------------------------------------------ b-mapa — EL RECORRIDO -- */
+/* El índice como CONTENIDO, no solo como rail. Imprescindible en guías largas:
+   en móvil el rail no existe y sin esto no hay mapa.
+   NO lo uses en guías de menos de cuatro secciones: sobra.                   */
+.b-mapa{
+  margin-block:var(--s-6);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+}
+.b-mapa > p{
+  margin:0;padding:var(--s-4) var(--s-5) var(--s-3);max-width:none;
+  border-bottom:1px solid var(--line);
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+.b-mapa ol{list-style:none;margin:0;max-width:none}
+.b-mapa li{margin:0;border-bottom:1px solid var(--line)}
+.b-mapa li:last-child{border-bottom:0}
+.b-mapa a{
+  display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px var(--s-3);
+  align-items:baseline;padding:var(--s-3) var(--s-5);min-height:44px;
+  text-decoration:none;transition:background var(--t-fast);
+}
+.b-mapa a:hover{background:var(--surface-2)}
+.b-mapa .n{font-family:var(--font-mono);font-size:var(--t-xs);color:var(--topic)}
+.b-mapa .w{font-family:var(--font-mono);font-size:var(--t-sm);color:var(--ink);transition:color var(--t-fast)}
+.b-mapa a:hover .w{color:var(--topic)}
+.b-mapa .d{grid-column:2;font-size:var(--t-sm);color:var(--ink-3);text-wrap:pretty}
+@media(min-width:660px){
+  .b-mapa a{grid-template-columns:26px minmax(0,14.5em) minmax(0,1fr)}
+  .b-mapa .d{grid-column:3}
+}
+
+/* -------------------------------------- b-decision — LA ELECCIÓN -- */
+/* Dos caminos enfrentados, uno marcado. Enseña la decisión en vez de
+   describirla en un párrafo que nadie relee.
+   Úsalo SOLO cuando haya una elección real y binaria. Si son tres opciones,
+   es un b-trio. Si es bueno/malo, es un b-errorfix.                          */
+.b-decision{display:grid;gap:var(--s-3);margin-block:var(--s-5)}
+@media(min-width:660px){.b-decision{grid-template-columns:1fr 1fr}}
+.b-decision .opt{
+  padding:var(--s-5);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);
+}
+.b-decision .opt.is-rec{border-color:var(--topic-line);background:var(--topic-soft)}
+.b-decision .tag{
+  display:inline-block;margin-bottom:var(--s-3);padding:3px 10px;
+  border:1px solid var(--topic-line);border-radius:999px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--topic);
+}
+.b-decision h4{margin:0 0 var(--s-2);font-size:var(--t-md)}
+.b-decision p{margin:0}
+.b-decision .why{
+  display:block;margin-top:var(--s-3);padding-top:var(--s-3);
+  border-top:1px solid var(--line);
+  font-family:var(--font-mono);font-size:var(--t-xs);color:var(--ink-3);
+}
+
+/* ------------------------------------ b-features — LO QUE TRAE -- */
+/* Rejilla de fichas con glifo, título y dos líneas. Para inventariar
+   capacidades o piezas de un sistema.
+   NO la uses para pasos (eso es b-steps) ni para ideas sin icono: sin el
+   sistema de glifos esta ficha se cae.                                       */
+.b-features{
+  display:grid;gap:var(--s-3);margin-block:var(--s-5);
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+}
+.b-features .f{
+  padding:var(--s-5);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  transition:border-color var(--t-mid) var(--e-out),
+             transform var(--t-mid) var(--e-out),
+             background var(--t-mid) var(--e-out);
+}
+.b-features .f .ico{width:22px;height:22px;color:var(--topic);margin-bottom:var(--s-3)}
+.b-features h4{margin:0 0 var(--s-2);font-size:var(--t-base)}
+.b-features p{margin:0;font-size:var(--t-sm)}
+
+/* ------------------------------------------- b-trio — TRES COSAS -- */
+/* Tres tarjetas cuando hay tres cosas comparables. El verbo manda: cada una
+   abre con una acción («Decide.» / «Produce.» / «Repite.»).
+   Si son dos, es un b-decision. Si son más de cuatro, es una tabla.          */
+.b-trio{display:grid;gap:var(--s-3);margin-block:var(--s-5)}
+@media(min-width:700px){.b-trio{grid-template-columns:repeat(3,1fr)}}
+.b-trio .t{
+  padding:var(--s-5);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  transition:border-color var(--t-mid) var(--e-out),transform var(--t-mid) var(--e-out);
+}
+.b-trio .verb{
+  display:block;font-family:var(--font-display);font-weight:700;
+  font-size:var(--t-lg);color:var(--topic);margin-bottom:var(--s-2);
+}
+.b-trio h4{margin:0 0 var(--s-2);font-family:var(--font-mono);font-size:var(--t-sm);color:var(--ink)}
+.b-trio p{margin:0;font-size:var(--t-sm)}
+
+/* ---------------------------------------- b-cifras — LOS NÚMEROS -- */
+/* Cifras grandes para cerrar una sección.
+   REGLA DE LA BIBLIOTECA: número verificable o no se pone. Nada de métricas
+   de marketing sin fuente; si el dato no sale del propio contenido de la
+   guía o de una fuente citada, este bloque no se usa.                        */
+.b-cifras{
+  display:grid;gap:1px;background:var(--line);margin-block:var(--s-5);
+  border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+}
+.b-cifras div{background:var(--bg-2);padding:var(--s-5) var(--s-4)}
+.b-cifras b{
+  display:block;font-family:var(--font-display);font-weight:700;
+  font-size:clamp(28px,4vw,40px);line-height:1;letter-spacing:-.03em;
+  color:var(--topic);margin-bottom:var(--s-2);
+}
+.b-cifras span{display:block;font-size:var(--t-sm);color:var(--ink-2);text-wrap:pretty}
+
+/* ------------------------------------ b-filas — ETIQUETA → TEXTO -- */
+/* Una tabla que no parece una tabla, y que en móvil se apila sola.
+   Mejor que <table> cuando solo hay dos columnas y la primera es una clave
+   corta (un archivo, un comando, un ajuste).                                 */
+.b-filas{
+  margin-block:var(--s-5);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+}
+.b-filas > div{
+  display:grid;gap:2px var(--s-4);padding:var(--s-4) var(--s-5);
+  border-bottom:1px solid var(--line);
+}
+.b-filas > div:last-child{border-bottom:0}
+@media(min-width:660px){.b-filas > div{grid-template-columns:minmax(0,16em) minmax(0,1fr);align-items:baseline}}
+.b-filas .k{font-family:var(--font-mono);font-size:var(--t-sm);color:var(--topic);overflow-wrap:anywhere}
+.b-filas .v{font-size:var(--t-sm);color:var(--ink-2);text-wrap:pretty}
+
+/* --------------------------------------- b-conteo — LA SECUENCIA -- */
+/* Cada punto de una lista en su propio recuadro, numerado, con una etiqueta
+   opcional a la derecha (un tiempo, un estado).
+   Úsalo cuando la lista ES el contenido. Si cada punto necesita párrafos y
+   código, eso es b-steps.                                                    */
+.b-conteo{list-style:none;margin:var(--s-5) 0;display:grid;gap:var(--s-3);counter-reset:pil}
+.b-conteo li{
+  counter-increment:pil;margin:0;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  gap:2px var(--s-4);align-items:baseline;
+  padding:var(--s-4) var(--s-5);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  transition:border-color var(--t-mid) var(--e-out);
+}
+.b-conteo li::before{
+  content:counter(pil,decimal-leading-zero);
+  font-family:var(--font-mono);font-size:var(--t-xs);color:var(--topic);
+}
+.b-conteo .q{color:var(--ink);font-size:var(--t-base)}
+.b-conteo .t{
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  font-family:var(--font-mono);font-size:var(--t-xs);color:var(--ink-3);
+}
+.b-conteo .t .ico{width:12px;height:12px}
+.b-conteo .s{grid-column:2;font-size:var(--t-sm);color:var(--ink-3);text-wrap:pretty}
+@media(max-width:560px){
+  .b-conteo li{grid-template-columns:auto minmax(0,1fr)}
+  .b-conteo .t{grid-column:2;margin-top:var(--s-1)}
+}
+
+/* -------------------------------------------- b-fix — SI SE ROMPE -- */
+/* El mensaje de error LITERAL como titular. Es lo que la gente pega en el
+   buscador, así que es también la sección que más tráfico trae.
+   Regla: el titular es el error tal y como sale en pantalla, sin retocar.    */
+.b-fix{margin-block:var(--s-5);display:grid;gap:var(--s-3)}
+.b-fix > div{
+  padding:var(--s-4) var(--s-5);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);
+}
+.b-fix h4{
+  display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-2);
+  font-family:var(--font-mono);font-size:var(--t-sm);font-weight:500;
+  color:var(--danger);overflow-wrap:anywhere;
+}
+.b-fix h4 .ico{width:15px;height:15px}
+.b-fix p{margin:0 0 var(--s-2);font-size:var(--t-sm)}
+.b-fix p:last-child{margin-bottom:0}
+
+/* ------------------------------------------------- b-faq — DUDAS -- */
+/* <details> nativo: se lee, se abre y se busca sin una línea de JavaScript,
+   y el teclado funciona solo.
+   Úsalo para dudas reales que la guía no contesta en el cuerpo. No metas ahí
+   contenido esencial: lo cerrado se lee menos.                               */
+.b-faq{
+  margin-block:var(--s-5);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+}
+.b-faq details{border-bottom:1px solid var(--line)}
+.b-faq details:last-child{border-bottom:0}
+.b-faq summary{
+  display:flex;align-items:baseline;gap:var(--s-3);list-style:none;
+  padding:var(--s-4) var(--s-5);min-height:44px;cursor:pointer;
+  font-family:var(--font-display);font-weight:500;color:var(--ink);
+  transition:background var(--t-fast),color var(--t-fast);
+}
+.b-faq summary::-webkit-details-marker{display:none}
+.b-faq summary::before{
+  content:"+";flex-shrink:0;font-family:var(--font-mono);
+  font-size:var(--t-md);line-height:1;color:var(--topic);
+}
+.b-faq details[open] summary::before{content:"−"}
+.b-faq summary:hover{background:var(--surface-2);color:var(--topic)}
+.b-faq .a{padding:0 var(--s-5) var(--s-5) calc(var(--s-5) + 22px)}
+.b-faq .a p{margin:0;font-size:var(--t-sm)}
+.b-faq .a p + p{margin-top:var(--s-2)}
+
+/* -------------------------------------- b-sticker — EL ADHESIVO -- */
+/* Etiqueta girada para anotar un diagrama o una figura. Una por figura como
+   mucho: si hay tres, no es una anotación, es ruido.                         */
+.b-sticker{
+  display:inline-block;transform:rotate(-2.5deg);
+  padding:5px 12px;border:1px solid var(--topic-line);border-radius:var(--r-sm);
+  background:var(--topic-soft);color:var(--topic);
+  font-family:var(--font-mono);font-size:var(--t-xs);letter-spacing:.06em;
+}
+
+/* -------------------------------------- ELEVACIÓN AL SEÑALAR -- */
+/* El borde toma el acento y la ficha sube 2px. Confirma que es tocable sin
+   mover el layout de al lado. Solo con ratón: en táctil el hover es un falso
+   positivo del primer toque.                                                 */
+@media(hover:hover) and (pointer:fine){
+  .b-features .f:hover,.b-trio .t:hover,.b-conteo li:hover{
+    border-color:var(--topic-line);transform:translateY(-2px);
+  }
+  .b-features .f:hover{background:var(--surface-2)}
+}
+
+/* --------------------------------------------- MOVIMIENTO REDUCIDO -- */
+/* El bloque global de arriba recorta las duraciones, pero no los retardos ni
+   los bucles: eso se apaga aquí, uno por uno.                                */
+@media(prefers-reduced-motion:reduce){
+  body[data-guia]::before{animation:none}
+  .b-cur{animation:none;opacity:1}
+  .b-features .f:hover,.b-trio .t:hover,.b-conteo li:hover{transform:none}
+  .b-copy:active{transform:none}
+}

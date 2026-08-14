@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toca tu proyecto sin romper nada — Mini guía de Git</title>
+<meta name="description" content="Mini guía de Git para quien construye con IA y no es programador. Los 6 comandos que de verdad necesitas y el flujo seguro para no romper tu proyecto.">
+<link rel="canonical" href="https://guias-ia.vercel.app/guias/git-basico-sin-romper-tu-proyecto/">
+<meta property="og:url" content="https://guias-ia.vercel.app/guias/git-basico-sin-romper-tu-proyecto/">
+<meta property="og:image" content="https://guias-ia.vercel.app/og-image.png">
+<meta name="author" content="Noel Aliaga">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/_assets/library.css">
+<link rel="stylesheet" href="/_assets/themes.css">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="stylesheet" href="/_assets/piel-v4.css">
+</head>
+<body data-guia="git" data-marca="num">
+
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="shell">
+
+  <aside class="rail">
+    <a class="rail-brand" href="/"><span class="dot"></span>Biblioteca</a>
+    <p class="rail-meta">Git · 10 min</p>
+    <nav class="rail-nav" id="railnav" aria-label="Índice de la guía">
+      <a href="#te-suena"><span class="n">01</span>Te suena</a>
+      <a href="#el-miedo"><span class="n">02</span>El miedo real</a>
+      <a href="#la-idea"><span class="n">03</span>La idea</a>
+      <a href="#ramas"><span class="n">04</span>Ramas</a>
+      <a href="#comandos"><span class="n">05</span>Los seis comandos</a>
+      <a href="#flujo"><span class="n">06</span>El flujo seguro</a>
+      <a href="#deshacer"><span class="n">07</span>Deshacer</a>
+      <a href="#no-hacer"><span class="n">08</span>Qué no hacer</a>
+      <a href="#caso-real"><span class="n">09</span>Caso real</a>
+      <a href="#resumen"><span class="n">10</span>Lo que te llevas</a>
+    </nav>
+    <a class="rail-back" href="/">← Biblioteca</a>
+  </aside>
+
+  <div class="doc">
+
+    <header class="topbar">
+      <span class="who"><span class="dot"></span>Git sin romper nada</span>
+      <a class="back" href="/">← Biblioteca</a>
+    </header>
+
+    <main id="contenido" tabindex="-1">
+    <div class="col">
+
+      <p class="crumbs"><a href="/">Biblioteca</a> / Git sin romper nada</p>
+
+      <!-- ═════════════════════════════════════════════════ HERO ══ -->
+      <header class="sec b-hero" id="inicio">
+        <p class="kicker"><span class="dot"></span>Para quien construye con IA y no es programador</p>
+        <h1>Toca tu proyecto sin <span class="hl">romper</span> nada</h1>
+        <p class="promise">Estás creando webs y apps con IA, va bien… hasta que toca guardar cambios, «subirlos» o deshacer algo. Y aparece el miedo: <em>¿y si lo rompo todo?</em> Esta mini guía mata ese miedo en diez minutos.</p>
+        <p class="b-meta">
+          <span class="cat">Fundamentos</span>
+          <span>Lectura <b>10 min</b></span>
+          <span>Nivel <b>desde cero</b></span>
+          <span>Sirve con <b>Claude · Cursor · Lovable · Bolt · Replit · v0</b></span>
+        </p>
+      </header>
+
+      <div class="b-tldr">
+        <h2>Qué te llevas</h2>
+        <ul>
+          <li>Por qué Git no puede romper tu proyecto, y qué es lo único que sí se puede perder.</li>
+          <li>Los seis comandos que necesitas de verdad. El resto sobra.</li>
+          <li>El flujo exacto para tocar código sin arriesgar lo que ya funciona.</li>
+          <li>Qué hacer cuando algo sale mal, según dónde esté el cambio que quieres deshacer.</li>
+        </ul>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════ 01 ══ -->
+      <section class="sec" id="te-suena">
+        <span class="marca">Reconocerlo</span>
+        <h2>Si has dicho que sí a una de estas, esto es para <span class="hl">ti</span></h2>
+        <ul>
+          <li>Le pediste un cambio a la IA y <strong>rompió algo que ya funcionaba</strong>.</li>
+          <li>Tienes cuatro carpetas: <strong>proyecto, proyecto2, proyecto-FINAL, proyecto-FINAL-bueno</strong>.</li>
+          <li>Te da <strong>pánico tocar el código</strong> por si lo lías y no hay vuelta atrás.</li>
+          <li>Algo dejó de funcionar y <strong>no sabes qué cambió ni cuándo</strong>.</li>
+          <li>Quieres probar una idea pero <strong>no te atreves</strong> por si rompes lo que va bien.</li>
+          <li>No sabes <strong>«subir» tu proyecto</strong> a internet sin sentir que juegas a la ruleta.</li>
+        </ul>
+        <p>Todo eso tiene <strong>una sola causa</strong>: construyes sin red de seguridad. Y tiene una sola solución, que aprendes aquí en diez minutos.</p>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ 02 ══ -->
+      <section class="sec" id="el-miedo">
+        <span class="marca">El miedo real</span>
+        <h2>No te da miedo Git. Te da miedo <span class="hl">perder</span> tu trabajo.</h2>
+        <p>Es lógico. Has invertido horas con la IA, funciona, y de repente alguien te dice que escribas comandos raros en una ventana negra llena de texto — la terminal. Un error y, en tu cabeza, se borra todo.</p>
+        <p>Aquí está la verdad que nadie te explicó.</p>
+
+        <div class="b-callout">
+          <span class="h">Lo que crees</span>
+          <p>«Git es una trampa donde puedo romper mi proyecto.»</p>
+        </div>
+
+        <div class="b-concept">
+          <span class="label">Lo que es</span>
+          <p>Git es tu botón de deshacer infinito. Existe precisamente para que nunca pierdas tu trabajo.</p>
+        </div>
+
+        <p>Git no rompe cosas. Git <strong>guarda fotos</strong> de tu proyecto a las que siempre puedes volver. Cuanto más lo usas, más a salvo estás. No menos.</p>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ 03 ══ -->
+      <section class="sec" id="la-idea">
+        <span class="marca">La idea en una frase</span>
+        <h2>Git son puntos de <span class="hl">guardado</span> de un videojuego</h2>
+        <p>Imagina un videojuego difícil. Antes de una zona peligrosa, <strong>guardas la partida</strong>. Si mueres, no pierdes el juego entero: vuelves al último guardado.</p>
+
+        <div class="b-callout is-key">
+          <span class="h">La analogía</span>
+          <p><strong>Eso es Git.</strong> Cada vez que «guardas» (un <em>commit</em>), creas un punto seguro. Si algo sale mal, vuelves a un punto que funcionaba. Tu proyecto entero es una línea de puntos de guardado que puedes recorrer hacia atrás.</p>
+        </div>
+
+<figure class="b-diagram">
+          <div class="frame">
+            <svg class="dgm" viewBox="0 0 460 186" style="min-width:380px" role="img" aria-labelledby="pg-t pg-d">
+              <title id="pg-t">La línea de puntos de guardado de un proyecto.</title>
+              <desc id="pg-d">Una línea horizontal con cuatro momentos del proyecto, de izquierda a derecha. El primero, «inicio», es un punto guardado. El segundo, «el login ya va», es otro punto guardado. El tercero, «el diseño ya va», es el último punto guardado y está resaltado. El cuarto está marcado con una equis y dice «lo rompí»: no es un punto de guardado, es lo que pasó después. Una flecha curva vuelve desde ese cuarto momento hasta el tercero, indicando que se puede volver al último guardado que funcionaba. Debajo, una nota aclara que solo se pierde lo hecho entre el último punto y la rotura.</desc>
+
+              <!-- la línea de la partida -->
+              <path class="ln" d="M52 80 H300"/>
+              <path class="ln-bad" d="M300 80 H408"/>
+
+              <!-- 1 · inicio -->
+              <circle class="fill-on" cx="52" cy="80" r="7"/>
+              <text class="t-dim" x="52" y="106" text-anchor="middle">inicio</text>
+
+              <!-- 2 · login -->
+              <circle class="fill-on" cx="176" cy="80" r="7"/>
+              <text class="t-dim" x="176" y="106" text-anchor="middle">el login ya va</text>
+
+              <!-- 3 · diseño · el último bueno -->
+              <circle class="box-on" cx="300" cy="80" r="15"/>
+              <circle class="fill-on" cx="300" cy="80" r="7"/>
+              <text class="t-lg" x="300" y="112" text-anchor="middle">el diseño ya va</text>
+              <text class="t-dim" x="300" y="128" text-anchor="middle">último guardado</text>
+
+              <!-- 4 · la rotura -->
+              <path class="ln-bad" d="M401 73 L415 87 M415 73 L401 87"/>
+              <text class="t-dim" x="408" y="106" text-anchor="middle">lo rompí</text>
+
+              <!-- vuelta atrás -->
+              <path class="ln-on" d="M405 56 C405 30, 300 30, 300 52" fill="none"/>
+              <path class="ln-on" d="M294 46 L300 52 L306 46"/>
+              <text class="t-lg" x="352" y="26" text-anchor="middle">vuelves aquí</text>
+
+              <!-- lo único en juego -->
+              <path class="ln" d="M300 148 H408" stroke-dasharray="3 4"/>
+              <path class="ln" d="M300 144 V152 M408 144 V152"/>
+              <text class="t-dim" x="354" y="168" text-anchor="middle">lo único que pierdes</text>
+            </svg>
+          </div>
+          <figcaption>Cada punto relleno es una partida guardada. La equis no borra nada: solo marca hasta dónde llegaste antes de romperlo.</figcaption>
+        </figure>
+
+        <p>Cada punto es un guardado al que puedes volver en segundos. La equis es el día que algo se rompe, y no pasa nada: vuelves al guardado anterior y sigues desde ahí.</p>
+        <p>Fíjate en el tramo de la derecha, el punteado. <strong>Eso es lo único que puedes perder</strong>: lo que hiciste entre el último guardado y el momento de romperlo. Nada más. Por eso conviene guardar a menudo — cuanto más cerca esté el último punto, menos hay que rehacer.</p>
+
+        <h3>Con red y sin red</h3>
+        <div class="b-compare">
+          <table>
+            <caption class="vh">Comparación entre construir sin Git y construir con Git</caption>
+            <thead>
+              <tr><th scope="col">Qué cambia</th><th scope="col">Sin Git</th><th scope="col">Con Git</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Versiones</th><td>Una sola: si la rompes, la rompiste</td><td>Infinitos puntos a los que volver</td></tr>
+              <tr><th scope="row">Experimentos</th><td>Carpetas duplicadas por miedo a perder</td><td>Una copia segura para cada idea</td></tr>
+              <tr><th scope="row">Sensación</th><td>Pánico cada vez que tocas algo</td><td>Tocas sin miedo: lo bueno está a salvo</td></tr>
+              <tr><th scope="row">Historial</th><td>«No sé qué cambió ni cuándo»</td><td>Registro claro de todo lo que pasó</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ 04 ══ -->
+      <section class="sec" id="ramas">
+        <span class="marca">Ramas</span>
+        <h2>La rama principal y la rama de <span class="hl">trabajo</span></h2>
+        <p>Trabajar en una rama aparte es como probar cosas en una <strong>copia</strong> sin tocar la partida buena. Mientras experimentas ahí, lo que ya funciona sigue exactamente donde lo dejaste.</p>
+        <p>Dos nombres que vas a ver todo el rato. La rama buena, la que no se toca, se llama <strong>main</strong> — «principal» en inglés. La copia donde experimentas la llamas como quieras: <code>arreglar-el-menu</code>, <code>probar-colores</code>, lo que sea. Cuando leas «vuelve a main», significa <em>vuelve a la versión que funcionaba</em>.</p>
+
+        <figure class="b-diagram">
+          <div class="frame">
+            <!-- SUSTITUIBLE: exporta tu Excalidraw como SVG y reemplaza este bloque -->
+            <svg class="dgm" viewBox="0 0 420 424" role="img" aria-labelledby="dgm3t">
+              <title id="dgm3t">La rama principal, llamada main, avanza en línea recta y contiene lo que ya funciona. Desde uno de sus puntos de guardado se abre una rama de trabajo que baja en paralelo, acumula dos pruebas y vuelve a unirse a la principal más adelante con git merge. Si el experimento sale mal se borra la rama y la principal no se entera de nada; si sale bien, se une.</title>
+
+              <text class="t-lg" x="20" y="34">rama principal · main</text>
+              <text class="t-dim" x="20" y="58">lo que ya funciona</text>
+              <text class="t-dim" x="60" y="80">abres la rama</text>
+              <text class="t-dim" x="396" y="80" text-anchor="end">git merge</text>
+
+              <path class="ln-on" d="M24 100 H396"/>
+              <path class="ln" d="M150 100 C150 160 156 208 200 208 L300 208 C344 208 340 160 340 100"/>
+
+              <circle class="fill-on" cx="60" cy="100" r="6.5"/>
+              <circle class="fill-on" cx="150" cy="100" r="6.5"/>
+              <circle class="fill-on" cx="340" cy="100" r="6.5"/>
+              <circle class="box" cx="228" cy="208" r="6.5"/>
+              <circle class="box" cx="272" cy="208" r="6.5"/>
+
+              <text class="t-lg" x="150" y="250">rama de trabajo</text>
+              <text class="t-dim" x="150" y="272">aquí pruebas sin miedo</text>
+
+              <rect class="box-on" x="20" y="300" width="380" height="104" rx="12"/>
+              <text class="t-lg" x="36" y="334">Si sale mal, borras la rama.</text>
+              <text class="t-dim" x="36" y="360">main no se entera: sigue como estaba.</text>
+              <text class="t-dim" x="36" y="384">Si sale bien, la unes con git merge.</text>
+            </svg>
+          </div>
+          <figcaption>La rama de trabajo cuelga de la principal, acumula tus pruebas y solo vuelve cuando funciona.</figcaption>
+        </figure>
+
+        <p>Por eso la primera regla de esta guía no es un comando: es <strong>no trabajar nunca directamente sobre la rama principal</strong>. Todo lo demás sale de ahí.</p>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ 05 ══ -->
+      <section class="sec" id="comandos">
+        <span class="marca">Lo único que necesitas</span>
+        <h2>Los seis comandos <span class="hl">reales</span></h2>
+        <p>Git tiene cientos de comandos. Ignóralos. Para construir con IA sin romper nada necesitas <strong>seis</strong>. Estos.</p>
+
+        <h3>Traer la última versión</h3>
+<pre class="b-code">git pull</pre>
+        <p>Antes de tocar nada, descarga los últimos cambios. Es «ponerte al día» para no trabajar sobre algo viejo. Primer comando del día, siempre.</p>
+
+        <h3>Crear una rama, que es una copia segura</h3>
+<pre class="b-code">git checkout -b mi-cambio</pre>
+        <p>Crea una copia donde experimentar. Aquí puedes probar lo que quieras: si sale mal, tu versión buena ni se entera. Tu red de seguridad número uno.</p>
+
+        <h3>Ver qué has cambiado</h3>
+<pre class="b-code">git status</pre>
+        <p>Te dice qué archivos tocaste y cuáles están sin guardar. Tu «¿dónde estoy?». Úsalo todo el rato: no rompe nada, solo informa.</p>
+
+        <h3>Guardar un punto</h3>
+<pre class="b-code">git add .
+git commit -m "qué hice"</pre>
+        <p>Estos dos juntos crean tu punto de guardado. El texto entre comillas es la nota de «qué cambié» (por ejemplo, <em>«añadí el formulario de contacto»</em>). Guarda a menudo: cada commit es un seguro.</p>
+
+        <h3>Subir a la nube</h3>
+<pre class="b-code">git push</pre>
+        <p>Manda tus puntos de guardado a internet, a un sitio donde quedan copiados. Ese sitio suele ser <strong>GitHub</strong>: una web gratuita donde se guardan proyectos, como un Google Drive para código.</p>
+        <p>A partir de ahí tu trabajo está a salvo aunque el ordenador se te caiga por la ventana. Y si tienes la web conectada a GitHub, se actualiza sola cada vez que subes algo.</p>
+
+        <h3>Unir tu cambio al proyecto bueno</h3>
+<pre class="b-code">git merge</pre>
+        <p>Cuando tu experimento funciona, unes la rama de prueba con la versión principal. Es el «sí, esto ya lo quiero de verdad». El paso final, no el primero.</p>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ 06 ══ -->
+      <section class="sec" id="flujo">
+        <span class="marca">Tu rutina</span>
+        <h2>El flujo <span class="hl">seguro</span> mínimo</h2>
+        <p>Haz esto cada vez que vayas a cambiar algo. En este orden. Es imposible romper tu proyecto siguiéndolo.</p>
+
+        <figure class="b-diagram">
+          <div class="frame">
+            <!-- SUSTITUIBLE: exporta tu Excalidraw como SVG y reemplaza este bloque -->
+            <svg class="dgm" viewBox="0 0 420 566" role="img" aria-labelledby="dgm1t">
+              <title id="dgm1t">El flujo seguro en cinco pasos, de arriba abajo: tocas código en tu rama de trabajo y todavía no hay nada guardado; git commit guarda una foto del proyecto en tu ordenador; git push sube una copia a salvo a GitHub; git merge pasa el cambio a la rama principal; y el resultado queda publicado. Los cuatro últimos pasos son puntos guardados, marcados con un punto relleno, y una flecha lateral indica que desde cualquiera de ellos se puede volver a uno anterior. Lo único que se puede perder es lo que aún no has guardado.</title>
+
+              <path class="ln" d="M30 72 V424"/>
+              <path class="ln" d="M30 72 H52"/>
+              <path class="ln" d="M30 160 H52"/>
+              <path class="ln" d="M30 248 H52"/>
+              <path class="ln" d="M30 336 H52"/>
+              <path class="ln" d="M30 424 H52"/>
+
+              <path class="ln-on" d="M14 424 V166"/>
+              <path class="ln-on" d="M8 176 L14 162 L20 176"/>
+
+              <rect class="box" x="52" y="40" width="352" height="64" rx="12"/>
+              <circle class="box" cx="30" cy="72" r="6.5"/>
+              <text class="t-lg" x="68" y="70">Tocas código</text>
+              <text class="t-dim" x="390" y="70" text-anchor="end">sin guardar</text>
+              <text class="t-dim" x="68" y="92">en tu rama de trabajo</text>
+
+              <rect class="box-on" x="52" y="128" width="352" height="64" rx="12"/>
+              <circle class="fill-on" cx="30" cy="160" r="6.5"/>
+              <text class="t-lg" x="68" y="158">git commit</text>
+              <text class="t-dim" x="390" y="158" text-anchor="end">guardado</text>
+              <text class="t-dim" x="68" y="180">foto en tu ordenador</text>
+
+              <rect class="box-on" x="52" y="216" width="352" height="64" rx="12"/>
+              <circle class="fill-on" cx="30" cy="248" r="6.5"/>
+              <text class="t-lg" x="68" y="246">git push</text>
+              <text class="t-dim" x="390" y="246" text-anchor="end">guardado</text>
+              <text class="t-dim" x="68" y="268">copia a salvo en GitHub</text>
+
+              <rect class="box-on" x="52" y="304" width="352" height="64" rx="12"/>
+              <circle class="fill-on" cx="30" cy="336" r="6.5"/>
+              <text class="t-lg" x="68" y="334">git merge</text>
+              <text class="t-dim" x="390" y="334" text-anchor="end">guardado</text>
+              <text class="t-dim" x="68" y="356">pasa a la rama principal</text>
+
+              <rect class="box" x="52" y="392" width="352" height="64" rx="12"/>
+              <circle class="fill-on" cx="30" cy="424" r="6.5"/>
+              <text class="t-lg" x="68" y="422">Publicado</text>
+              <text class="t-dim" x="68" y="444">lo que ve todo el mundo</text>
+
+              <circle class="fill-on" cx="14" cy="491" r="5"/>
+              <text class="t-dim" x="28" y="496">punto guardado: puedes volver aquí</text>
+              <circle class="box" cx="14" cy="515" r="5"/>
+              <text class="t-dim" x="28" y="520">sin guardar: lo único que se puede perder</text>
+              <path class="ln-on" d="M14 548 V534 M8 540 L14 532 L20 540"/>
+              <text class="t-dim" x="28" y="544">de un punto guardado vuelves a otro</text>
+            </svg>
+          </div>
+          <figcaption>De tocar código a publicado. Cada punto relleno es un sitio al que puedes volver.</figcaption>
+        </figure>
+
+        <ol class="b-steps">
+          <li>
+            <h3>Ponte al día</h3>
+            <p><code>git pull</code> — empiezas desde la última versión buena.</p>
+          </li>
+          <li>
+            <h3>Abre una copia segura</h3>
+            <p><code>git checkout -b lo-que-voy-a-hacer</code> — trabajas en una rama. La versión buena queda intacta pase lo que pase.</p>
+          </li>
+          <li>
+            <h3>Haz tus cambios con la IA</h3>
+            <p>Edita, prueba, deja que Claude Code trabaje. Tranquilo: estás en la copia.</p>
+          </li>
+          <li>
+            <h3>Guarda el punto</h3>
+            <p><code>git add .</code> y <code>git commit -m "lo que hiciste"</code> — foto de seguridad. Repite cada vez que algo funcione.</p>
+          </li>
+          <li>
+            <h3>Súbelo</h3>
+            <p><code>git push</code> — a salvo en la nube. Aquí puedes ver el resultado antes de hacerlo oficial.</p>
+          </li>
+          <li>
+            <h3>Únelo cuando estés seguro</h3>
+            <p><code>git merge</code> — solo cuando funciona de verdad. Y si dudas, no lo unes todavía. No pasa nada.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ 07 ══ -->
+      <section class="sec" id="deshacer">
+        <span class="marca">Cuando algo sale mal</span>
+        <h2>Las tres formas de <span class="hl">deshacer</span></h2>
+        <p>Deshacer no es un solo botón. Depende de dónde esté el cambio que quieres quitar: sin guardar, guardado en tu ordenador, o ya publicado. La respuesta cambia; el final es siempre el mismo. Vuelves a un punto que funcionaba.</p>
+
+        <figure class="b-diagram">
+          <div class="frame">
+            <!-- SUSTITUIBLE: exporta tu Excalidraw como SVG y reemplaza este bloque -->
+            <svg class="dgm" viewBox="0 0 420 548" role="img" aria-labelledby="dgm2t">
+              <title id="dgm2t">Árbol de decisión con tres salidas a partir de la pregunta «dónde está el cambio». Primera salida: sin guardar, todavía no has hecho commit, vuelves al último punto guardado. Segunda salida: guardado en local, hiciste commit pero no push, vuelves a un commit anterior. Tercera salida: ya publicado, hiciste push y está en GitHub, vuelves al punto bueno y lo subes. En los tres casos vuelves en lugar de borrar, y no hace falta usar force ni reset hard.</title>
+
+              <rect class="box" x="20" y="14" width="380" height="64" rx="12"/>
+              <text class="t-lg" x="36" y="44">¿Dónde está el cambio?</text>
+              <text class="t-dim" x="36" y="66">de eso depende cómo se deshace</text>
+
+              <path class="ln" d="M44 78 V390"/>
+              <path class="ln" d="M44 150 H70"/>
+              <path class="ln" d="M44 270 H70"/>
+              <path class="ln" d="M44 390 H70"/>
+
+              <rect class="box" x="70" y="100" width="338" height="100" rx="12"/>
+              <text class="t-lg" x="86" y="130">1 · Sin guardar</text>
+              <text class="t-dim" x="86" y="156">no has hecho commit todavía</text>
+              <text class="t-dim" x="86" y="180">vuelves al último punto guardado</text>
+
+              <rect class="box" x="70" y="220" width="338" height="100" rx="12"/>
+              <text class="t-lg" x="86" y="250">2 · Guardado en local</text>
+              <text class="t-dim" x="86" y="276">hiciste commit, no hiciste push</text>
+              <text class="t-dim" x="86" y="300">vuelves a un commit anterior</text>
+
+              <rect class="box" x="70" y="340" width="338" height="100" rx="12"/>
+              <text class="t-lg" x="86" y="370">3 · Ya publicado</text>
+              <text class="t-dim" x="86" y="396">hiciste push, está en GitHub</text>
+              <text class="t-dim" x="86" y="420">vuelves al punto bueno y lo subes</text>
+
+              <rect class="box-on" x="20" y="464" width="380" height="68" rx="12"/>
+              <text class="t-lg" x="36" y="496">Siempre vuelves. Nunca borras.</text>
+              <text class="t-dim" x="36" y="520">no hace falta --force ni reset --hard</text>
+            </svg>
+          </div>
+          <figcaption>Tres situaciones, tres respuestas. Ninguna de las tres borra tu trabajo.</figcaption>
+        </figure>
+
+        <h3>Todavía sin guardar</h3>
+        <p>Aún no has hecho <code>git commit</code>. Lo único en juego es lo que has tocado desde el último punto de guardado, y ese punto sigue intacto en tu ordenador esperándote. Por eso conviene guardar a menudo: cuanto más cerca esté el último punto, menos hay que rehacer.</p>
+
+        <h3>Guardado en tu ordenador</h3>
+        <p>Ya hiciste <code>git commit</code> pero no <code>git push</code>. El cambio existe solo en tu máquina. Vuelves al punto anterior y sigues desde ahí. Nadie más lo ha visto, así que no hay nada que explicarle a nadie.</p>
+
+        <h3>Ya publicado</h3>
+        <p>Hiciste <code>git push</code> y el cambio está en GitHub. Aquí es donde la rama te salva: si trabajaste en una rama aparte, la principal nunca se enteró y basta con no unirla. Y si ya la uniste, el punto bueno sigue en el historial: vuelves a él y lo publicas de nuevo.</p>
+
+        <div class="b-callout is-warn">
+          <span class="h">Cuidado</span>
+          <p>En ninguno de los tres casos hace falta borrar nada. Si una respuesta de internet te pide <code>--force</code> o <code>reset --hard</code>, para: esos sí borran.</p>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ 08 ══ -->
+      <section class="sec" id="no-hacer">
+        <span class="marca">Reglas de oro</span>
+        <h2>Qué <span class="hl">no</span> hacer</h2>
+        <ul>
+          <li><strong>No trabajes directo en la rama principal.</strong> Siempre una rama aparte. Es la diferencia entre romper la copia y romper lo bueno.</li>
+          <li><strong>No guardes cambios gigantes de golpe.</strong> Muchos commits pequeños valen más que un commit enorme: más puntos a los que volver.</li>
+          <li><strong>No entres en pánico si ves un error rojo.</strong> Git casi nunca borra nada solo. Un mensaje de error es una advertencia, no un desastre.</li>
+          <li><strong>No unas ramas con dudas.</strong> Si no estás seguro, déjalo en la rama. Lo bueno sigue intacto esperándote.</li>
+        </ul>
+
+        <div class="b-callout is-warn">
+          <span class="h">La única regla que sí borra cosas</span>
+          <p><strong>No copies comandos que no entiendes</strong> de internet con <code>--force</code> o <code>reset --hard</code>. Esos sí borran cosas. Si no sabes qué hacen, no los toques.</p>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ 09 ══ -->
+      <section class="sec" id="caso-real">
+        <span class="marca">Caso real</span>
+        <h2>Un martes <span class="hl">cualquiera</span> con la IA</h2>
+        <p>Le pides a la IA: <em>«rediséñame la página de inicio entera»</em>. Lo hace. Y queda… peor. Botones descolocados, colores raros, algo no carga.</p>
+
+        <div class="b-errorfix">
+          <div class="bad">
+            <p class="h">Sin Git</p>
+            <p>Intentas que la IA «lo deje como estaba» y empeora. No recuerdas cómo era antes. Pánico. Tarde perdida. Quizá toda la web rota.</p>
+          </div>
+          <div class="good">
+            <p class="h">Con Git</p>
+            <p>Tranquilo: hiciste el rediseño en una <strong>rama</strong>. Vuelves a <code>main</code> y tu versión buena sigue ahí, intacta, como si nada hubiera pasado. Pruebas otra idea cuando quieras. Cero drama, cero pérdida.</p>
+          </div>
+        </div>
+
+        <p>Esa es toda la diferencia: no es que la IA falle menos contigo. Es que cuando falla, <strong>a ti no te cuesta nada</strong>.</p>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ 10 ══ -->
+      <section class="sec" id="resumen">
+        <span class="marca">En tres líneas</span>
+        <h2>Lo que te llevas</h2>
+        <div class="b-summary rise">
+          <ol>
+            <li><strong>Git guarda, no borra.</strong> Cada commit es un punto al que puedes volver. Cuanto más lo usas, más a salvo estás.</li>
+            <li><strong>Trabaja siempre en una rama.</strong> Lo que ya funciona vive en la principal y no se toca hasta que lo nuevo funciona de verdad.</li>
+            <li><strong>Seis comandos y un orden.</strong> Pull, rama, cambios, commit, push, merge. Siguiendo ese orden, lo bueno nunca está en juego.</li>
+          </ol>
+        </div>
+        <p>Con esto ya puedes tocar tu proyecto hoy mismo sin la sensación de estar jugándotelo todo a una tirada.</p>
+      </section>
+
+      <nav class="b-next" aria-label="Siguiente guía">
+        <a class="card" href="/guias/errores-al-crear-apps-con-ia/">
+          <span class="label">Siguiente guía</span>
+          <h3>Los errores más comunes al crear apps con IA</h3>
+          <p>Ya sabes que no vas a perder el trabajo. Ahora toca que lo que construyes aguante en pie.</p>
+        </a>
+      </nav>
+
+      <section class="b-outro">
+        <p>Escribí esta guía después de perder una tarde entera intentando explicarle a una IA cómo era mi página «antes». No volvió a pasar. Si te ha servido, cuéntamelo: se nota bastante al decidir qué escribo después.</p>
+        <div class="links">
+          <a href="/guias/claude-code-desde-cero/">Claude Code desde cero</a>
+          <a href="https://instagram.com/noelaliaga_" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.linkedin.com/in/noelaliaga/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </section>
+
+      <footer class="doc-foot">
+        <p>Noel Aliaga · agosto de 2026</p>
+        <p><a href="/">← Volver a la biblioteca</a></p>
+      </footer>
+
+    </div>
+    </main>
+
+  </div>
+</div>
+
+<style>
+/* ---------------------------------------------------------------------------
+   AJUSTES PROPIOS DE ESTA GUÍA — todo bajo [data-guia="git"]
+   Los diagramas se dibujan sobre una retícula de 420 unidades y no crecen por
+   encima de 420px. Razón: a 320px de viewport quedan 256px útiles dentro del
+   marco, y a esa escala (0,61×) el texto del diagrama todavía se lee. Si el
+   SVG se estirase a la columna entera, en móvil bajaría de 8px.
+   --------------------------------------------------------------------------- */
+[data-guia="git"] .b-diagram svg{width:100%;max-width:420px;height:auto}
+[data-guia="git"] .dgm text{font-size:17px}
+[data-guia="git"] .dgm .t-lg{font-size:20px}
+[data-guia="git"] .dgm .t-dim{font-size:15px}
+/* En móvil el marco cede su aire al dibujo: cada píxel que suelta el padding
+   es tipografía legible dentro del SVG (0,60× → 0,65× de escala). */
+@media(max-width:520px){
+  [data-guia="git"] .b-diagram .frame{padding:var(--s-4) var(--s-2)}
+}
+
+/* La tarjeta de «qué te llevas» rompe la adyacencia .sec + .sec, así que la
+   primera sección se quedaba sin su regla superior. Se la devolvemos. */
+[data-guia="git"] .b-tldr + .sec{border-top:1px solid var(--line)}
+
+/* Los seis comandos: el comando y su explicación son una unidad, no dos. */
+[data-guia="git"] #comandos .b-code{margin-block:var(--s-2) var(--s-3)}
+[data-guia="git"] #comandos h3 + .b-code{margin-top:var(--s-2)}
+</style>
+
+<script>
+(function(){
+  'use strict';
+
+  /* Barra de progreso. Sin transición y dentro de rAF: sigue al dedo en vez
+     de perseguirlo. Una barra con transición va siempre un paso por detrás. */
+  var bar = document.getElementById('progress');
+  if (bar) {
+    var pending = false;
+    var paint = function(){
+      pending = false;
+      var h = document.documentElement;
+      var max = (h.scrollHeight - h.clientHeight) || 1;
+      var pct = (h.scrollTop || document.body.scrollTop) / max * 100;
+      bar.style.width = (pct < 0 ? 0 : pct > 100 ? 100 : pct) + '%';
+    };
+    var queue = function(){ if (!pending) { pending = true; requestAnimationFrame(paint); } };
+    window.addEventListener('scroll', queue, {passive:true});
+    window.addEventListener('resize', queue, {passive:true});
+    paint();
+  }
+
+  /* Sección activa en el índice lateral. */
+  var nav = document.getElementById('railnav');
+  if (nav) {
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+    var pairs = [];
+    links.forEach(function(a){
+      var el = document.getElementById(a.getAttribute('href').slice(1));
+      if (el) pairs.push({link:a, sec:el});
+    });
+    if (pairs.length) {
+      var current = null, waiting = false;
+      var mark = function(){
+        waiting = false;
+        var y = (document.documentElement.scrollTop || document.body.scrollTop) + 140;
+        var hit = null;
+        for (var i = 0; i < pairs.length; i++) {
+          if (pairs[i].sec.getBoundingClientRect().top + window.pageYOffset <= y) hit = pairs[i];
+          else break;
+        }
+        if (hit === current) return;
+        if (current) current.link.removeAttribute('aria-current');
+        if (hit) hit.link.setAttribute('aria-current', 'true');
+        current = hit;
+      };
+      var ask = function(){ if (!waiting) { waiting = true; requestAnimationFrame(mark); } };
+      window.addEventListener('scroll', ask, {passive:true});
+      window.addEventListener('resize', ask, {passive:true});
+      mark();
+    }
+  }
+
+  /* Entrada de los bloques marcados con .rise.
+     Aquí no hay ningún diagrama: los tres dibujos son el argumento de esta guía
+     y se ven siempre, sin esperar a un observer. .rise queda solo en el resumen
+     final, que además repite lo ya dicho. Aun así lleva red: si el observer no
+     llega a dispararse (pestaña en segundo plano, IO ausente, rAF frenado), el
+     temporizador lo revela igual. Ningún texto puede quedarse invisible. */
+  var risers = Array.prototype.slice.call(document.querySelectorAll('.rise'));
+  if (risers.length) {
+    var revealAll = function(){
+      risers.forEach(function(el){ el.classList.add('in'); });
+    };
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, {threshold:0.15, rootMargin:'0px 0px -8% 0px'});
+      risers.forEach(function(el){ io.observe(el); });
+      document.addEventListener('visibilitychange', function(){
+        if (!document.hidden) setTimeout(revealAll, 1200);
+      });
+      window.addEventListener('load', function(){ setTimeout(revealAll, 4000); });
+    } else {
+      revealAll();
+    }
+  }
+})();
+</script>
+</body>
+</html>

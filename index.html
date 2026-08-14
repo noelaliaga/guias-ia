@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<!-- ==========================================================================
+     BIBLIOTECA DE GUÍAS · V4 · 2026-08-13
+     Paleta clara (papel azulado) · acento azul #38bdf8 bajado en rampa.
+     Cuatro bloques: cabecera · rejilla · cierre · pie. Sin filtros, sin JS
+     obligatorio: las nueve tarjetas son HTML estático y se leen sin scripts.
+     sitemap.xml y robots.txt).
+     ========================================================================== -->
+
+<title>Nueve guías gratuitas para construir con IA · Noel Aliaga</title>
+<meta name="description" content="Nueve guías gratuitas sobre construir con IA: Git, seguridad, deploy, agentes y automatizaciones. Escritas desde el problema real, con los comandos y el porqué al lado.">
+<meta name="author" content="Noel Aliaga">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#f7f9fb">
+<link rel="canonical" href="https://guias-ia.vercel.app/">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9'/%3E%3C/svg%3E">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Biblioteca de guías · Noel Aliaga">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://guias-ia.vercel.app/">
+<meta property="og:title" content="Nueve guías gratuitas para construir con IA">
+<meta property="og:description" content="Git, seguridad, deploy, agentes y automatizaciones. Escritas desde lo que se me rompió construyendo.">
+<meta property="og:image" content="https://guias-ia.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Biblioteca de guías gratuitas sobre construir con IA, de Noel Aliaga.">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400..600&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+/* ==========================================================================
+   1 · SISTEMA
+   ========================================================================== */
+:root{
+  /* Neutros — papel con matiz azul. Nunca crema, nunca blanco cristalino. */
+  --paper:#f7f9fb;
+  --card:#ffffff;
+  --ink:#0b0f14;      /* 18,2:1 sobre papel */
+  --ink-2:#39444f;    /*  9,4:1 */
+  --ink-3:#64707d;    /*  4,8:1 — pasa AA de cuerpo, no es gris decorativo */
+
+  /* Azul — la rampa de #38bdf8. Cada escalón tiene un trabajo. */
+  --azul:#0284c7;     /* 3,9:1 · SOLO texto ≥24px (palabra acento del titular) */
+  --azul-t:#0369a1;   /* 5,6:1 · enlaces y texto pequeño en azul */
+  --azul-d:#075985;   /* 7,2:1 · hover y pulsado */
+  --azul-mat:#38bdf8; /* NUNCA texto sobre claro. Material: trazos, rellenos */
+
+  --line:rgba(11,15,20,.09);
+  --line-2:rgba(11,15,20,.16);
+
+  --sans:'Satoshi',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Newsreader',ui-serif,Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  --max:1120px;
+  --sec-y:clamp(64px,10vh,96px);   /* aire simétrico, como la referencia */
+  --pad:clamp(20px,5vw,40px);
+  --e-out:cubic-bezier(.16,1,.3,1);
+
+  /* Escala z semántica */
+  --z-fondo:0; --z-base:1; --z-nav:50;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html{-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.7;
+  letter-spacing:-.005em;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+
+/* Fondo: retícula de puntos + un solo lavado azul. Un tono, no una aurora
+   multicolor. Evita la página plana sin convertirse en decoración. */
+body::before,body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:var(--z-fondo)}
+body::before{
+  background-image:radial-gradient(circle,rgba(11,15,20,.055) 1px,transparent 1px);
+  background-size:23px 23px;
+}
+body::after{
+  background:
+    radial-gradient(58vw 46vw at 82% -6%, rgba(56,189,248,.16), transparent 62%),
+    radial-gradient(46vw 40vw at 6% 42%, rgba(56,189,248,.09), transparent 60%),
+    radial-gradient(52vw 42vw at 96% 88%, rgba(2,132,199,.07), transparent 62%);
+}
+main,.nav,.pie{position:relative;z-index:var(--z-base)}
+
+img{max-width:100%;height:auto;display:block}
+
+a{color:var(--azul-t);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--azul-d)}
+
+:focus-visible{outline:2px solid var(--azul-t);outline-offset:3px;border-radius:4px}
+
+.wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
+
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:100;
+  background:var(--ink);color:#fff;padding:12px 18px;border-radius:0 0 10px 0;
+  font-size:15px;font-weight:500;text-decoration:none;
+}
+.skip:focus{left:0}
+
+/* --- Tipografía ---------------------------------------------------------- */
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance;letter-spacing:-.028em}
+h1{font-size:clamp(38px,6.6vw,76px);line-height:1.02;letter-spacing:-.034em}
+h2{font-size:clamp(28px,4.3vw,50px);line-height:1.04;letter-spacing:-.03em}
+h3{font-size:clamp(19px,1.7vw,22px);line-height:1.25;letter-spacing:-.018em}
+p{margin:0;text-wrap:pretty}
+
+/* LA FIRMA: serif itálica azul = el nombre de la cosa.
+   Una por titular, elegida por significado, nunca dos. */
+.ac{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:500;
+  color:var(--azul);
+  letter-spacing:-.012em;
+}
+
+.label{
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+
+/* ==========================================================================
+   2 · CABECERA FIJA
+   ========================================================================== */
+.nav{
+  position:sticky;top:0;z-index:var(--z-nav);
+  background:rgba(247,249,251,.82);
+  backdrop-filter:saturate(150%) blur(12px);
+  -webkit-backdrop-filter:saturate(150%) blur(12px);
+  border-bottom:1px solid transparent;
+  transition:border-color .3s var(--e-out),background .3s var(--e-out);
+}
+html[data-scrolled] .nav{border-bottom-color:var(--line);background:rgba(247,249,251,.94)}
+.nav__in{
+  max-width:var(--max);margin-inline:auto;padding:14px var(--pad);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.marca{
+  display:inline-flex;align-items:center;gap:9px;
+  font-weight:700;font-size:16.5px;letter-spacing:-.02em;
+  color:var(--ink);text-decoration:none;
+}
+.marca .ico{color:var(--azul)}
+.nav__soc{display:flex;align-items:center;gap:4px}
+.nav__soc a{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:11px;color:var(--ink-2);
+  transition:color .2s var(--e-out),background .2s var(--e-out);
+}
+.nav__soc a:hover{color:var(--azul-d);background:rgba(2,132,199,.08)}
+
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ico--s{width:18px;height:18px}
+
+/* ==========================================================================
+   BLOQUE 1 · CABECERA
+   ========================================================================== */
+/* Bloques de texto centrados a mitad de página. Solo la prosa de la página:
+   el interior de las tarjetas sigue alineado a la izquierda, porque centrar
+   párrafos de varias líneas dentro de una tarjeta destroza la lectura. */
+.centro{text-align:center;margin-inline:auto}
+.centro p{margin-inline:auto}
+
+.hero{padding:clamp(64px,12vh,124px) 0 clamp(44px,7vh,72px);position:relative}
+.hero__in{max-width:940px;margin-inline:auto;text-align:center;position:relative;z-index:2}
+
+}
+.hero h1{margin-bottom:clamp(20px,3vh,28px)}
+.hero__sub{
+  font-size:clamp(16.5px,1.7vw,18.5px);
+  line-height:1.62;
+  color:var(--ink-2);
+  max-width:56ch;
+  margin-inline:auto;
+}
+.hero__acc,.hero__micro{justify-content:center}
+/* Píldora de entrada, con punto vivo. El equivalente honesto al
+   "+86 negocios" de la referencia: dice qué es esto, no cuánta gente lo usa. */
+.pildora{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:7px 16px 7px 13px;margin-bottom:clamp(22px,3.5vh,30px);
+  border:1px solid var(--line);border-radius:999px;
+  background:var(--card);
+  box-shadow:0 1px 2px rgba(11,15,20,.04),0 8px 20px -14px rgba(11,15,20,.2);
+  font-size:14px;font-weight:500;color:var(--ink-2);letter-spacing:-.005em;
+}
+.pildora__punto{
+  width:7px;height:7px;border-radius:50%;flex:none;
+  background:var(--azul-mat);box-shadow:0 0 0 0 rgba(56,189,248,.55);
+  animation:latido 2.6s var(--e-out) infinite;
+}
+@keyframes latido{
+  0%{box-shadow:0 0 0 0 rgba(56,189,248,.55)}
+  70%{box-shadow:0 0 0 8px rgba(56,189,248,0)}
+  100%{box-shadow:0 0 0 0 rgba(56,189,248,0)}
+}
+
+/* ==========================================================================
+   BOTONES — el azul sólido es el equivalente del rosa de la referencia.
+   Relleno en --azul-t (5,93:1 con texto blanco: pasa AA de cuerpo, no solo
+   de titular) y el --azul-mat vivo reservado para el halo.
+   ========================================================================== */
+.btn{
+  display:inline-flex;align-items:center;gap:9px;
+  min-height:52px;padding:0 24px;border-radius:14px;
+  font-size:16px;font-weight:700;letter-spacing:-.01em;text-decoration:none;
+  transition:transform .28s var(--e-out),background .28s var(--e-out),
+             box-shadow .28s var(--e-out),border-color .28s var(--e-out);
+}
+.btn .ico{width:18px;height:18px;transition:transform .3s var(--e-out)}
+.btn:hover{transform:translateY(-2px)}
+.btn:hover .ico{transform:translateX(4px)}
+.btn:active{transform:translateY(0)}
+
+.btn--p{
+  background:var(--azul-t);color:#fff;border:1px solid var(--azul-t);
+  box-shadow:0 1px 2px rgba(3,105,161,.28),0 14px 28px -12px rgba(2,132,199,.55);
+}
+.btn--p:hover{
+  background:var(--azul-d);border-color:var(--azul-d);color:#fff;
+  box-shadow:0 1px 2px rgba(3,105,161,.3),0 20px 38px -14px rgba(2,132,199,.62);
+}
+
+.btn--s{
+  background:var(--card);color:var(--ink);border:1px solid var(--line-2);
+  box-shadow:0 1px 2px rgba(11,15,20,.03);
+}
+.btn--s:hover{border-color:var(--azul-t);color:var(--azul-d)}
+
+.hero__acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(28px,4.5vh,38px)}
+.hero__micro{
+  margin-top:18px;font-size:14px;color:var(--ink-3);
+  display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
+}
+.hero__micro span{display:inline-flex;align-items:center;gap:14px}
+.hero__micro span::after{content:'';width:3px;height:3px;border-radius:50%;background:var(--line-2)}
+.hero__micro span:last-child::after{display:none}
+
+/* ==========================================================================
+   BLOQUE 2 · LA BIBLIOTECA, EN TRES TIEMPOS
+   No es un catálogo de nueve: es el orden en que se rompen las cosas.
+   Antes de romper algo (4) → antes de publicar (3) → sistemas solos (2).
+   ========================================================================== */
+.bib{padding-block:var(--sec-y)}
+
+.sec__cab{max-width:660px;margin:0 auto clamp(40px,6vh,64px)}
+.sec__cab .label{display:block;margin-bottom:16px}
+.sec__cab h2{margin-bottom:16px}
+.sec__cab p{color:var(--ink-2);font-size:clamp(15.5px,1.5vw,17px);line-height:1.6;max-width:50ch}
+
+.tiempo+.tiempo{margin-top:clamp(44px,7vh,76px)}
+.tiempo__cab{max-width:620px;margin:0 auto clamp(22px,3.5vh,32px)}
+/* Cada tiempo lleva su icono: identifica el momento antes de leer el título. */
+.tiempo__ico{
+  /* flex y no inline-flex: si no, se queda en la misma línea que la etiqueta */
+  display:flex;align-items:center;justify-content:center;
+  width:46px;height:46px;border-radius:14px;margin:0 auto 16px;
+  background:var(--card);border:1px solid var(--line);color:var(--azul);
+  box-shadow:0 1px 2px rgba(11,15,20,.04),0 12px 28px -16px rgba(2,132,199,.32);
+}
+.tiempo__ico .ico{width:22px;height:22px}
+/* Numeración justificada: esto SÍ es una secuencia, y el orden es la
+   información. El número va dentro de una línea, no flotando como adorno. */
+.tiempo__n{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:12px;
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--azul-t);
+}
+.tiempo__n::before,.tiempo__n::after{content:'';height:1.5px;width:26px;border-radius:2px;background:var(--azul-mat)}
+.tiempo__t{font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.026em;margin-bottom:10px}
+.tiempo__d{color:var(--ink-3);font-size:16px;line-height:1.6;max-width:46ch;margin-inline:auto}
+
+/* Dos columnas, como la referencia. A tres, los títulos en serif se parten
+   en tres líneas y la tarjeta deja de leerse de un vistazo. */
+/* Dos columnas, como la referencia. A tres, los títulos en serif se parten
+   en tres líneas y la tarjeta deja de leerse de un vistazo. */
+.rejilla{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:clamp(16px,2vw,22px);
+}
+@media (min-width:860px){
+  .rejilla{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  /* El tiempo 2 tiene tres guías: una se quedaría huérfana en una rejilla
+     de dos. En vez de dejar el hueco, la de la clave filtrada ocupa el
+     ancho entero y cambia de composición — es la única de urgencia de la
+     página, así que la excepción significa algo. */
+  /* El selector lleva .rejilla delante a propósito: .guia se define más abajo
+     en la hoja y, a igual especificidad, su display:flex ganaría a este grid. */
+  .rejilla .guia--ancha{
+    grid-column:1 / -1;
+    display:grid;
+    grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+    grid-template-areas:"top desc" "titulo desc" "pie pie";
+    column-gap:clamp(26px,3.5vw,52px);
+    align-content:start;
+  }
+  .rejilla .guia--ancha .guia__top{grid-area:top}
+  .rejilla .guia--ancha .guia__t{grid-area:titulo;margin-bottom:0;align-self:end}
+  .rejilla .guia--ancha .guia__d{grid-area:desc;margin-bottom:0;align-self:center}
+  .rejilla .guia--ancha .guia__pie{grid-area:pie;margin-top:24px}
+}
+.guia{
+  display:flex;flex-direction:column;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:clamp(22px,2.6vw,28px);
+  text-decoration:none;color:inherit;
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 14px 32px -18px rgba(2,132,199,.34);
+  transition:transform .34s var(--e-out),box-shadow .34s var(--e-out),border-color .34s var(--e-out);
+}
+.guia:hover{
+  transform:translateY(-3px);
+  border-color:rgba(2,132,199,.34);
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 26px 50px -22px rgba(2,132,199,.42);
+}
+.guia__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.guia__n{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.guia__tema{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 11px 5px 9px;border-radius:999px;
+  border:1px solid rgba(2,132,199,.26);
+  background:rgba(56,189,248,.09);
+  color:var(--azul-t);
+  font-size:12.5px;font-weight:500;letter-spacing:-.005em;line-height:1.4;
+}
+.guia__tema .ico{width:14px;height:14px;stroke-width:1.6}
+
+/* Título de tarjeta: serif itálica azul, como el nombre de la pieza. */
+.guia__t{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:500;
+  font-size:clamp(21px,2.1vw,25px);
+  line-height:1.2;
+  letter-spacing:-.015em;
+  color:var(--azul-t);
+  margin-bottom:12px;
+  text-wrap:balance;
+}
+.guia:hover .guia__t{color:var(--azul-d)}
+.guia__d{color:var(--ink-2);font-size:15.5px;line-height:1.6;margin-bottom:22px}
+
+.guia__pie{
+  margin-top:auto;padding-top:16px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+/* El coste real: cuánto leer Y cuánto trabajo cuesta aplicarlo. */
+.guia__coste{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;color:var(--ink-3);line-height:1.5}
+.guia__coste b{font-weight:500;color:var(--ink-2)}
+.guia__ir{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:14.5px;font-weight:700;color:var(--azul-t);white-space:nowrap;
+}
+.guia__ir .ico{width:16px;height:16px;transition:transform .3s var(--e-out)}
+.guia:hover .guia__ir .ico{transform:translateX(4px)}
+
+/* ==========================================================================
+   LA BRÚJULA · el diagnóstico en miniatura
+   Ocupa el hueco bajo los CTA. Sin JavaScript son tres enlaces normales a su
+   tiempo: funciona igual. El JS solo añade el destello al llegar.
+   ========================================================================== */
+.brujula{padding-block:var(--sec-y)}
+.brujula__t{
+  font-size:clamp(19px,2.1vw,23px);font-weight:700;letter-spacing:-.022em;
+  margin-bottom:clamp(22px,3.5vh,30px);
+}
+.brujula__ops{
+  display:grid;grid-template-columns:1fr;gap:clamp(12px,1.6vw,16px);
+  max-width:940px;margin-inline:auto;
+}
+@media (min-width:820px){.brujula__ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rumbo{
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+  padding:clamp(20px,2.4vw,24px);border-radius:18px;
+  background:var(--card);border:1px solid var(--line);
+  text-decoration:none;color:inherit;text-align:left;
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 14px 32px -18px rgba(2,132,199,.34);
+  transition:transform .3s var(--e-out),border-color .3s var(--e-out),box-shadow .3s var(--e-out);
+}
+.rumbo:hover{
+  transform:translateY(-3px);border-color:rgba(2,132,199,.34);
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 26px 50px -22px rgba(2,132,199,.42);
+}
+.rumbo__ico{
+  display:flex;align-items:center;justify-content:center;
+  width:38px;height:38px;border-radius:11px;
+  background:rgba(56,189,248,.11);border:1px solid rgba(2,132,199,.2);color:var(--azul-t);
+}
+.rumbo__t{font-size:17px;font-weight:700;letter-spacing:-.015em;color:var(--ink);line-height:1.3}
+.rumbo__d{font-size:14.5px;color:var(--ink-3);line-height:1.5}
+.rumbo__ir{
+  margin-top:auto;padding-top:6px;display:inline-flex;align-items:center;gap:6px;
+  font-size:14px;font-weight:700;color:var(--azul-t);
+}
+.rumbo__ir .ico{width:15px;height:15px;transition:transform .3s var(--e-out)}
+.rumbo:hover .rumbo__ir .ico{transform:translateX(4px)}
+
+/* Destello del tiempo al que te manda la brújula. Dura y se va. */
+.tiempo.is-destacado .tiempo__ico{
+  border-color:var(--azul-t);
+  box-shadow:0 0 0 6px rgba(56,189,248,.22);
+  transition:box-shadow .5s var(--e-out),border-color .5s var(--e-out);
+}
+
+/* ==========================================================================
+   LA PRUEBA · un sistema real, por dentro
+   Sustituye a la terminal. Enseña arquitectura, que es lo que mira un
+   empresario: no "sé programar", sino "sé dónde va cada pieza y por qué".
+   El SVG es semántico (title + desc) y escala sin perder nada.
+   ========================================================================== */
+.tripas{padding-block:var(--sec-y)}
+.tripas__marco{
+  max-width:820px;margin-inline:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  padding:clamp(24px,3.4vw,40px);
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 22px 50px -24px rgba(2,132,199,.36);
+}
+.tripas__svg{width:100%;height:auto;display:block}
+.tripas__pie{
+  max-width:56ch;margin:24px auto 0;text-align:center;
+  font-size:15.5px;line-height:1.6;color:var(--ink-3);
+}
+.tripas__pie b{color:var(--ink-2);font-weight:500}
+
+/* Trazos y cajas del diagrama */
+.dg-caja{fill:var(--paper);stroke:var(--line-2);stroke-width:1.2}
+.dg-caja--eje{fill:rgba(56,189,248,.1);stroke:rgba(2,132,199,.4)}
+.dg-caja--dato{fill:#fff;stroke:rgba(2,132,199,.28);stroke-dasharray:4 3}
+.dg-linea{stroke:var(--line-2);stroke-width:1.4;fill:none}
+.dg-linea--viva{stroke:var(--azul);stroke-width:1.8}
+.dg-t{font-family:var(--sans);font-size:12.5px;font-weight:700;fill:var(--ink);letter-spacing:-.01em}
+.dg-d{font-family:var(--mono);font-size:9.5px;fill:var(--ink-3);letter-spacing:.06em}
+.dg-et{font-family:var(--mono);font-size:9px;fill:var(--azul-t);letter-spacing:.1em}
+
+/* ==========================================================================
+   BLOQUE 5 · QUÉ PUEDO CONSTRUIR
+   Entradas por el problema, no por la tecnología. Composición distinta a la
+   de las guías: sin número, sin píldora arriba, la frase del cliente manda.
+   ========================================================================== */
+.hago{padding-block:var(--sec-y)}
+.hago__grid{display:grid;grid-template-columns:1fr;gap:clamp(16px,2vw,22px)}
+@media (min-width:860px){.hago__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hago__c{
+  display:flex;flex-direction:column;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:clamp(24px,2.8vw,32px);
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 14px 32px -18px rgba(2,132,199,.34);
+  transition:transform .34s var(--e-out),box-shadow .34s var(--e-out),border-color .34s var(--e-out);
+}
+.hago__c:hover{
+  transform:translateY(-3px);border-color:rgba(2,132,199,.3);
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 26px 50px -22px rgba(2,132,199,.42);
+}
+.hago__ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:13px;margin-bottom:18px;
+  background:rgba(56,189,248,.11);border:1px solid rgba(2,132,199,.2);color:var(--azul-t);
+}
+/* La frase que dice el cliente, entrecomillada. Es el titular de la tarjeta. */
+.hago__q{
+  font-size:clamp(18px,1.9vw,21px);font-weight:700;line-height:1.32;
+  letter-spacing:-.02em;color:var(--ink);margin-bottom:12px;text-wrap:balance;
+}
+.hago__d{color:var(--ink-2);font-size:16px;line-height:1.62;margin-bottom:20px}
+.hago__chips{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.hago__chips span{
+  padding:5px 11px;border-radius:999px;border:1px solid var(--line-2);
+  font-size:12.5px;color:var(--ink-3);line-height:1.4;
+}
+
+/* ==========================================================================
+   EL CASO · el efecto dominó
+   Composición en cascada: ni tarjetas ni recorrido. Cada eslabón hereda el
+   fallo del anterior, y eso se ve en la línea que los une.
+   ========================================================================== */
+.caso{padding-block:var(--sec-y)}
+.domino{max-width:660px;margin:0 auto;list-style:none;padding:0}
+.eslabon{
+  position:relative;
+  display:grid;grid-template-columns:auto minmax(0,1fr);
+  column-gap:clamp(16px,2.2vw,24px);
+  padding-bottom:26px;text-align:left;
+}
+.eslabon:last-child{padding-bottom:0}
+/* La línea que baja: es el argumento entero de la sección. */
+.eslabon::before{
+  content:'';position:absolute;left:6px;top:20px;bottom:-4px;
+  width:2px;background:linear-gradient(var(--tono,var(--line-2)),var(--line-2));
+  border-radius:2px;
+}
+/* La cascada: sin JS todo está caído y visible. El atributo lo pone el script,
+   así que si no corre, la sección se lee entera igual. */
+html[data-rv] .domino .eslabon{opacity:0;transform:translateY(10px)}
+html[data-rv] .domino .eslabon::before{transform:scaleY(0);transform-origin:top}
+html[data-rv] .domino .eslabon.is-cae{
+  opacity:1;transform:none;
+  transition:opacity .5s var(--e-out),transform .5s var(--e-out);
+}
+html[data-rv] .domino .eslabon.is-cae::before{
+  transform:scaleY(1);
+  transition:transform .55s var(--e-out) .18s;
+}
+.eslabon:last-child::before{display:none}
+.eslabon__punto{
+  width:14px;height:14px;border-radius:50%;margin-top:5px;
+  background:var(--paper);border:3px solid var(--tono,var(--line-2));
+  position:relative;z-index:1;
+}
+.eslabon__area{
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  letter-spacing:.13em;text-transform:uppercase;
+  color:var(--tono,var(--ink-3));margin-bottom:5px;
+}
+.eslabon__t{font-size:17px;font-weight:700;letter-spacing:-.015em;margin-bottom:4px}
+.eslabon p{color:var(--ink-2);font-size:15.5px;line-height:1.6}
+/* Los estados no se distinguen solo por color: cada uno lleva su palabra. */
+.eslabon--ok{--tono:#15803d}
+.eslabon--tension{--tono:#b45309}
+.eslabon--roto{--tono:#be123c}
+
+.caso__leccion{
+  max-width:640px;margin:clamp(36px,6vh,56px) auto 0;
+  padding:clamp(24px,3.5vw,34px);
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 16px 40px -26px rgba(11,15,20,.22);
+}
+.caso__leccion .label{display:block;margin-bottom:12px}
+.caso__frase{
+  font-size:clamp(21px,2.6vw,28px);font-weight:700;line-height:1.24;
+  letter-spacing:-.026em;color:var(--ink);text-wrap:balance;
+}
+.caso__leccion p:last-child{margin-top:14px;color:var(--ink-2);font-size:16px;line-height:1.62}
+
+/* ==========================================================================
+   BLOQUE 6 · CÓMO TRABAJO
+   Recorrido de pasos. Envuelve en vez de hacer scroll horizontal: nada de
+   contenido escondido fuera de pantalla, que es el fallo de la referencia.
+   ========================================================================== */
+.metodo{padding-block:var(--sec-y)}
+.ruta{
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:10px clamp(8px,1vw,12px);
+  max-width:900px;margin:0 auto;
+}
+.paso{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 16px;border-radius:13px;
+  background:var(--card);border:1px solid var(--line);
+  box-shadow:0 1px 2px rgba(11,15,20,.03);
+  transition:border-color .26s var(--e-out),transform .26s var(--e-out);
+}
+.paso:hover{border-color:rgba(2,132,199,.34);transform:translateY(-2px)}
+.paso__n{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--azul-t);flex:none}
+.paso__t{font-size:14.5px;font-weight:500;color:var(--ink);letter-spacing:-.008em;white-space:nowrap}
+
+/* --- Las puertas se abren -------------------------------------------------
+   Sin JavaScript, .ruta es una lista vertical con los diez pasos y su
+   explicación a la vista. El script la convierte en el carril horizontal con
+   panel: nada de lo que se lee depende de que el JS arranque.
+   -------------------------------------------------------------------------- */
+.paso__d{margin-top:6px;font-size:14.5px;line-height:1.55;color:var(--ink-2);max-width:52ch}
+.ruta{flex-direction:column;align-items:stretch;text-align:left}
+.paso{align-items:flex-start;flex-direction:column}
+
+html[data-puertas] .ruta{flex-direction:row;align-items:center;text-align:center}
+html[data-puertas] .paso{flex-direction:row;align-items:center;padding:0}
+html[data-puertas] .paso__d{display:none}
+html[data-puertas] .paso__b{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 16px;border-radius:13px;
+  background:var(--card);border:1px solid var(--line);
+  box-shadow:0 1px 2px rgba(11,15,20,.03);
+  font:inherit;color:inherit;cursor:pointer;
+  transition:border-color .26s var(--e-out),transform .26s var(--e-out),background .26s var(--e-out);
+}
+html[data-puertas] .paso__b:hover{border-color:rgba(2,132,199,.34);transform:translateY(-2px)}
+html[data-puertas] .paso__b[aria-selected="true"]{
+  border-color:var(--azul-t);background:rgba(56,189,248,.09);
+}
+html[data-puertas] .paso--gate .paso__b{background:var(--ink);border-color:var(--ink)}
+html[data-puertas] .paso--gate .paso__b .paso__n{color:var(--azul-mat)}
+html[data-puertas] .paso--gate .paso__b .paso__t{color:#fff}
+html[data-puertas] .paso--gate .paso__b[aria-selected="true"]{border-color:var(--azul-mat)}
+
+.puerta{
+  max-width:620px;margin:26px auto 0;padding:20px 24px;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 16px 36px -22px rgba(2,132,199,.3);
+  text-align:left;
+}
+.puerta__n{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--azul-t);display:block;margin-bottom:8px}
+.puerta__t{font-size:18px;font-weight:700;letter-spacing:-.018em;margin-bottom:6px}
+.puerta p{color:var(--ink-2);font-size:16px;line-height:1.6}
+/* El veredicto del gate 08, que es el que decide */
+.puerta__veredicto{display:inline-flex;gap:8px;margin-top:14px}
+.puerta__veredicto span{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
+  padding:6px 12px;border-radius:8px;
+}
+.puerta__veredicto .si{background:rgba(21,128,61,.1);color:#15803d;border:1px solid rgba(21,128,61,.28)}
+.puerta__veredicto .no{background:rgba(190,18,60,.08);color:#be123c;border:1px solid rgba(190,18,60,.26)}
+/* El gate 08 es el que decide. Se marca porque significa algo. */
+.paso--gate{background:var(--ink);border-color:var(--ink)}
+.paso--gate .paso__n{color:var(--azul-mat)}
+.paso--gate .paso__t{color:#fff}
+.paso--gate:hover{border-color:var(--azul-mat)}
+
+.regla{
+  max-width:56ch;margin:clamp(30px,5vh,44px) auto 0;
+  font-size:clamp(17px,1.9vw,20px);line-height:1.5;font-weight:700;
+  letter-spacing:-.02em;color:var(--ink);text-wrap:balance;
+}
+.porques{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;
+  margin-top:24px;
+}
+.porques span{
+  padding:7px 14px;border-radius:999px;
+  background:rgba(56,189,248,.09);border:1px solid rgba(2,132,199,.2);
+  font-size:13.5px;color:var(--azul-d);line-height:1.4;
+}
+
+/* ==========================================================================
+   BLOQUE 8 · TRABAJAR JUNTOS
+   El filtro "tiene sentido / no tiene sentido" sube el listón y desanima al
+   lead malo. No suavizar: es la parte que hace el trabajo.
+   ========================================================================== */
+.trabajo{padding-block:var(--sec-y)}
+
+.filtro{
+  display:grid;grid-template-columns:1fr;gap:clamp(14px,2vw,20px);
+  max-width:840px;margin:0 auto clamp(34px,5vh,50px);
+}
+@media (min-width:800px){.filtro{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.filtro__c{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:clamp(22px,2.6vw,28px);text-align:left;
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 14px 32px -20px rgba(2,132,199,.3);
+}
+.filtro__c--si{border-color:rgba(2,132,199,.28);background:rgba(56,189,248,.045)}
+.filtro__c .label{display:block;margin-bottom:14px}
+.filtro__c--si .label{color:var(--azul-t)}
+.filtro__c ul{margin:0;padding:0;list-style:none}
+.filtro__c li{
+  position:relative;padding-left:26px;color:var(--ink-2);
+  font-size:15.5px;line-height:1.6;
+}
+.filtro__c li+li{margin-top:11px}
+/* La marca no va sola por color: el aspa y el check son formas distintas. */
+.filtro__c--si li::before{content:'✓';position:absolute;left:0;top:-1px;color:var(--azul-t);font-weight:700}
+.filtro__c--no li::before{content:'✕';position:absolute;left:0;top:-1px;color:var(--ink-3);font-weight:700}
+
+.escalera{
+  display:grid;grid-template-columns:1fr;gap:clamp(14px,2vw,18px);
+  max-width:840px;margin:0 auto clamp(34px,5vh,48px);
+}
+@media (min-width:800px){.escalera{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.peldano{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:clamp(20px,2.4vw,26px);text-align:left;
+  box-shadow:0 1px 2px rgba(11,15,20,.03);
+}
+.peldano__n{font-family:var(--mono);font-size:11px;letter-spacing:.13em;color:var(--azul-t);display:block;margin-bottom:12px}
+.peldano h3{font-size:18px;margin-bottom:6px}
+.peldano__p{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);margin-bottom:10px}
+.peldano p:last-child{color:var(--ink-2);font-size:15px;line-height:1.58}
+
+/* --- El formulario ------------------------------------------------------- */
+.form{max-width:600px;margin:0 auto;text-align:left}
+.form__fila{margin-bottom:16px}
+.form label{
+  display:block;font-size:14px;font-weight:700;color:var(--ink);
+  margin-bottom:7px;letter-spacing:-.008em;
+}
+.form input,.form textarea{
+  width:100%;font-family:var(--sans);font-size:16px;color:var(--ink);
+  background:var(--card);border:1px solid var(--line-2);border-radius:13px;
+  padding:13px 15px;min-height:52px;
+  transition:border-color .22s var(--e-out),box-shadow .22s var(--e-out);
+}
+.form textarea{min-height:130px;resize:vertical;line-height:1.6}
+.form input::placeholder,.form textarea::placeholder{color:var(--ink-3)}
+.form input:focus,.form textarea:focus{
+  outline:none;border-color:var(--azul-t);
+  box-shadow:0 0 0 3px rgba(56,189,248,.18);
+}
+.form__pie{margin-top:14px;font-size:14px;color:var(--ink-3);line-height:1.55}
+.form .btn{width:100%;justify-content:center;margin-top:6px}
+@media (min-width:560px){.form .btn{width:auto}}
+.form__aviso{
+  margin-top:16px;padding:14px 16px;border-radius:13px;
+  border-left:3px solid var(--azul-mat);background:rgba(56,189,248,.08);
+  font-size:15px;line-height:1.55;color:var(--ink-2);
+}
+.form__aviso[hidden]{display:none}
+
+/* ==========================================================================
+   BLOQUE 7 · CIERRE
+   ========================================================================== */
+.cierre{padding-block:var(--sec-y)}
+.cierre__card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:clamp(30px,5vw,58px);
+  box-shadow:0 1px 2px rgba(11,15,20,.03),0 20px 46px -24px rgba(2,132,199,.3);
+  max-width:820px;
+  margin-inline:auto;   /* sin esto la tarjeta se queda pegada a la izquierda */
+}
+.cierre__card{text-align:center}
+.cierre h2{margin:14px 0 18px}
+.cierre p{color:var(--ink-2);max-width:60ch;font-size:17px;margin-inline:auto}
+.gesto{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;justify-content:center}
+.gesto a{
+  display:inline-flex;align-items:center;gap:9px;
+  min-height:48px;padding:0 20px;border-radius:13px;
+  font-size:15.5px;font-weight:700;text-decoration:none;
+  transition:transform .26s var(--e-out),background .26s var(--e-out),border-color .26s var(--e-out);
+}
+.gesto a:first-child{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.gesto a:first-child:hover{background:var(--azul-d);border-color:var(--azul-d);transform:translateY(-2px)}
+.gesto a+a{background:transparent;color:var(--ink);border:1px solid var(--line-2)}
+.gesto a+a:hover{border-color:var(--azul-t);color:var(--azul-d);transform:translateY(-2px)}
+
+/* ==========================================================================
+   BLOQUE 4 · PIE
+   ========================================================================== */
+.pie{border-top:1px solid var(--line);padding:34px 0 44px}
+.pie__in{
+  max-width:var(--max);margin-inline:auto;padding-inline:var(--pad);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+}
+.pie p{font-size:14px;color:var(--ink-3)}
+.pie .marca{font-size:15px}
+
+/* ==========================================================================
+   3 · MOVIMIENTO
+   Todo detrás de html[data-rv], que solo pone el script. Sin JavaScript,
+   la página se lee entera: nada queda oculto esperando a un observer.
+   ========================================================================== */
+html[data-rv] .rv{
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity .6s var(--e-out),transform .6s var(--e-out);
+  transition-delay:var(--d,0ms);
+}
+html[data-rv] .rv.is-in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-rv] .rv{opacity:1!important;transform:none!important;transition:none!important}
+  .guia:hover,.gesto a:hover,.btn:hover,.hago__c:hover,.paso:hover{transform:none}
+  .btn:hover .ico,.guia:hover .guia__ir .ico{transform:none}
+  .pildora__punto{animation:none}
+  *{scroll-behavior:auto!important}
+}
+
+/* ==========================================================================
+   4 · RESPONSIVE
+   ========================================================================== */
+@media (max-width:720px){
+  body{font-size:16.5px}
+  .rejilla{grid-template-columns:1fr}
+  .hero{padding-top:clamp(44px,8vh,72px)}
+  .guia__pie{flex-direction:column;align-items:flex-start;gap:10px}
+}
+@media (max-width:400px){
+  .guia__top{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#biblioteca">Ir directo a las nueve guías</a>
+
+<!-- Set de iconos: rejilla 24, trazo 1.5, currentColor. Doce en toda la página. -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-asterisco" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M4 12h14M12.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="17.5" cy="9" r="2.2"/><path d="M6 7.2v9.6M15.3 9H12a6 6 0 0 0-6 6"/></symbol>
+    <symbol id="i-errores" viewBox="0 0 24 24"><path d="M2.5 13h4l2.2-5.5L12 18l2.4-7 1.6 2h5.5"/></symbol>
+    <symbol id="i-claude-code" viewBox="0 0 24 24"><rect x="2.75" y="4.25" width="18.5" height="15.5" rx="1.5"/><path d="M7.5 10l2.6 2.5-2.6 2.5M13 15h4"/></symbol>
+    <symbol id="i-revisar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.25"/><path d="M15.2 15.2 20.5 20.5M8 9.5h5M8 12.5h3.5"/></symbol>
+    <symbol id="i-seguridad" viewBox="0 0 24 24"><path d="M12 2.9 19 6v5.6c0 4.2-2.9 7.7-7 8.6-4.1-.9-7-4.4-7-8.6V6l7-3.1Z"/><path d="m9.2 11.8 2 2 3.6-3.8"/></symbol>
+    <symbol id="i-deploy" viewBox="0 0 24 24"><path d="M12 16.5V3.8M7 8.8l5-5 5 5M4 20.2h16"/></symbol>
+    <symbol id="i-clave-filtrada" viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4.3"/><path d="M11.8 12H21M17.4 12v3.4M20.4 12v2.4"/></symbol>
+    <symbol id="i-agentes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="4" r="1.7"/><circle cx="19" cy="16.4" r="1.7"/><circle cx="5" cy="16.4" r="1.7"/><path d="M12 5.7v3.2M14.7 13.6l2.8 1.6M9.3 13.6l-2.8 1.6"/></symbol>
+    <symbol id="i-automatizacion" viewBox="0 0 24 24"><path d="M4.2 12a7.8 7.8 0 0 1 13.2-5.6M19.8 12a7.8 7.8 0 0 1-13.2 5.6"/><path d="M18 2.8v4.2h-4.2M6 21.2V17h4.2"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.25" y="3.25" width="17.5" height="17.5" rx="2.5"/><path d="M3.25 9h17.5M9.5 9v11.75"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><rect x="2.75" y="4.25" width="18.5" height="15.5" rx="2"/><path d="M2.75 9h18.5"/><circle cx="6" cy="6.6" r=".7"/><circle cx="8.6" cy="6.6" r=".7"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3.25" y="3.25" width="17.5" height="17.5" rx="2.5"/><path d="M7.6 10.4V17M11.4 17v-6.6M11.4 13.6a2.6 2.6 0 0 1 5.2 0V17"/><circle cx="7.6" cy="7.3" r=".9"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.25" y="3.25" width="17.5" height="17.5" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17" cy="7" r="1"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="nav__in">
+    <a class="marca" href="#top"><svg class="ico" aria-hidden="true"><use href="#i-asterisco"/></svg> Biblioteca</a>
+    <span class="nav__soc">
+      <a href="https://www.linkedin.com/in/noelaliaga/" target="_blank" rel="noopener me" aria-label="Noel Aliaga en LinkedIn"><svg class="ico ico--s" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+      <a href="https://www.instagram.com/noelaliaga_/" target="_blank" rel="noopener me" aria-label="Noel Aliaga en Instagram"><svg class="ico ico--s" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+    </span>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= BLOQUE 1 · CABECERA ================= -->
+  <section class="hero wrap">
+
+    <div class="hero__in">
+      <span class="pildora rv"><span class="pildora__punto" aria-hidden="true"></span>Biblioteca abierta · nueve guías gratis</span>
+      <h1 class="rv" style="--d:70ms">Generar código es fácil.<br>Lo que viene <span class="ac">después</span>, no.</h1>
+      <p class="hero__sub rv" style="--d:140ms">Nueve guías sobre Git, seguridad, deploy y agentes, escritas a partir de lo que se me rompió construyendo.</p>
+
+      <div class="hero__acc rv" style="--d:210ms">
+        <a class="btn btn--p" href="#biblioteca">Ver las nueve guías <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+        <a class="btn btn--s" href="#contacto">Cuéntame tu proyecto</a>
+      </div>
+
+      <p class="hero__micro rv" style="--d:280ms">
+        <span>Enteras</span><span>Sin registro</span><span>Sin lista de correo</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= LA BRÚJULA =================
+       Justo bajo los CTA. Tres enlaces de toda la vida a #tiempo-1/2/3: sin
+       JavaScript llevan igual. El script solo añade el destello al aterrizar.
+       ============================================== -->
+  <section class="brujula wrap" aria-labelledby="h-brujula">
+    <h2 class="brujula__t centro rv" id="h-brujula">¿Qué te está pasando <span class="ac">ahora mismo</span>?</h2>
+    <div class="brujula__ops">
+
+      <a class="rumbo rv" href="#tiempo-1">
+        <span class="rumbo__ico"><svg class="ico" aria-hidden="true"><use href="#i-git"/></svg></span>
+        <span class="rumbo__t">Tengo que tocar algo que ya funciona</span>
+        <span class="rumbo__d">Y me frena el miedo a cargármelo.</span>
+        <span class="rumbo__ir">Cuatro guías <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+      </a>
+
+      <a class="rumbo rv" style="--d:60ms" href="#tiempo-2">
+        <span class="rumbo__ico"><svg class="ico" aria-hidden="true"><use href="#i-deploy"/></svg></span>
+        <span class="rumbo__t">Va a verlo alguien más</span>
+        <span class="rumbo__d">Publicar, o que entren datos que no son míos.</span>
+        <span class="rumbo__ir">Tres guías <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+      </a>
+
+      <a class="rumbo rv" style="--d:120ms" href="#tiempo-3">
+        <span class="rumbo__ico"><svg class="ico" aria-hidden="true"><use href="#i-agentes"/></svg></span>
+        <span class="rumbo__t">Quiero dejar de hacerlo yo cada vez</span>
+        <span class="rumbo__d">Que funcione solo y siga funcionando.</span>
+        <span class="rumbo__ir">Dos guías <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ================= LA PRUEBA · UN SISTEMA POR DENTRO =================
+       Piezas verificadas leyendo el código del agente, no la documentación:
+       validación de firma de Twilio, memoria conversacional, catálogo en BD,
+       cualificación, detección y guardado de citas, handoff con panel.
+       ====================================================================== -->
+  <section class="tripas wrap" aria-labelledby="h-tripas">
+    <div class="sec__cab centro rv">
+      <span class="label">Un sistema por dentro</span>
+      <h2 id="h-tripas">Un agente no es un <span class="ac">chatbot</span>.</h2>
+      <p>Esto es lo que hay debajo de «un bot que contesta por WhatsApp». Cada caja es una decisión que alguien tuvo que tomar, y la mitad de ellas no se ven desde fuera.</p>
+    </div>
+
+    <div class="tripas__marco rv" style="--d:80ms">
+      <svg class="tripas__svg" viewBox="0 0 700 400" role="img" aria-labelledby="dg-t dg-d">
+        <title id="dg-t">Arquitectura de un agente de WhatsApp que califica y agenda</title>
+        <desc id="dg-d">El mensaje entra por WhatsApp y lo primero es comprobar que viene de verdad del proveedor. Después el agente recupera la conversación anterior de la memoria, y el modelo lee el mensaje consultando el catálogo guardado en base de datos. De ahí salen tres caminos: responder, guardar una cita en la agenda, o pasar la conversación a una persona. Todo queda registrado en un panel con acceso protegido.</desc>
+
+        <!-- entrada -->
+        <rect class="dg-caja" x="14" y="24" width="150" height="46" rx="10"/>
+        <text class="dg-t" x="30" y="46">Entra un mensaje</text>
+        <text class="dg-d" x="30" y="60">WHATSAPP</text>
+
+        <!-- firma -->
+        <rect class="dg-caja dg-caja--eje" x="14" y="104" width="150" height="52" rx="10"/>
+        <text class="dg-t" x="30" y="127">¿Viene de verdad</text>
+        <text class="dg-t" x="30" y="142">del proveedor?</text>
+        <text class="dg-et" x="126" y="98">SI NO, SE TIRA</text>
+
+        <!-- memoria -->
+        <rect class="dg-caja" x="14" y="190" width="150" height="52" rx="10"/>
+        <text class="dg-t" x="30" y="213">Qué se habló antes</text>
+        <text class="dg-d" x="30" y="228">MEMORIA</text>
+
+        <!-- cerebro -->
+        <rect class="dg-caja dg-caja--eje" x="248" y="150" width="180" height="76" rx="12"/>
+        <text class="dg-t" x="270" y="180">El modelo lo lee</text>
+        <text class="dg-t" x="270" y="196">y decide</text>
+        <text class="dg-d" x="270" y="212">INTENCIÓN · URGENCIA</text>
+
+        <!-- catálogo -->
+        <rect class="dg-caja dg-caja--dato" x="248" y="42" width="180" height="52" rx="10"/>
+        <text class="dg-t" x="270" y="65">Qué puede ofrecer</text>
+        <text class="dg-d" x="270" y="80">CATÁLOGO EN BD</text>
+
+        <!-- salidas -->
+        <rect class="dg-caja" x="510" y="42" width="176" height="46" rx="10"/>
+        <text class="dg-t" x="528" y="64">Contesta</text>
+        <text class="dg-d" x="528" y="78">EN SEGUNDOS</text>
+
+        <rect class="dg-caja" x="510" y="152" width="176" height="46" rx="10"/>
+        <text class="dg-t" x="528" y="174">Guarda la cita</text>
+        <text class="dg-d" x="528" y="188">AGENDA</text>
+
+        <rect class="dg-caja dg-caja--eje" x="510" y="262" width="176" height="52" rx="10"/>
+        <text class="dg-t" x="528" y="285">Te la pasa a ti</text>
+        <text class="dg-d" x="528" y="300">CUANDO HACE FALTA</text>
+
+        <!-- panel -->
+        <rect class="dg-caja dg-caja--dato" x="248" y="300" width="180" height="52" rx="10"/>
+        <text class="dg-t" x="270" y="323">Todo queda escrito</text>
+        <text class="dg-d" x="270" y="338">PANEL CON CLAVE</text>
+
+        <g fill="none" stroke-linecap="round">
+          <path class="dg-linea" d="M89 70v34"/>
+          <path class="dg-linea" d="M89 156v34"/>
+          <path class="dg-linea--viva" d="M164 216h44q20 0 20-20v-8h20"/>
+          <path class="dg-linea" d="M338 94v56"/>
+          <path class="dg-linea--viva" d="M428 178h40q14 0 14-14V79q0-14 14-14h14"/>
+          <path class="dg-linea--viva" d="M428 188h82"/>
+          <path class="dg-linea--viva" d="M428 198h40q14 0 14 14v62q0 14 14 14h14"/>
+          <path class="dg-linea" d="M338 226v74"/>
+        </g>
+        <g fill="var(--azul)">
+          <path d="M506 184l-8-5v10z"/><path d="M506 61l-8-5v10z"/><path d="M506 284l-8-5v10z"/>
+          <path d="M244 188l-8-5v10z"/>
+        </g>
+      </svg>
+    </div>
+
+    <p class="tripas__pie rv" style="--d:160ms">La caja de arriba a la izquierda es la que casi nadie pone: <b>comprobar que el mensaje viene de verdad de WhatsApp</b> y no de alguien que ha encontrado tu dirección. Sin ella, cualquiera le escribe a tu agente haciéndose pasar por un cliente.</p>
+  </section>
+
+  <!-- ================= BLOQUE 2 · LA BIBLIOTECA, EN TRES TIEMPOS =================
+       Nueve tarjetas en HTML estático: se leen sin JavaScript y no hay filtros
+       que mantener. Para añadir una guía, duplica un <a class="guia"> entero
+       dentro del tiempo que le toque y cambia número, tema, icono (#i-<tema>),
+       título, descripción, coste y href. Nada más.
+       ============================================================ -->
+  <section class="bib wrap" id="biblioteca" aria-labelledby="h-bib">
+
+    <div class="sec__cab centro rv">
+      <span class="label">La biblioteca</span>
+      <h2 id="h-bib">Nueve guías, en tres <span class="ac">tiempos</span>.</h2>
+      <p>No es un catálogo ordenado por temas. Es el orden real en el que se rompen las cosas cuando construyes con IA: primero tocas lo que ya funciona, luego lo publicas, y al final montas algo que trabaja sin ti.</p>
+    </div>
+
+    <!-- ---------- TIEMPO 1 ---------- -->
+    <div class="tiempo" id="tiempo-1">
+      <div class="tiempo__cab centro rv">
+        <span class="tiempo__ico"><svg class="ico" aria-hidden="true"><use href="#i-git"/></svg></span>
+        <span class="tiempo__n">Tiempo 01</span>
+        <h3 class="tiempo__t">Antes de <span class="ac">romper</span> algo.</h3>
+        <p class="tiempo__d">Cuando el proyecto ya funciona y hay que meterle mano sin cargárselo.</p>
+      </div>
+      <div class="rejilla">
+
+      <a class="guia rv" href="/guias/git-basico-sin-romper-tu-proyecto/">
+        <span class="guia__top">
+          <span class="guia__n">Guía nº 01</span>
+          <span class="guia__tema"><svg class="ico" aria-hidden="true"><use href="#i-git"/></svg>Git</span>
+        </span>
+        <span class="guia__t">Toca tu proyecto sin romper nada</span>
+        <span class="guia__d">Git explicado como los puntos de guardado de un videojuego. Para cuando quieres tocar algo que ya funciona y te frena el miedo a perderlo. Los seis comandos que de verdad se usan y cómo deshacer un error sin dramas.</span>
+        <span class="guia__pie">
+          <span class="guia__coste"><b>9 min</b> de lectura</span>
+          <span class="guia__ir">Leer <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+        </span>
+      </a>
+
+      <a class="guia rv" style="--d:60ms" href="/guias/errores-al-crear-apps-con-ia/">
+        <span class="guia__top">
+          <span class="guia__n">Guía nº 02</span>
+          <span class="guia__tema"><svg class="ico" aria-hidden="true"><use href="#i-errores"/></svg>Errores</span>
+        </span>
+        <span class="guia__t">Los 15 errores al crear apps con IA</span>
+        <span class="guia__d">Los fallos que salen caros cuando dejas que la IA decida por ti. Cada uno con un ejemplo de lo que pasa, cómo detectarlo a tiempo y qué hacer en su lugar.</span>
+        <span class="guia__pie">
+          <span class="guia__coste"><b>9 min</b> de lectura</span>
+          <span class="guia__ir">Leer <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+        </span>
+      </a>
+
+      <a class="guia rv" style="--d:120ms" href="/guias/claude-code-desde-cero/">
+        <span class="guia__top">
+          <span class="guia__n">Guía nº 03</span>
+          <span class="guia__tema"><svg class="ico" aria-hidden="true"><use href="#i-claude-code"/></svg>Claude Code</span>
+        </span>
+        <span class="guia__t">Claude Code desde cero</span>
+        <span class="guia__d">Empieza explicando qué es una terminal y qué es un diff, sin dar nada por sabido. Dónde usarlo — terminal, app de Claude o VS Code — con lo bueno y lo malo de cada sitio, el archivo que evita repetirte cada día, el modo plan y a qué modelo le preguntas.</span>
+        <span class="guia__pie">
+          <span class="guia__coste"><b>21 min</b> de lectura</span>
+          <span class="guia__ir">Leer <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+        </span>
+      </a>
+
+      <a class="guia rv" href="/guias/revisar-codigo-que-escribio-la-ia/">
+        <span class="guia__top">
+          <span class="guia__n">Guía nº 04</span>
+          <span class="guia__tema"><svg class="ico" aria-hidden="true"><use href="#i-revisar"/></svg>Revisión</span>
+        </span>
+        <span class="guia__t">Cómo revisar el código que escribió la IA</span>
+        <span class="guia__d">El código de la IA se lee bien y aun así falla: parece correcto, y esa es la trampa. Una rutina de revisión en orden, desde los paquetes que no existen hasta los errores que se tragan en silencio.</span>
+        <span class="guia__pie">
+          <span class="guia__coste"><b>11 min</b> de lectura</span>
+          <span class="guia__ir">Leer <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+        </span>
+      </a>
+
+      </div>
+    </div>
+
+    <!-- ---------- TIEMPO 2 ---------- -->
+    <div class="tiempo" id="tiempo-2">
+      <div class="tiempo__cab centro rv">
+        <span class="tiempo__ico"><svg class="ico" aria-hidden="true"><use href="#i-deploy"/></svg></span>
+        <span class="tiempo__n">Tiempo 02</span>
+        <h3 class="tiempo__t">Antes de <span class="ac">publicar</span>.</h3>
+        <p class="tiempo__d">Va perfecto en local. El problema empieza cuando lo ve alguien más.</p>
+      </div>
+      <div class="rejilla">
+
+      <a class="guia rv" href="/guias/seguridad-en-apps-hechas-con-ia/">
+        <span class="guia__top">
+          <span class="guia__n">Guía nº 05</span>
+          <span class="guia__tema"><svg class="ico" aria-hidden="true"><use href="#i-seguridad"/></svg>Seguridad</span>
+        </span>
+        <span class="guia__t">Los 7 agujeros de seguridad que deja abierta la IA</span>
+        <span class="guia__d">Claves expuestas, un usuario viendo los datos de otro, todo lo que entra sin validar. Los fallos que la IA deja por defecto y cómo cerrarlos sin ser experto en seguridad.</span>
+        <span class="guia__pie">
+          <span class="guia__coste"><b>12 min</b> de lectura</span>
+          <span class="guia__ir">Leer <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+        </span>
+      </a>
+
+      <a class="guia rv" style="--d:60ms" href="/guias/errores-deploy-nextjs-vercel/">
+        <span class="guia__top">
+          <span class="guia__n">Guía nº 06</span>
+          <span class="guia__tema"><svg class="ico" aria-hidden="true"><use href="#i-deploy"/></svg>Deploy</span>
+        </span>
+        <span class="guia__t">Los 6 errores que rompen tu primer deploy en Vercel</span>
+        <span class="guia__d">Para cuando la app va perfecta en local y al publicarla revienta. Variables de entorno, imports, errores de build: por qué pasa y cómo leer el error sin entrar en pánico.</span>
+        <span class="guia__pie">
+          <span class="guia__coste"><b>6 min</b> de lectura</span>
+          <span class="guia__ir">Leer <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+        </span>
+      </a>
+
+      <a class="guia guia--ancha rv" style="--d:120ms" href="/guias/clave-filtrada-que-hacer/">
+        <span class="guia__top">
+          <span class="guia__n">Guía nº 07</span>
+          <span class="guia__tema"><svg class="ico" aria-hidden="true"><use href="#i-clave-filtrada"/></svg>Incidentes</span>
+        </span>
+        <span class="guia__t">Se te ha filtrado una clave. Qué hacer en la próxima hora</span>
+        <span class="guia__d">Un protocolo en orden para cuando ya ha pasado. Empezando por lo que casi todo el mundo hace primero y no sirve de nada: borrar el commit.</span>
+        <span class="guia__pie">
+          <span class="guia__coste"><b>11 min</b> de lectura</span>
+          <span class="guia__ir">Leer <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+        </span>
+      </a>
+
+      </div>
+    </div>
+
+    <!-- ---------- TIEMPO 3 ---------- -->
+    <div class="tiempo" id="tiempo-3">
+      <div class="tiempo__cab centro rv">
+        <span class="tiempo__ico"><svg class="ico" aria-hidden="true"><use href="#i-agentes"/></svg></span>
+        <span class="tiempo__n">Tiempo 03</span>
+        <h3 class="tiempo__t">Sistemas que trabajan <span class="ac">solos</span>.</h3>
+        <p class="tiempo__d">Cuando ya no quieres hacerlo tú cada vez. Aquí empieza lo que de verdad ahorra horas.</p>
+      </div>
+      <div class="rejilla">
+
+      <a class="guia rv" href="/guias/hermes-agent-agente-autoalojado/">
+        <span class="guia__top">
+          <span class="guia__n">Guía nº 08</span>
+          <span class="guia__tema"><svg class="ico" aria-hidden="true"><use href="#i-agentes"/></svg>Agentes</span>
+        </span>
+        <span class="guia__t">Hermes Agent: anatomía de un agente que trabaja solo</span>
+        <span class="guia__d">Qué es un agente autoalojado y qué puedes montar con él. Las cuatro piezas que lo forman, cómo decidir si tu caso es un agente o una automatización, y por qué el runtime no lo escribes tú: lo pones sobre Hermes Agent, de Nous Research.</span>
+        <span class="guia__pie">
+          <span class="guia__coste"><b>15 min</b> de lectura</span>
+          <span class="guia__ir">Leer <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+        </span>
+      </a>
+
+      <a class="guia rv" style="--d:60ms" href="/guias/tu-primera-automatizacion/">
+        <span class="guia__top">
+          <span class="guia__n">Guía nº 09</span>
+          <span class="guia__tema"><svg class="ico" aria-hidden="true"><use href="#i-automatizacion"/></svg>Automatización</span>
+        </span>
+        <span class="guia__t">Tu primera automatización que no se rompe</span>
+        <span class="guia__d">Montarla es fácil; que siga funcionando en tres meses sin que nadie la mire es lo difícil. El fallo más caro no es el que da error: es el que falla en silencio y crees que va bien.</span>
+        <span class="guia__pie">
+          <span class="guia__coste"><b>10 min</b> de lectura</span>
+          <span class="guia__ir">Leer <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></span>
+        </span>
+      </a>
+
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= BLOQUE 5 · QUÉ PUEDO CONSTRUIR =================
+       Entrada por el problema, no por la tecnología. Ahí nos separamos de
+       la referencia, que entra por la herramienta.
+       ================================================================== -->
+  <section class="hago wrap" aria-labelledby="h-hago">
+    <div class="sec__cab centro rv">
+      <span class="label">Lo que construyo</span>
+      <h2 id="h-hago">Lo que suele <span class="ac">sonar</span> cuando alguien me escribe.</h2>
+      <p>Cuatro frases que oigo casi siempre. Debajo de cada una hay algo que se puede construir, pero eso viene después y no siempre es lo que parece.</p>
+    </div>
+
+    <div class="hago__grid">
+
+      <article class="hago__c rv">
+        <span class="hago__ico"><svg class="ico" aria-hidden="true"><use href="#i-agentes"/></svg></span>
+        <h3 class="hago__q">«Alguien tiene que estar pendiente del móvil todo el día.»</h3>
+        <p class="hago__d">Un agente que atiende por WhatsApp, sigue el hilo de la conversación, califica a quien escribe y agenda la cita. Con memoria, catálogo en base de datos y traspaso a una persona en el momento en que hace falta.</p>
+        <div class="hago__chips">
+          <span>WhatsApp</span><span>Cualificación de leads</span><span>Agenda</span><span>Panel de control</span>
+        </div>
+      </article>
+
+      <article class="hago__c rv" style="--d:60ms">
+        <span class="hago__ico"><svg class="ico" aria-hidden="true"><use href="#i-automatizacion"/></svg></span>
+        <h3 class="hago__q">«Esto lo hacemos a mano todas las semanas.»</h3>
+        <p class="hago__d">Automatizaciones pensadas para seguir vivas dentro de tres meses: con los fallos contemplados desde el principio, aviso cuando algo se rompe y un sitio donde mirar qué pasó.</p>
+        <div class="hago__chips">
+          <span>Flujos</span><span>Integraciones</span><span>Avisos de error</span><span>Trazabilidad</span>
+        </div>
+      </article>
+
+      <article class="hago__c rv">
+        <span class="hago__ico"><svg class="ico" aria-hidden="true"><use href="#i-panel"/></svg></span>
+        <h3 class="hago__q">«El equipo trabaja en cinco hojas de cálculo distintas.»</h3>
+        <p class="hago__d">El panel, el CRM o la herramienta interna que os falta, hecha a la medida de cómo trabajáis y no al revés. Con permisos de verdad, para que cada uno vea lo suyo y nada más.</p>
+        <div class="hago__chips">
+          <span>CRM</span><span>Paneles</span><span>Permisos por usuario</span><span>Informes</span>
+        </div>
+      </article>
+
+      <article class="hago__c rv" style="--d:60ms">
+        <span class="hago__ico"><svg class="ico" aria-hidden="true"><use href="#i-web"/></svg></span>
+        <h3 class="hago__q">«La web no transmite lo que cobro.»</h3>
+        <p class="hago__d">Webs y aplicaciones construidas, no rellenadas sobre una plantilla. Rápidas, que se leen bien en el móvil, accesibles de verdad y con el código documentado por si algún día lo coge otra persona.</p>
+        <div class="hago__chips">
+          <span>Web y landing</span><span>Aplicaciones</span><span>Rendimiento</span><span>Accesibilidad AA</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================= EL CASO · EL EFECTO DOMINÓ =================
+       Caso anonimizado, marcado para uso comercial. Es el argumento que
+       separa "otro que instala automatizaciones" de alguien que primero
+       mira si el negocio aguanta lo que va a pedir.
+       ============================================================== -->
+  <section class="caso wrap" aria-labelledby="h-caso">
+    <div class="sec__cab centro rv">
+      <span class="label">Un caso de manual · no es cliente mío</span>
+      <h2 id="h-caso">Le montaron justo lo que <span class="ac">pidió</span>.</h2>
+      <p>Este caso no lo viví yo: lo estudié, y es el que me hizo poner el diagnóstico antes que la herramienta. Un negocio de servicios con atención por reserva pide lo de siempre: «me llegan muchas llamadas y no doy abasto, quiero un sistema que lo gestione solo». Suena razonable. Nadie preguntó a cuánta gente podían atender, ni cuál era el margen, ni qué pasaría si la demanda se doblaba.</p>
+    </div>
+
+    <ol class="domino rv">
+      <li class="eslabon eslabon--ok">
+        <span class="eslabon__punto" aria-hidden="true"></span>
+        <div>
+          <p class="eslabon__area">Técnico · funcionó</p>
+          <p class="eslabon__t">El sistema hizo exactamente su trabajo.</p>
+          <p>Reservas a cualquier hora, confirmación automática, llamadas atendidas. Impecable.</p>
+        </div>
+      </li>
+      <li class="eslabon eslabon--tension">
+        <span class="eslabon__punto" aria-hidden="true"></span>
+        <div>
+          <p class="eslabon__area">Ventas · se tensó</p>
+          <p class="eslabon__t">La demanda se multiplicó.</p>
+          <p>Y el sistema lo aceptó todo, porque nadie le puso un filtro de capacidad. La agenda se llenó hasta un horizonte que no podían servir.</p>
+        </div>
+      </li>
+      <li class="eslabon eslabon--roto">
+        <span class="eslabon__punto" aria-hidden="true"></span>
+        <div>
+          <p class="eslabon__area">Operación · se rompió</p>
+          <p class="eslabon__t">La entrega no daba abasto.</p>
+          <p>Esperas, errores, calidad comprometida. El dueño metiendo horas sin fin para sostener lo que había prometido una máquina.</p>
+        </div>
+      </li>
+      <li class="eslabon eslabon--roto">
+        <span class="eslabon__punto" aria-hidden="true"></span>
+        <div>
+          <p class="eslabon__area">Marca · se rompió</p>
+          <p class="eslabon__t">Llegaron las reseñas negativas.</p>
+          <p>La demanda generada superó a lo que se podía entregar bien. Ese daño no se deshace apagando el sistema.</p>
+        </div>
+      </li>
+      <li class="eslabon eslabon--roto">
+        <span class="eslabon__punto" aria-hidden="true"></span>
+        <div>
+          <p class="eslabon__area">Cuentas · se rompió</p>
+          <p class="eslabon__t">Más ingresos, menos rentabilidad.</p>
+          <p>Contratación de urgencia y costes disparados sin planificar. El dueño acabó sin querer crecer.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="caso__leccion centro rv" style="--d:120ms">
+      <span class="label">La lección</span>
+      <p class="caso__frase">La IA no arregla un negocio desordenado. Lo <span class="ac">acelera</span>.</p>
+      <p>Por eso lo primero nunca es la herramienta. Primero miro las cuatro áreas —oferta, captación, operación y cuentas—, y solo entonces decidimos qué hay que construir. A veces resulta que no hace falta construir casi nada.</p>
+    </div>
+  </section>
+
+  <!-- ================= BLOQUE 6 · CÓMO TRABAJO =================
+       El sistema de gates real, comprimido a lo que entiende un empresario.
+       Recorrido que envuelve: nada escondido fuera de pantalla.
+       ============================================================ -->
+  <section class="metodo wrap" aria-labelledby="h-metodo">
+    <div class="sec__cab centro rv">
+      <span class="label">Cómo trabajo</span>
+      <h2 id="h-metodo">Diez puertas, y ninguna se salta por <span class="ac">prisa</span>.</h2>
+      <p>Construir con IA es rápido; construir sobre decisiones sucias es lo que sale caro. Por eso cada proyecto avanza por pasos cerrados, y cada uno tiene que quedar resuelto antes de abrir el siguiente.</p>
+    </div>
+
+    <ol class="ruta rv" aria-label="Los diez pasos por los que pasa cada proyecto">
+      <li class="paso">
+        <span class="paso__n">01</span><span class="paso__t">Nombre y legal</span>
+        <p class="paso__d">Cómo se va a llamar, qué dominio queda libre y si hay algún conflicto de marca. Antes de diseñar nada, porque cambiarlo después cuesta el triple.</p>
+      </li>
+      <li class="paso">
+        <span class="paso__n">02</span><span class="paso__t">Seguridad y claves</span>
+        <p class="paso__d">Repositorio limpio, secretos fuera del código y copia de seguridad verificada. Este es el paso que evita la guía número siete de aquí arriba.</p>
+      </li>
+      <li class="paso">
+        <span class="paso__n">03</span><span class="paso__t">Documentación limpia</span>
+        <p class="paso__d">Se tiran los datos viejos y las suposiciones que nadie confirmó. Construir sobre documentación sucia es construir sobre arena.</p>
+      </li>
+      <li class="paso">
+        <span class="paso__n">04</span><span class="paso__t">Alcance cerrado</span>
+        <p class="paso__d">Qué entra en la primera versión y, sobre todo, qué no. Con la lista de lo que queda fuera por escrito, para que nadie la recuerde distinta.</p>
+      </li>
+      <li class="paso">
+        <span class="paso__n">05</span><span class="paso__t">Propuesta de valor</span>
+        <p class="paso__d">Por qué esto merece existir y en qué se diferencia. Si aquí no hay respuesta clara, el problema no se arregla construyendo más rápido.</p>
+      </li>
+      <li class="paso">
+        <span class="paso__n">06</span><span class="paso__t">Arquitectura</span>
+        <p class="paso__d">Cómo se organiza por dentro y qué decisiones técnicas se toman. Se decide una vez, con los cimientos ya limpios.</p>
+      </li>
+      <li class="paso">
+        <span class="paso__n">07</span><span class="paso__t">Construcción</span>
+        <p class="paso__d">Aquí se escribe el código, y no antes. Sobre una copia, nunca sobre lo que está funcionando.</p>
+      </li>
+      <li class="paso paso--gate">
+        <span class="paso__n">08</span><span class="paso__t">QA · pasa o no pasa</span>
+        <p class="paso__d">Funciona, se ve bien, se lee en el móvil, es accesible y es seguro. El veredicto no admite término medio: o pasa entero o vuelve al paso siete.</p>
+      </li>
+      <li class="paso">
+        <span class="paso__n">09</span><span class="paso__t">Revisión contigo</span>
+        <p class="paso__d">Lo ves tú antes de que lo vea nadie más. Con el entregable delante, no con una descripción de lo que hará.</p>
+      </li>
+      <li class="paso">
+        <span class="paso__n">10</span><span class="paso__t">Entrega y vuelta atrás</span>
+        <p class="paso__d">Se publica, se documenta qué cambió y queda escrito cómo deshacerlo. Si algo sale mal el martes, hay un camino de vuelta y no una noche en vela.</p>
+      </li>
+    </ol>
+
+    <!-- Panel de la puerta seleccionada. Vacío y oculto sin JavaScript: la
+         explicación de cada paso ya está arriba, dentro de su <li>. -->
+    <div class="puerta rv" id="puerta" hidden></div>
+
+    <p class="regla centro rv" style="--d:120ms">No se pasa de un paso al siguiente sin un veredicto explícito.</p>
+
+    <div class="porques centro rv" style="--d:180ms">
+      <span>Sin construir a ciegas</span>
+      <span>Sin decisiones sucias debajo</span>
+      <span>Claves fuera del repositorio</span>
+      <span>Sin alcance que se estira</span>
+    </div>
+  </section>
+
+  <!-- ================= BLOQUE 7 · CIERRE PERSONAL ================= -->
+  <section class="cierre wrap" aria-labelledby="h-cierre">
+    <div class="cierre__card rv">
+      <span class="label">Quién escribe esto</span>
+      <h2 id="h-cierre">Lo que ves aquí es <span class="ac">como</span> trabajo.</h2>
+      <p>Cuando me atasco en algo y consigo salir, intento dejarlo escrito. Las nueve guías son eso, y también son la muestra: el mismo criterio con el que documento un problema es el que aplico cuando construyo para alguien.</p>
+    </div>
+  </section>
+
+  <!-- ================= BLOQUE 8 · TRABAJAR JUNTOS =================
+       El cierre comercial. Aquí aterriza el CTA del hero.
+
+       ⚠ EL FORMULARIO NO ENVÍA A NINGÚN SITIO TODAVÍA. Falta crear una cuenta
+       en un servicio de formularios (Formspree, Web3Forms, Basin…) y pegar su
+       endpoint en ENDPOINT_FORMULARIO, abajo en el <script>. Mientras esté a
+       null, el formulario NO finge que envía: enseña un aviso con la
+       alternativa real. Nunca se traga un mensaje en silencio.
+
+       ⚠ SIN PRECIOS, por decisión de Noel. La escalera real (390 € / 1.200 € /
+       750-3.500 € / desde 2.500 €) está en PRICING_AND_PACKAGING.md y NO se
+       expone aquí: los tres peldaños dicen qué te llevas, no qué cuesta.
+       ============================================================== -->
+  <section class="trabajo wrap" id="contacto" aria-labelledby="h-trabajo">
+    <div class="sec__cab centro rv">
+      <span class="label">Trabajar juntos</span>
+      <h2 id="h-trabajo">Antes de construir nada, miramos si hace <span class="ac">falta</span>.</h2>
+      <p>Si algo de lo de arriba te ha sonado a tu semana, el siguiente paso no es un presupuesto. Es media hora en la que me cuentas cómo funciona el negocio hoy y yo te digo qué haría y en qué orden. Si la conclusión es que no hay que construir nada, también te lo digo.</p>
+    </div>
+
+    <div class="filtro rv">
+      <div class="filtro__c filtro__c--si">
+        <span class="label">Tiene sentido si</span>
+        <ul>
+          <li>Ya facturas, y el problema es que el día a día pasa por ti.</li>
+          <li>Sois entre una y quince personas, y las herramientas no se hablan entre ellas.</li>
+          <li>Estás dispuesto a cambiar cómo se hace algo, no solo a ponerle una máquina encima.</li>
+        </ul>
+      </div>
+      <div class="filtro__c filtro__c--no">
+        <span class="label">No tiene sentido si</span>
+        <ul>
+          <li>Todavía no vendes. Automatizar un embudo vacío no lo llena.</li>
+          <li>Buscas la web más barata posible.</li>
+          <li>Quieres que alguien te lleve la gestión diaria. Eso no lo hago.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="escalera rv" style="--d:80ms">
+      <div class="peldano">
+        <span class="peldano__n">Paso 01</span>
+        <h3>Una llamada de 30 minutos</h3>
+        <p class="peldano__p">Una conversación</p>
+        <p>Cómo entra el trabajo, quién lo toca y dónde se atasca. Sin presentación ni catálogo.</p>
+      </div>
+      <div class="peldano">
+        <span class="peldano__n">Paso 02</span>
+        <h3>El diagnóstico</h3>
+        <p class="peldano__p">Un documento</p>
+        <p>Las cuatro áreas por escrito: qué está roto, qué lo causa y en qué orden se arregla. Es tuyo, sigas conmigo o no.</p>
+      </div>
+      <div class="peldano">
+        <span class="peldano__n">Paso 03</span>
+        <h3>Construir</h3>
+        <p class="peldano__p">Solo si toca</p>
+        <p>Únicamente si el diagnóstico lo justifica, y dimensionado a lo que la operación aguanta.</p>
+      </div>
+    </div>
+
+    <form class="form rv" style="--d:140ms" id="formContacto" novalidate>
+      <!-- Campo trampa: invisible para una persona, irresistible para un bot.
+           Si viene relleno, Web3Forms descarta el envío. -->
+      <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true"
+             style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <div class="form__fila">
+        <label for="f-nombre">Cómo te llamas</label>
+        <input id="f-nombre" name="nombre" type="text" required autocomplete="name" placeholder="Tu nombre">
+      </div>
+      <div class="form__fila">
+        <label for="f-contacto">Dónde te contesto</label>
+        <input id="f-contacto" name="contacto" type="email" required autocomplete="email" placeholder="tu@correo.com">
+      </div>
+      <div class="form__fila">
+        <label for="f-caso">Qué está pasando hoy</label>
+        <textarea id="f-caso" name="caso" required placeholder="El trozo del negocio que se atasca, o lo que te gustaría dejar de hacer a mano."></textarea>
+      </div>
+      <button class="btn btn--p" type="submit">Contarte mi caso <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></button>
+      <p class="form__pie">Contesto yo, normalmente en menos de 24 h. Alicante, y en remoto para el resto. No hay lista de correo detrás: tu dirección solo sirve para responderte a esto.</p>
+      <p class="form__aviso" id="formAviso" role="status" hidden></p>
+    </form>
+  </section>
+
+</main>
+
+<!-- ================= BLOQUE 4 · PIE ================= -->
+<footer class="pie">
+  <div class="pie__in">
+    <a class="marca" href="#top"><svg class="ico" aria-hidden="true"><use href="#i-asterisco"/></svg> Biblioteca</a>
+    <!-- Las redes bajan aquí: son la acción de menor compromiso y estaban
+         ocupando el punto de máximo compromiso de la página. -->
+    <span class="nav__soc">
+      <a href="https://www.linkedin.com/in/noelaliaga/" target="_blank" rel="noopener me" aria-label="Noel Aliaga en LinkedIn"><svg class="ico ico--s" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+      <a href="https://www.instagram.com/noelaliaga_/" target="_blank" rel="noopener me" aria-label="Noel Aliaga en Instagram"><svg class="ico ico--s" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+    </span>
+    <p>© 2026 Noel Aliaga · Alicante</p>
+  </div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"CollectionPage",
+  "name":"Nueve guías gratuitas para construir con IA",
+  "inLanguage":"es-ES",
+  "author":{"@type":"Person","name":"Noel Aliaga","url":"https://www.linkedin.com/in/noelaliaga/"}
+}
+</script>
+
+<script>
+/* El único JavaScript de la página. Todo lo que hace es opcional:
+   si no se ejecuta, la biblioteca se lee igual. */
+/* ==========================================================================
+   FORMULARIO DE CONTACTO · Web3Forms
+   ──────────────────────────────────────────────────────────────────────────
+   La clave de abajo es pública por diseño: Web3Forms la lee desde el
+   navegador, así que cualquiera puede verla en el código fuente. No da
+   acceso a ninguna cuenta; lo único que permite es enviar mensajes al
+   buzón configurado. Si algún día llega spam, se rota desde el panel.
+
+   La dirección de destino NO aparece en esta página. Vive en el lado de
+   Web3Forms, asociada a la clave. Escribirla aquí sería regalársela a los
+   rastreadores.
+
+   Mientras la clave esté vacía el formulario NO simula un envío: avisa y da
+   la vía alternativa. Tragarse un mensaje en silencio es peor que no tenerlo.
+   ========================================================================== */
+var CLAVE_WEB3FORMS = '2cf544d1-d6c8-40ac-a28f-a0b33cb96870';
+var ENDPOINT_FORMULARIO = 'https://api.web3forms.com/submit';
+
+(function(){
+  'use strict';
+  var f = document.getElementById('formContacto');
+  var aviso = document.getElementById('formAviso');
+  if (!f || !aviso) return;
+
+  function decir(txt){ aviso.textContent = txt; aviso.hidden = false; }
+
+  f.addEventListener('submit', function(ev){
+    ev.preventDefault();
+
+    if (!f.checkValidity()) {
+      decir('Faltan datos: necesito tu nombre, dónde contestarte y qué está pasando.');
+      var primero = f.querySelector(':invalid');
+      if (primero) primero.focus();
+      return;
+    }
+
+    if (!CLAVE_WEB3FORMS) {
+      decir('El formulario todavía no está conectado, así que no te voy a hacer creer que se ha enviado. Escríbeme por LinkedIn y lo vemos: linkedin.com/in/noelaliaga');
+      return;
+    }
+
+    var boton = f.querySelector('button[type="submit"]');
+    boton.disabled = true;
+    decir('Enviando…');
+
+    var datos = new FormData(f);
+    datos.append('access_key', CLAVE_WEB3FORMS);
+    datos.append('subject', 'Alguien te escribe desde la biblioteca');
+    datos.append('from_name', 'Biblioteca de guías');
+
+    fetch(ENDPOINT_FORMULARIO, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: datos
+    }).then(function(r){
+      if (!r.ok) throw new Error(r.status);
+      f.reset();
+      decir('Recibido. Te contesto yo, normalmente en menos de 24 h.');
+    }).catch(function(){
+      decir('No he podido enviarlo. Prueba otra vez en un momento, o escríbeme por LinkedIn: linkedin.com/in/noelaliaga');
+    }).finally(function(){
+      boton.disabled = false;
+    });
+  });
+})();
+
+/* ==========================================================================
+   LA BRÚJULA · destello del tiempo al que te manda
+   Los enlaces ya funcionan solos; esto solo marca dónde has aterrizado.
+   ========================================================================== */
+(function(){
+  'use strict';
+  function destacar(){
+    var t = document.querySelector('.tiempo.is-destacado');
+    if (t) t.classList.remove('is-destacado');
+    var id = location.hash.slice(1);
+    if (!/^tiempo-[123]$/.test(id)) return;
+    var d = document.getElementById(id);
+    if (!d) return;
+    d.classList.add('is-destacado');
+    setTimeout(function(){ d.classList.remove('is-destacado'); }, 2400);
+  }
+  window.addEventListener('hashchange', destacar);
+  destacar();
+})();
+
+/* ==========================================================================
+   EL DOMINÓ · cae en cascada
+   ========================================================================== */
+(function(){
+  'use strict';
+  var lista = document.querySelector('.domino');
+  if (!lista || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var eslabones = [].slice.call(lista.querySelectorAll('.eslabon'));
+  new IntersectionObserver(function(es, obs){
+    es.forEach(function(e){
+      if (!e.isIntersecting) return;
+      obs.unobserve(e.target);
+      eslabones.forEach(function(el, i){
+        setTimeout(function(){ el.classList.add('is-cae'); }, i * 260);
+      });
+    });
+  }, { threshold:.2 }).observe(lista);
+})();
+
+/* ==========================================================================
+   LAS DIEZ PUERTAS · el carril y su panel
+   Sin este script cada paso enseña su explicación debajo, en vertical.
+   Con él, se convierte en carril horizontal con un panel compartido.
+   ========================================================================== */
+(function(){
+  'use strict';
+  var ruta = document.querySelector('.ruta');
+  var panel = document.getElementById('puerta');
+  if (!ruta || !panel) return;
+
+  var pasos = [].slice.call(ruta.querySelectorAll('.paso'));
+  if (!pasos.length) return;
+
+  document.documentElement.setAttribute('data-puertas','');
+  panel.hidden = false;
+  panel.setAttribute('role','region');
+  panel.setAttribute('aria-live','polite');
+
+  var datos = pasos.map(function(li){
+    var d = li.querySelector('.paso__d');
+    return {
+      n: li.querySelector('.paso__n').textContent,
+      t: li.querySelector('.paso__t').textContent,
+      d: d ? d.textContent : '',
+      gate: li.classList.contains('paso--gate')
+    };
+  });
+
+  /* El <li> pasa a contener un botón real: navegable con teclado y anunciado. */
+  pasos.forEach(function(li, i){
+    var n = li.querySelector('.paso__n'), t = li.querySelector('.paso__t');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'paso__b';
+    b.setAttribute('aria-selected','false');
+    b.setAttribute('aria-controls','puerta');
+    b.appendChild(n); b.appendChild(t);
+    li.insertBefore(b, li.firstChild);
+    b.addEventListener('click', function(){ abrir(i); });
+  });
+
+  function abrir(i){
+    var p = datos[i];
+    ruta.querySelectorAll('.paso__b').forEach(function(b,k){
+      b.setAttribute('aria-selected', String(k === i));
+    });
+    var veredicto = p.gate
+      ? '<span class="puerta__veredicto"><span class="si">PASA</span><span class="no">NO PASA</span></span>'
+      : '';
+    panel.innerHTML = '<span class="puerta__n">Paso ' + p.n + '</span>'
+      + '<p class="puerta__t">' + p.t + '</p>'
+      + '<p>' + p.d + '</p>' + veredicto;
+  }
+
+  abrir(7);   // arranca abierto por el 08: es el que decide
+})();
+
+(function(){
+  'use strict';
+  var raiz = document.documentElement;
+
+  /* Borde de la cabecera al hacer scroll */
+  var marcador = document.createElement('div');
+  marcador.style.cssText = 'position:absolute;top:8px;height:1px;width:1px';
+  document.body.appendChild(marcador);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(es){
+      es[0].isIntersecting ? raiz.removeAttribute('data-scrolled')
+                           : raiz.setAttribute('data-scrolled','');
+    }).observe(marcador);
+  }
+
+  /* Aparición por scroll. El atributo se pone AQUÍ, así que sin este script
+     el CSS de .rv nunca aplica y nada queda oculto. */
+  var suave = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!('IntersectionObserver' in window) || suave.matches) return;
+
+  raiz.setAttribute('data-rv','');
+  var obs = new IntersectionObserver(function(entradas){
+    entradas.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('is-in'); obs.unobserve(e.target); }
+    });
+  }, { rootMargin:'0px 0px -8% 0px', threshold:.08 });
+
+  document.querySelectorAll('.rv').forEach(function(el){ obs.observe(el); });
+
+  /* Red de seguridad: si algo falla, a los 2,5 s se muestra todo igualmente. */
+  setTimeout(function(){
+    document.querySelectorAll('.rv:not(.is-in)').forEach(function(el){ el.classList.add('is-in'); });
+  }, 2500);
+})();
+</script>
+
+</body>
+</html>

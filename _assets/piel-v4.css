@@ -1,0 +1,209 @@
+/* ==========================================================================
+   PIEL V4 · pasa las nueve guías a la estética clara de la landing
+   ──────────────────────────────────────────────────────────────────────────
+   CÓMO FUNCIONA
+   Las guías nacieron oscuras pero están construidas sobre variables CSS, y
+   las mismas doce en seis de las nueve. Así que no hay que reescribir su
+   HTML: basta con redefinir los tokens y corregir el puñado de sitios donde
+   el color va a pelo.
+
+   CÓMO SE APLICA
+   Una sola línea en cada guía, DESPUÉS de su <style> propio:
+     <link rel="stylesheet" href="/_assets/piel-v4.css">
+   El orden importa: esta hoja gana porque va la última.
+
+   QUÉ NO HACE
+   No toca la estructura ni el contenido. Si una guía necesita además el
+   índice "El recorrido" o la fila de coste, eso se añade a mano por guía.
+   ========================================================================== */
+
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400..600&display=swap');
+
+:root{
+  /* --- Neutros: de obsidiana a papel azulado --- */
+  --bg:#f7f9fb;
+  --bg-2:#f1f5f9;
+  --surface:#ffffff;
+  --surface-2:#eef3f8;
+  --border:rgba(11,15,20,.09);
+  --border-strong:rgba(11,15,20,.16);
+
+  /* --- Tinta: invertida y verificada contra el papel --- */
+  --text:#0b0f14;        /* 18,2:1 */
+  --text-dim:#39444f;    /*  9,4:1 */
+  --text-faint:#64707d;  /*  4,8:1 — sigue pasando AA de cuerpo */
+
+  /* --- Acentos: el cian de la versión oscura no se puede leer sobre claro
+         (2,0:1). Baja a la rampa azul, que es la de la landing. --- */
+  --accent:#0369a1;      /* 5,6:1 · enlaces y texto pequeño */
+  --accent-2:#0284c7;    /* 3,9:1 · solo titulares */
+  --accent-mat:#38bdf8;  /* material: trazos y rellenos, NUNCA texto */
+
+  --warn:#b45309;        /* el ámbar original daba 1,9:1 sobre claro */
+  --danger:#be123c;
+  --green:#15803d;
+
+  --radius:16px;
+
+  --sans:'Satoshi',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Newsreader',ui-serif,Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+/* --- Tipografía: fuera Space Grotesk e Inter, entra el par de la landing --- */
+body,
+body *:not(pre):not(code):not([class*="mono"]):not(.crumbs):not(.tg):not(.num):not(.k):not(.errnum):not(.eyebrow-pill){
+  font-family:var(--sans);
+}
+h1,h2,h3,h4{letter-spacing:-.03em;text-wrap:balance}
+h1{line-height:1.03}
+h2{line-height:1.06}
+body{
+  background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+
+/* El fondo de la landing: retícula de puntos + un lavado azul. */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(circle,rgba(11,15,20,.055) 1px,transparent 1px);
+  background-size:23px 23px;
+}
+body > *{position:relative;z-index:1}
+
+/* --- La palabra acento en serif itálica azul, como en la landing --- */
+.hl,.k{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--accent-2);letter-spacing:-.012em}
+
+/* --- Superficies que eran oscuras y ahora flotan sobre el papel --- */
+.sidebar{background:var(--surface);border-right:1px solid var(--border)}
+.topmobile,.b{background:rgba(247,249,251,.92);border-color:var(--border)}
+.note{
+  background:rgba(56,189,248,.075);
+  border-left:3px solid var(--accent-mat);
+  border-radius:0 14px 14px 0;
+}
+.note.warn{background:rgba(225,29,72,.055);border-left-color:var(--danger)}
+
+/* --- El bloque de código sigue siendo la única pieza oscura --- */
+.code,pre{
+  background:#0b0f14!important;
+  border:0!important;
+  color:rgba(255,255,255,.86)!important;
+  border-radius:14px;
+  box-shadow:0 2px 4px rgba(11,15,20,.1),0 22px 48px -26px rgba(11,15,20,.5);
+}
+.code .c,pre .c{color:rgba(255,255,255,.42)!important}
+.code .k,pre .k{font-family:var(--mono)!important;font-style:normal!important;color:var(--accent-mat)!important}
+
+/* --- Código en línea --- */
+.inl{
+  font-family:var(--mono);
+  background:rgba(56,189,248,.13)!important;
+  border:1px solid rgba(2,132,199,.16)!important;
+  color:var(--accent)!important;
+}
+
+/* --- Barra de progreso: del degradado cian al azul de la casa --- */
+.progress{background:linear-gradient(90deg,var(--accent-2),var(--accent-mat))!important}
+.dot{background:var(--accent-mat)}
+
+/* --- Tablas --- */
+.tbl th{color:var(--text);border-bottom:1px solid var(--border)}
+.tbl td{color:var(--text-dim);border-bottom:1px solid var(--border)}
+.tblwrap{border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow-x:auto}
+
+/* ==========================================================================
+   NADA OCULTO POR DEFECTO
+   Las guías traen .reveal con opacity:0 aplicado desde CSS, así que si el
+   IntersectionObserver no arranca —móvil lento, pestaña en segundo plano,
+   error de script— la guía se queda en blanco. Aquí se invierte: visible
+   siempre, y que el script solo pueda mejorarlo.
+   ========================================================================== */
+.reveal{opacity:1!important;transform:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+/* ==========================================================================
+   CAPA PARA LAS TRES GUÍAS QUE USAN library.css
+   ──────────────────────────────────────────────────────────────────────────
+   Git, Seguridad y Claude Code no llevan su CSS propio: tiran de
+   _assets/library.css + _assets/themes.css, que usan OTROS nombres de token
+   (--ink, --line, --topic…). Sin esto quedan con la sidebar oscura y el
+   texto temático ilegible sobre papel claro.
+   ========================================================================== */
+:root{
+  --ink:#0b0f14;
+  --ink-2:#39444f;
+  --ink-3:#64707d;
+  --line:rgba(11,15,20,.09);
+  --line-2:rgba(11,15,20,.16);
+  --line-3:rgba(11,15,20,.24);
+  --accent-ink:#ffffff;
+  --ok:#15803d;
+
+  /* El acento temático de cada guía se redefine abajo, guía a guía: los
+     originales (cian, ámbar, violeta) sobre papel claro no llegan ni a 3:1. */
+  --topic:#0369a1;
+  --topic-soft:rgba(56,189,248,.10);
+  --topic-line:rgba(2,132,199,.28);
+
+  --font-display:var(--sans);
+  --font-body:var(--sans);
+}
+
+/* ==========================================================================
+   UN SOLO AZUL PARA TODA LA BIBLIOTECA
+   ──────────────────────────────────────────────────────────────────────────
+   themes.css daba a cada guía un acento distinto (menta, ámbar, violeta,
+   rosa, verde…). Nueve colores es una paleta de nueve marcas, no de una.
+   Aquí se unifican al azul de la landing. El selector [data-guia] tiene la
+   misma especificidad que [data-guia="x"] de themes.css, y esta hoja carga
+   después: por eso gana sin necesidad de !important.
+   ========================================================================== */
+[data-guia]{
+  --topic:#0284c7;                       /* 3,9:1 · solo texto grande */
+  --topic-soft:rgba(56,189,248,.10);
+  --topic-line:rgba(2,132,199,.28);
+}
+
+/* ==========================================================================
+   LOS TITULARES: TINTA, CON UNA PALABRA EN AZUL
+   ──────────────────────────────────────────────────────────────────────────
+   Igual que en la landing. El titular entero en azul se lee como un enlace y
+   aplana la jerarquía: si todo destaca, no destaca nada. El acento va en una
+   sola palabra por titular, en serif itálica azul, marcando de qué va la
+   frase. Aquí solo se garantiza que h1–h4 lleven la tinta (library.css define
+   tamaño y peso, pero no color); el acento se pone en el HTML con .hl.
+   ========================================================================== */
+h1,h2,h3,h4{color:var(--ink)}
+
+/* El acento dentro del titular. Hereda tamaño y peso del titular que lo
+   contiene, y solo cambia familia, inclinación y color — que es justo lo que
+   hace .ac en la landing. El !important es necesario porque themes.css pinta
+   .hl con el color temático de cada guía. */
+h1 .hl,h2 .hl,h3 .hl,h4 .hl{
+  font-family:var(--serif)!important;
+  font-style:italic;
+  font-weight:500;
+  color:var(--accent-2)!important;   /* #0284c7 · texto grande, 3,9:1 */
+  letter-spacing:-.012em;
+}
+
+/* Superficies de library.css que seguían siendo oscuras */
+.sidebar,.sb,.side,[class*="sidebar"]{background:var(--surface);border-right:1px solid var(--line)}
+.sb-brand,.sb-tag,.sb-nav a,.sb-back{color:var(--ink-2)}
+.sb-nav a[aria-current],.sb-nav .is-actual{background:var(--topic-soft);color:var(--topic)}
+
+/* Lo que iba en color temático sobre fondo oscuro y ahora necesita tinta */
+.lead,.intro,.sub{color:var(--ink-2)}
+.k,.hl,.tema,[class*="topic"]{color:var(--topic)}
+
+/* La barra lateral de library.css es <aside class="rail">, no .sidebar, y
+   lleva un negro con alfa que sobrevivía a la redefinición de tokens. */
+.rail{background:rgba(255,255,255,.72)!important;border-right:1px solid var(--line)!important;backdrop-filter:saturate(140%) blur(10px)}
+.rail a,.rail span,.rail p,.rail li{color:var(--ink-2)}
+.rail a:hover{color:var(--topic)}
+.rail [aria-current],.rail .is-actual{background:var(--topic-soft);color:var(--topic)}

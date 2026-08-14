@@ -1,0 +1,256 @@
+/* ==========================================================================
+   BIBLIOTECA · SISTEMA V4
+   Hoja compartida de las nueve guías. Misma piel que la landing.
+
+   Está escrita sobre SELECTORES DE ELEMENTO a propósito: las nueve guías
+   vienen con marcado distinto (unas con clases, otras sin ellas), así que
+   estilar h2/h3/p/pre/ul dentro de .guia-cuerpo las cubre todas sin tener
+   que reescribir su HTML entero.
+
+   Reglas heredadas de PRODUCT.md que no se tocan:
+     · texto de cuerpo ≥ 4,5:1 verificado, no estimado
+     · nada oculto por defecto: sin JS la guía se lee entera
+     · prefers-reduced-motion respetado
+     · objetivos táctiles ≥ 44px
+   ========================================================================== */
+
+:root{
+  /* Neutros — papel con matiz azul. Nunca crema, nunca blanco cristalino. */
+  --paper:#f7f9fb;
+  --card:#ffffff;
+  --ink:#0b0f14;      /* 18,2:1 sobre papel */
+  --ink-2:#39444f;    /*  9,4:1 */
+  --ink-3:#64707d;    /*  4,8:1 — pasa AA de cuerpo */
+
+  /* Azul: la rampa de #38bdf8. Cada escalón tiene un trabajo. */
+  --azul:#0284c7;     /* 3,9:1 · SOLO texto ≥24px */
+  --azul-t:#0369a1;   /* 5,6:1 · enlaces y texto pequeño */
+  --azul-d:#075985;   /* 7,2:1 · hover */
+  --azul-mat:#38bdf8; /* NUNCA texto sobre claro. Material: trazos, rellenos */
+
+  --line:rgba(11,15,20,.09);
+  --line-2:rgba(11,15,20,.16);
+
+  --sans:'Satoshi',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Newsreader',ui-serif,Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  --medida:68ch;
+  --pad:clamp(20px,5vw,40px);
+  --sec-y:clamp(56px,8vh,88px);
+  --e-out:cubic-bezier(.16,1,.3,1);
+  --z-fondo:0; --z-base:1; --z-nav:50;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:18px;line-height:1.72;letter-spacing:-.005em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+/* Retícula de puntos + un solo lavado azul. Un tono, no una aurora. */
+body::before,body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:var(--z-fondo)}
+body::before{background-image:radial-gradient(circle,rgba(11,15,20,.055) 1px,transparent 1px);background-size:23px 23px}
+body::after{
+  background:
+    radial-gradient(58vw 46vw at 84% -8%, rgba(56,189,248,.15), transparent 62%),
+    radial-gradient(46vw 40vw at 4% 38%, rgba(56,189,248,.08), transparent 60%);
+}
+body > *{position:relative;z-index:var(--z-base)}
+
+img{max-width:100%;height:auto;display:block}
+a{color:var(--azul-t);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--azul-d)}
+:focus-visible{outline:2px solid var(--azul-t);outline-offset:3px;border-radius:4px}
+
+.skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--ink);color:#fff;padding:12px 18px;border-radius:0 0 10px 0;font-size:15px;font-weight:500;text-decoration:none}
+.skip:focus{left:0}
+
+/* ==========================================================================
+   LA FIRMA · sans + una palabra en serif itálica azul
+   ========================================================================== */
+h1,h2,h3,h4{margin:0;font-weight:700;text-wrap:balance;letter-spacing:-.028em;color:var(--ink)}
+h1{font-size:clamp(34px,5.6vw,62px);line-height:1.03;letter-spacing:-.034em}
+h2{font-size:clamp(26px,3.4vw,40px);line-height:1.06;letter-spacing:-.03em}
+h3{font-size:clamp(19px,1.8vw,23px);line-height:1.26;letter-spacing:-.018em}
+h4{font-size:17px;line-height:1.4;letter-spacing:-.012em}
+p{margin:0;text-wrap:pretty}
+
+.ac{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--azul);letter-spacing:-.012em}
+.label{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ico--s{width:18px;height:18px}
+
+/* ==========================================================================
+   CABECERA FIJA
+   ========================================================================== */
+.nav{
+  position:sticky;top:0;z-index:var(--z-nav);
+  background:rgba(247,249,251,.82);
+  backdrop-filter:saturate(150%) blur(12px);-webkit-backdrop-filter:saturate(150%) blur(12px);
+  border-bottom:1px solid transparent;
+  transition:border-color .3s var(--e-out),background .3s var(--e-out);
+}
+html[data-scrolled] .nav{border-bottom-color:var(--line);background:rgba(247,249,251,.94)}
+.nav__in{max-width:1120px;margin-inline:auto;padding:14px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.marca{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:16.5px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.marca .ico{color:var(--azul)}
+.volver{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:11px;font-size:15px;font-weight:500;color:var(--ink-2);text-decoration:none;transition:color .2s var(--e-out),background .2s var(--e-out)}
+.volver:hover{color:var(--azul-d);background:rgba(2,132,199,.08)}
+.volver .ico{transform:scaleX(-1)}
+
+/* ==========================================================================
+   LA COLUMNA DE LECTURA
+   ========================================================================== */
+.col{width:100%;max-width:var(--medida);margin-inline:auto;padding-inline:var(--pad)}
+
+/* 1 · Cabecera de la guía */
+.cab{padding:clamp(44px,8vh,88px) 0 clamp(24px,4vh,40px)}
+.cab__eyebrow{display:block;margin-bottom:20px}
+.cab h1{margin-bottom:22px}
+.cab__sub{font-size:clamp(17px,1.9vw,20px);line-height:1.6;color:var(--ink-2)}
+.cab__sub b{font-weight:700;color:var(--ink)}
+.coste{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.coste__d{display:inline-flex;align-items:baseline;gap:7px;font-size:14.5px;color:var(--ink-3);line-height:1.5}
+.coste__d b{font-family:var(--sans);font-size:16px;font-weight:700;color:var(--ink)}
+.coste__v{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--ink-3)}
+
+/* 2 · El recorrido */
+.recorrido{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,3.2vw,32px);box-shadow:0 1px 2px rgba(11,15,20,.03),0 16px 36px -22px rgba(2,132,199,.3)}
+.recorrido__t{font-family:var(--serif);font-style:italic;font-weight:500;font-size:22px;color:var(--azul-t);letter-spacing:-.015em;margin-bottom:16px}
+.recorrido ol{list-style:none;margin:0;padding:0;counter-reset:r}
+.recorrido li{counter-increment:r;border-bottom:1px dotted var(--line-2);padding:0}
+.recorrido li::before{content:none}
+.recorrido li:last-child{border-bottom:0}
+.recorrido a{display:flex;align-items:baseline;gap:14px;padding:11px 0;min-height:44px;font-size:16px;color:var(--ink-2);text-decoration:none;transition:color .2s var(--e-out)}
+.recorrido a::before{content:counter(r,decimal-leading-zero);font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);flex:none}
+.recorrido a:hover{color:var(--azul-d)}
+
+/* ==========================================================================
+   3 · EL CUERPO — selectores de elemento, para que valga en las nueve
+   ========================================================================== */
+.guia-cuerpo > * + *{margin-top:24px}
+.guia-cuerpo h2{margin-top:clamp(48px,7vh,80px);margin-bottom:8px}
+.guia-cuerpo h2:first-child{margin-top:0}
+.guia-cuerpo h3{margin-top:36px;margin-bottom:6px}
+.guia-cuerpo h4{margin-top:26px}
+.guia-cuerpo p{color:var(--ink-2)}
+.guia-cuerpo p b,.guia-cuerpo li b,.guia-cuerpo strong{color:var(--ink);font-weight:700}
+.guia-cuerpo ul,.guia-cuerpo ol{margin:0;padding-left:1.45em;color:var(--ink-2)}
+.guia-cuerpo li+li{margin-top:10px}
+.guia-cuerpo li::marker{color:var(--azul-t)}
+.guia-cuerpo a{font-weight:500}
+.guia-cuerpo hr{border:0;border-top:1px solid var(--line);margin:clamp(40px,6vh,64px) 0}
+
+/* Código en línea */
+.guia-cuerpo code{
+  font-family:var(--mono);font-size:.88em;
+  background:rgba(56,189,248,.13);border:1px solid rgba(2,132,199,.16);
+  color:var(--azul-d);padding:.12em .38em;border-radius:5px;
+}
+
+/* Marcador de sección: —— PASO 02 · MODELO */
+.marcador{display:flex;align-items:center;gap:12px;margin-top:clamp(48px,7vh,80px)!important;margin-bottom:14px}
+.marcador::before{content:'';width:34px;height:1.5px;background:var(--azul-mat);flex:none;border-radius:2px}
+.marcador span{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--azul-t)}
+
+/* ==========================================================================
+   4 · LA TERMINAL — la única pieza oscura de la guía
+   Cubre tanto <pre> sueltos como el bloque .term con cromo de macOS.
+   ========================================================================== */
+.guia-cuerpo pre{
+  margin:0;background:var(--ink);border-radius:14px;
+  padding:20px clamp(16px,3vw,22px);overflow-x:auto;
+  font-family:var(--mono);font-size:13.5px;line-height:1.85;
+  color:rgba(255,255,255,.86);
+  box-shadow:0 2px 4px rgba(11,15,20,.1),0 22px 48px -26px rgba(11,15,20,.5);
+}
+.guia-cuerpo pre code{background:none;border:0;color:inherit;padding:0;border-radius:0;font-size:inherit}
+
+.term{background:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 2px 4px rgba(11,15,20,.1),0 22px 48px -26px rgba(11,15,20,.5)}
+.term__bar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:rgba(255,255,255,.045);border-bottom:1px solid rgba(255,255,255,.07)}
+.term__dot{width:11px;height:11px;border-radius:50%;flex:none}
+.term__dot--rojo{background:#ff5f57}.term__dot--ambar{background:#febc2e}.term__dot--verde{background:#28c840}
+.term__tit{flex:1;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+.term__copiar{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;background:transparent;border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.62);padding:5px 9px;border-radius:6px;cursor:pointer;flex:none;transition:color .2s var(--e-out),border-color .2s var(--e-out)}
+.term__copiar:hover{color:#fff;border-color:rgba(56,189,248,.6)}
+.term__copiar[data-hecho]{color:var(--azul-mat);border-color:rgba(56,189,248,.6)}
+.term pre{box-shadow:none;border-radius:0}
+.term .p{color:var(--azul-mat);user-select:none}
+.term .c{color:rgba(255,255,255,.42)}
+.term .ok{color:#4ade80}
+.term .err{color:#fb7185}
+
+/* ==========================================================================
+   5 · CALLOUT con franja izquierda
+   ========================================================================== */
+.aviso{border-left:3px solid var(--azul-mat);background:rgba(56,189,248,.075);border-radius:0 14px 14px 0;padding:20px clamp(18px,3vw,26px)}
+.aviso__t{font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;color:var(--azul-d);letter-spacing:-.012em;margin-bottom:8px}
+.aviso p{color:var(--ink-2);font-size:16.5px}
+.aviso > * + *{margin-top:10px}
+/* El momento en que algo se rompe */
+.aviso--roto{border-left-color:#e11d48;background:rgba(225,29,72,.055)}
+.aviso--roto .aviso__t{color:#9f1239}
+/* Lo que hay que hacer sí o sí */
+.aviso--clave{border-left-color:#15803d;background:rgba(21,128,61,.06)}
+.aviso--clave .aviso__t{color:#15803d}
+
+/* Par comparativo */
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.par__c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.par__c--si{border-color:rgba(2,132,199,.32);background:rgba(56,189,248,.045)}
+.par__c .label{display:block;margin-bottom:10px}
+.par__c--si .label{color:var(--azul-t)}
+.par__c h4{font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;letter-spacing:-.012em;margin-bottom:6px}
+.par__c p{font-size:15.5px;color:var(--ink-2);line-height:1.6}
+
+/* Tablas, que alguna guía trae */
+.guia-cuerpo table{width:100%;border-collapse:collapse;font-size:15.5px}
+.guia-cuerpo th,.guia-cuerpo td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
+.guia-cuerpo th{font-weight:700;color:var(--ink);font-size:13px;letter-spacing:-.01em}
+.guia-cuerpo tr:last-child td{border-bottom:0}
+/* Sin scroll horizontal en la página: la tabla se desplaza dentro de su caja */
+.tabla-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+
+/* ==========================================================================
+   6 · CIERRE — idéntico en las nueve
+   ========================================================================== */
+.cierre{padding-block:var(--sec-y)}
+.cierre__card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(26px,4.2vw,48px);box-shadow:0 1px 2px rgba(11,15,20,.03),0 20px 46px -24px rgba(2,132,199,.3);text-align:center;max-width:820px;margin-inline:auto}
+.cierre h2{margin:14px 0 16px}
+.cierre p{color:var(--ink-2);font-size:17px;margin-inline:auto;max-width:60ch}
+.gesto{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;justify-content:center}
+.gesto a{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border-radius:13px;font-size:15.5px;font-weight:700;text-decoration:none;transition:transform .26s var(--e-out),background .26s var(--e-out),border-color .26s var(--e-out)}
+.gesto a:first-child{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.gesto a:first-child:hover{background:var(--azul-d);border-color:var(--azul-d);transform:translateY(-2px)}
+.gesto a+a{background:transparent;color:var(--ink);border:1px solid var(--line-2)}
+.gesto a+a:hover{border-color:var(--azul-t);color:var(--azul-d);transform:translateY(-2px)}
+.siguiente{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);font-size:15.5px;color:var(--ink-3)}
+
+.pie{border-top:1px solid var(--line);padding:30px 0 42px}
+.pie__in{max-width:1120px;margin-inline:auto;padding-inline:var(--pad);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.pie p{font-size:14px;color:var(--ink-3)}
+.pie .marca{font-size:15px}
+
+/* ==========================================================================
+   MOVIMIENTO — todo detrás de html[data-rv], que solo pone el script.
+   Sin JavaScript no hay nada oculto.
+   ========================================================================== */
+html[data-rv] .rv{opacity:0;transform:translateY(12px);transition:opacity .55s var(--e-out),transform .55s var(--e-out);transition-delay:var(--d,0ms)}
+html[data-rv] .rv.is-in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-rv] .rv{opacity:1!important;transform:none!important;transition:none!important}
+  .gesto a:hover{transform:none}
+  *{scroll-behavior:auto!important}
+}
+
+@media (max-width:720px){
+  body{font-size:17px}
+  .coste{gap:10px 18px}
+  .guia-cuerpo pre,.term pre{font-size:12.5px;padding:16px}
+}

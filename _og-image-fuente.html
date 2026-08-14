@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{
+  background:#0b0d10;
+  background-image:radial-gradient(760px 520px at 88% -10%,rgba(94,234,212,.10),transparent 62%);
+  color:#f3f5f7;font-family:'Space Grotesk',system-ui,sans-serif;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:72px 78px;position:relative;
+}
+.grid{position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:60px 60px;pointer-events:none}
+.top{display:flex;align-items:center;gap:13px;position:relative}
+.top .dot{width:11px;height:11px;border-radius:50%;background:#5eead4}
+.top .tag{font-family:'JetBrains Mono';font-size:16px;letter-spacing:.22em;text-transform:uppercase;color:#8a939f}
+h1{font-size:76px;font-weight:700;line-height:1.03;letter-spacing:-.028em;max-width:19ch;position:relative}
+h1 .hl{color:#5eead4}
+.sub{font-family:'JetBrains Mono';font-size:20px;color:#a4adba;letter-spacing:.01em;margin-top:26px;position:relative}
+.bottom{display:flex;align-items:flex-end;justify-content:space-between;position:relative}
+.chips{display:flex;gap:10px}
+.chips span{font-family:'JetBrains Mono';font-size:16px;color:#a4adba;background:#14181f;border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:9px 15px}
+.who{text-align:right}
+.who .n{font-size:22px;font-weight:600;color:#f3f5f7}
+.who .h{font-family:'JetBrains Mono';font-size:15px;color:#8a939f;margin-top:5px}
+</style>
+</head>
+<body>
+<div class="grid"></div>
+
+<div class="top">
+  <span class="dot"></span>
+  <span class="tag">Biblioteca abierta</span>
+</div>
+
+<div>
+  <h1>Guías para construir con <span class="hl">IA</span> sin romper nada.</h1>
+  <div class="sub">9 guías · lectura libre · sin registro</div>
+</div>
+
+<div class="bottom">
+  <div class="chips">
+    <span>Git</span><span>Claude Code</span><span>Seguridad</span><span>Deploy</span><span>Agentes</span>
+  </div>
+  <div class="who">
+    <div class="n">Noel Aliaga</div>
+    <div class="h">@noelaliaga_</div>
+  </div>
+</div>
+
+</body>
+</html>

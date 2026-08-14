@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code desde cero: empieza sin liarla</title>
+<meta name="description" content="Qué es Claude Code explicado desde cero, sin dar nada por sabido. Dónde usarlo (terminal, app de Claude o VS Code) con las ventajas y límites de cada uno, cómo instalarlo, el archivo CLAUDE.md, el modo plan y qué modelo elegir.">
+<meta name="author" content="Noel Aliaga">
+<meta name="theme-color" content="#0b0d10">
+<link rel="canonical" href="https://guias-ia.vercel.app/guias/claude-code-desde-cero/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://guias-ia.vercel.app/guias/claude-code-desde-cero/">
+<meta property="og:site_name" content="Biblioteca de Noel Aliaga">
+<meta property="og:title" content="Claude Code desde cero: empieza sin liarla">
+<meta property="og:description" content="Qué es Claude Code explicado desde cero, sin dar nada por sabido. Dónde usarlo (terminal, app de Claude o VS Code) con las ventajas y límites de cada uno, cómo instalarlo, el archivo CLAUDE.md, el modo plan y qué modelo elegir.">
+<meta property="og:image" content="https://guias-ia.vercel.app/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<!-- El lenguaje compartido de la biblioteca + el acento de esta guía. Sin CSS propio. -->
+<link rel="stylesheet" href="/_assets/library.css">
+<link rel="stylesheet" href="/_assets/themes.css">
+<script>document.documentElement.className += " js";</script>
+
+<link rel="stylesheet" href="/_assets/piel-v4.css">
+</head>
+
+<body data-guia="claude-code" data-marca="num">
+<a class="skip" href="#intro">Saltar al contenido</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="topbar">
+  <span class="who"><span class="dot" aria-hidden="true"></span>Claude Code desde cero</span>
+  <a class="back" href="/">← Biblioteca</a>
+</div>
+
+<div class="shell">
+
+  <aside class="rail">
+    <a class="rail-brand" href="/"><span class="dot" aria-hidden="true"></span>Claude Code desde cero</a>
+    <p class="rail-meta">Guía libre · desde cero</p>
+    <nav class="rail-nav" id="nav" aria-label="Índice de la guía">
+      <a href="#intro"><span class="n">00</span>Empieza aquí</a>
+      <a href="#s01"><span class="n">01</span>Seis palabras</a>
+      <a href="#s02"><span class="n">02</span>Qué es en realidad</a>
+      <a href="#s03"><span class="n">03</span>Dónde usarlo</a>
+      <a href="#s04"><span class="n">04</span>Instalar y abrir un proyecto</a>
+      <a href="#s05"><span class="n">05</span>El archivo CLAUDE.md</a>
+      <a href="#s06"><span class="n">06</span>Cómo pedir las cosas</a>
+      <a href="#s07"><span class="n">07</span>El modo plan</a>
+      <a href="#s08"><span class="n">08</span>Modelo y esfuerzo</a>
+      <a href="#s09"><span class="n">09</span>Los 3 errores del día 1</a>
+      <a href="#s10"><span class="n">10</span>Cuándo revisas tú</a>
+      <a href="#cierre"><span class="n">✦</span>El cierre</a>
+    </nav>
+    <a class="rail-back" href="/">← Todas las guías</a>
+  </aside>
+
+  <main class="doc">
+  <div class="col">
+
+    <nav class="crumbs" aria-label="Migas de pan">
+      <a href="/">Inicio</a> › <a href="/">Guías</a> › <span>Claude Code desde cero</span>
+    </nav>
+
+    <!-- ══════════════════════════════════════════════════ 00 · HERO ══ -->
+    <section class="sec b-hero" id="intro">
+      <p class="kicker"><span class="dot" aria-hidden="true"></span>Para quien no lo ha abierto nunca</p>
+      <h1>Claude Code desde cero: empieza sin <span class="hl">liarla</span></h1>
+      <p class="promise">Instalarlo cuesta un minuto. Lo que cuesta es entender qué está haciendo con tus archivos y cómo hablarle para que acierte. Empieza explicando cada palabra, incluidas las que todo el mundo da por sabidas. Esto es lo que me habría gustado tener delante el primer día.</p>
+
+      <div class="b-meta">
+        <span class="cat">Guía libre</span>
+        <span><b>Lectura</b> 23 min</span>
+        <span><b>Nivel</b> cero · no hace falta saber nada</span>
+        <span><b>Entorno</b> macOS · Linux · WSL · Windows</span>
+        <span><b>Actualizada</b> 14 ago 2026</span>
+      </div>
+
+      <div class="b-tldr">
+        <h2>Qué te llevas</h2>
+        <ul>
+          <li>Las seis palabras que hay que entender antes de nada: terminal, proyecto, git, contexto, modelo y diff.</li>
+          <li>Por qué una IA que corre dentro de tu proyecto no se parece a un chat.</li>
+          <li>Los tres sitios donde puedes usarlo — terminal, app de Claude y VS Code — con lo bueno y lo malo de cada uno.</li>
+          <li>Instalarlo, comprobarlo y abrir tu primer proyecto sin sustos.</li>
+          <li>Qué es <code>CLAUDE.md</code>, dónde ponerlo y qué escribir dentro.</li>
+          <li>Cómo formular una petición para no tener que corregirla después.</li>
+          <li>El modo plan: cómo hacer que te enseñe el enfoque antes de tocar nada.</li>
+          <li>Qué modelo usar y cuánto dejarle pensar. Los dos mandos que casi nadie toca.</li>
+          <li>Los tres errores del primer día y en qué momento paras a revisar.</li>
+        </ul>
+      </div>
+
+      <div class="b-callout">
+        <span class="h">Alcance de esta guía</span>
+        <p>Se queda en lo básico a propósito. Subagentes, skills, hooks, MCP… existen y están bien, pero no los necesitas el primer día. Primero, que la herramienta te obedezca en un proyecto de verdad.</p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════ 01 · VOCABULARIO ══ -->
+    <section class="sec" id="s01">
+      <p class="marca">Seis palabras</p>
+      <h2>Seis palabras que hay que entender antes de <span class="hl">empezar</span></h2>
+      <p>Esta parte no la escribí en la primera versión de la guía y fue un error. El resto del texto usa seis palabras que, si no las tienes claras, hacen que todo lo demás suene a ruido. Las explico aquí, en cristiano, y luego ya no hace falta que las busques.</p>
+      <p>Si alguna te suena de sobra, sáltatela. No pasa nada por leer solo dos.</p>
+
+      <h3>1 · La terminal</h3>
+      <p>Es una ventana negra donde le hablas al ordenador <strong>escribiendo</strong>, en lugar de haciendo clic. Nada más. Escribes una orden, pulsas Enter, y el ordenador la ejecuta y te responde con texto.</p>
+      <p>La usamos porque Claude Code vive ahí dentro. No tiene ventana con botones: se abre en la terminal, y conversas con él escribiendo, igual que en un chat, solo que sin ratón.</p>
+      <p>La tienes ya instalada: en Mac se llama <em>Terminal</em>, en Windows <em>PowerShell</em>. No hay que descargar nada para tenerla.</p>
+
+      <h3>2 · El proyecto</h3>
+      <p>Cuando aquí digo «tu proyecto», me refiero a <strong>una carpeta de tu ordenador</strong> con los archivos de lo que estás construyendo. Nada más místico que eso: una carpeta.</p>
+      <p>Esto importa más de lo que parece, porque Claude Code trabaja sobre <em>una</em> carpeta: la que tengas abierta cuando lo arrancas. Ve lo que hay dentro. No ve lo de fuera.</p>
+
+      <h3>3 · Git</h3>
+      <p>Git es una <strong>máquina del tiempo para esa carpeta</strong>. Cada cierto rato le dices «guarda cómo está todo ahora mismo» — eso es <em>hacer un commit</em> —, y a partir de ahí puedes volver a ese momento aunque después lo rompas todo.</p>
+      <p>¿Por qué sale en una guía de Claude Code? Porque vas a dejar que un programa edite tus archivos. Con git, la peor consecuencia posible es volver atrás y perder diez minutos. Sin git, la peor consecuencia posible es perder el trabajo.</p>
+      <div class="b-callout is-key rise">
+        <span class="h">Si solo te llevas una cosa de esta sección</span>
+        <p>Ten el proyecto en git y guardado <strong>antes</strong> de dejar que la IA toque nada. Es la diferencia entre un susto y un problema. Si no sabes hacerlo, en la biblioteca hay una guía entera sobre esto: <a href="/guias/git-basico-sin-romper-tu-proyecto/">Toca tu proyecto sin romper nada</a>.</p>
+      </div>
+
+      <h3>4 · El contexto</h3>
+      <p>Es <strong>todo lo que la IA tiene delante en este momento</strong>: lo que le has escrito, lo que te ha contestado y los archivos que ha leído durante la conversación.</p>
+      <p>Imagínatelo como una mesa de trabajo. Vas poniendo papeles encima. Al principio hay sitio de sobra y encuentras todo al instante. Según se llena, cuesta más localizar lo importante entre lo que ya no sirve.</p>
+      <p>Le pasa igual. Por eso una conversación muy larga y con temas mezclados empieza a fallar: no es que se «canse», es que la mesa está llena. Y por eso existe <code>/clear</code>, que es literalmente <strong>barrer la mesa</strong> y empezar limpio. Sale varias veces más adelante y ahora ya sabes de qué hablo.</p>
+
+      <h3>5 · El modelo</h3>
+      <p>El modelo es <strong>el cerebro concreto que te responde</strong>. No hay uno solo: hay varios, y se diferencian en lo listos que son, lo rápidos que van y lo que cuestan. Uno pequeño contesta al instante y vale para cosas mecánicas. Uno grande tarda más, cuesta más, y resuelve problemas que el pequeño no resuelve.</p>
+      <p>Tú eliges cuál usar, y se cambia en un segundo. Eso es toda la sección 07 de esta guía, y es de lo que más se nota cuando algo «no sale bien».</p>
+
+      <h3>6 · El diff</h3>
+      <p>Un diff es <strong>la lista de cambios</strong>: qué líneas ha quitado y qué líneas ha puesto. Se lee con las quitadas en rojo y las puestas en verde, una debajo de otra.</p>
+      <p>Es lo que Claude Code te enseña antes de guardar nada, y es tu momento de decir sí o no. Cuando más adelante leas «revisa el diff», significa: <em>mira esa lista de antes y después antes de aprobar</em>.</p>
+
+      <div class="b-concept rise">
+        <span class="label">Resumen de la sección</span>
+        <p>Una carpeta, una ventana de texto, una máquina del tiempo, una mesa que se llena, un cerebro que eliges y una lista de cambios que apruebas.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ 02 · QUÉ ES ══ -->
+    <section class="sec" id="s02">
+      <p class="marca">Qué es en realidad</p>
+      <h2>Qué es Claude Code en <span class="hl">realidad</span></h2>
+      <p>Claude Code no es una web donde pegas código. Es un programa que corre <strong>en tu terminal, dentro de la carpeta de tu proyecto</strong>. Esa diferencia de sitio lo cambia todo.</p>
+      <p>Con un chat normal, el que va y viene eres tú. Copias un trozo de código, lo pegas, lees la respuesta y la llevas de vuelta a su sitio.</p>
+      <p>Eso tiene un problema: la IA solo ve lo que tú le pegas. Si el fallo estaba en otro archivo que no pegaste, no puede saberlo. Te responde con lo que tiene, y lo que tiene está incompleto.</p>
+      <p>Claude Code no necesita que le pegues nada. Abre él mismo los archivos que le hacen falta, hace el cambio y te lo enseña para que digas sí o no.</p>
+
+      <figure class="b-diagram rise">
+        <div class="frame">
+          <!-- SUSTITUIBLE: exporta tu Excalidraw como SVG y reemplaza este bloque -->
+          <svg class="dgm" viewBox="0 0 460 340" style="min-width:380px" role="img" aria-labelledby="d1t">
+            <title id="d1t">Comparación entre un chat y Claude Code. Con un chat, la carpeta del proyecto y la IA están separadas: eres tú quien copia y pega entre las dos, la IA solo ve lo que le pegas y no toca ningún archivo. Con Claude Code, el programa corre dentro de la carpeta del proyecto y está conectado a los archivos: ve los que le hacen falta y edita solo los que tú apruebas.</title>
+
+            <path class="ln" d="M230 14 V266" stroke-dasharray="3 8" opacity="0.5"/>
+
+            <!-- ── columna A · chat ── -->
+            <text class="t-lg" x="16" y="26">Chat</text>
+            <text class="t-dim" x="16" y="45">la IA vive fuera</text>
+
+            <rect class="box" x="16" y="58" width="198" height="122" rx="10" stroke-dasharray="6 6"/>
+            <text class="t-dim" x="28" y="78">tu-proyecto/</text>
+            <rect class="box" x="28" y="88" width="174" height="20" rx="4"/>
+            <text x="36" y="102">src/app.js</text>
+            <rect class="box" x="28" y="114" width="174" height="20" rx="4"/>
+            <text x="36" y="128">api/auth.js</text>
+            <rect class="box" x="28" y="140" width="174" height="20" rx="4"/>
+            <text x="36" y="154">config.env</text>
+
+            <path class="ln" d="M115 186 V204"/>
+            <path class="ln" d="M109 198 L115 204 L121 198"/>
+            <path class="ln" d="M109 192 L115 186 L121 192"/>
+            <text class="t-dim" x="126" y="192">copias</text>
+            <text class="t-dim" x="126" y="205">y pegas</text>
+
+            <rect class="box" x="44" y="210" width="142" height="50" rx="10"/>
+            <text class="t-lg" x="115" y="241" text-anchor="middle">chat</text>
+
+            <!-- ── columna B · claude code ── -->
+            <text class="t-lg" x="246" y="26">Claude Code</text>
+            <text class="t-dim" x="246" y="45">corre dentro de la carpeta</text>
+
+            <rect class="box" x="246" y="58" width="198" height="178" rx="10" stroke-dasharray="6 6"/>
+            <text class="t-dim" x="258" y="78">tu-proyecto/</text>
+
+            <rect class="box-on" x="258" y="86" width="174" height="44" rx="10"/>
+            <text class="t-lg" x="345" y="107" text-anchor="middle">claude code</text>
+            <text class="t-dim" x="345" y="122" text-anchor="middle">en tu terminal</text>
+
+            <path class="ln-on" d="M266 130 V208"/>
+            <path class="ln-on" d="M266 156 H274"/>
+            <path class="ln-on" d="M266 182 H274"/>
+            <path class="ln-on" d="M266 208 H274"/>
+            <path class="ln-on" d="M270 152 L274 156 L270 160"/>
+            <path class="ln-on" d="M270 178 L274 182 L270 186"/>
+            <path class="ln-on" d="M270 204 L274 208 L270 212"/>
+
+            <rect class="box" x="278" y="146" width="154" height="20" rx="4"/>
+            <text x="286" y="160">src/app.js</text>
+            <rect class="box" x="278" y="172" width="154" height="20" rx="4"/>
+            <text x="286" y="186">api/auth.js</text>
+            <rect class="box" x="278" y="198" width="154" height="20" rx="4"/>
+            <text x="286" y="212">config.env</text>
+
+            <!-- ── banda de conclusiones ── -->
+            <path class="ln" d="M16 280 H444" opacity="0.55"/>
+            <text class="t-dim" x="16" y="302">ve · solo lo que le pegas</text>
+            <text class="t-dim" x="16" y="320">toca · nada</text>
+            <text class="t-dim" x="246" y="302">ve · los que le hacen falta</text>
+            <text class="t-dim" x="246" y="320">toca · los que tú apruebas</text>
+          </svg>
+        </div>
+        <figcaption>El mismo proyecto, dos posiciones. Lo que cambia no es el modelo: es dónde está y hasta dónde llega.</figcaption>
+      </figure>
+
+      <div class="b-concept rise">
+        <span class="label">La idea</span>
+        <p>Pasas de dictar línea a línea a describir un resultado. En vez de «reescríbeme esta función», dices «los usuarios pueden enviar el formulario vacío, arréglalo».</p>
+      </div>
+
+      <p>Un programa que edita tus archivos impone más que un chat, claro. Por eso viene configurado para <strong>pedirte permiso antes de cada cambio</strong>. Déjalo así. Ese ajuste se puede quitar, y el primer día no hay ningún motivo para hacerlo.</p>
+    </section>
+
+    <!-- ══════════════════════════════════════════════ 02 · INSTALAR ══ -->
+    <!-- ══════════════════════════════════════════ 03 · SUPERFICIES ══ -->
+    <section class="sec" id="s03">
+      <p class="marca">Dónde usarlo</p>
+      <h2>Los tres sitios donde puedes <span class="hl">usarlo</span></h2>
+      <p>Aquí se atasca mucha gente, porque nadie lo explica: Claude Code no es un programa con una sola cara. <strong>Es el mismo motor con varias puertas de entrada.</strong></p>
+      <p>Y lo primero que conviene saber es lo que te quita presión de encima: <strong>no eliges para siempre</strong>. Tu archivo de instrucciones, tus ajustes y tus conexiones funcionan igual en todas. Puedes empezar en una y seguir en otra a mitad de trabajo.</p>
+
+      <figure class="b-diagram rise">
+        <div class="frame" style="padding:0;overflow:hidden">
+          <img src="/_assets/superficies.png"
+               width="1568" height="643" loading="lazy" decoding="async"
+               style="display:block;width:100%;height:auto;border-radius:inherit"
+               alt="Las tres interfaces, una al lado de otra, con la misma petición hecha en las tres: «arregla el login cuando caduca la sesión». A la izquierda la terminal, en negro: se escribe «claude», luego la petición, y la herramienta responde en texto que ha leído login.ts y ha cambiado una línea; abajo, la caja de escribir y el modelo en uso. En el centro la app de Claude, ventana clara: arriba a la izquierda los botones Inicio y Code con Code activo, una barra lateral con Nuevo, Artefactos, Personalizar y Más, y en el centro la petición, la respuesta escrita y una tarjeta aparte que muestra la línea vieja en rojo y la nueva en verde; abajo la caja de escribir y, a su derecha, el modelo y el esfuerzo elegidos. A la derecha Visual Studio Code, ventana oscura: el explorador de archivos a un lado y, en el área del editor, Claude Code abierto como una pestaña más junto al archivo login.ts, con su cabecera, la respuesta, la caja de escribir y el esfuerzo en el pie. De las tres ventanas baja una flecha azul hacia una misma caja que dice «El mismo motor: tu CLAUDE.md, tus ajustes y tus conexiones valen igual en las tres»."
+        </div>
+        <figcaption>Representación de las tres interfaces, con la misma petición hecha en las tres. Cambia dónde aparece la respuesta y cómo te enseña el cambio; el trabajo que hace por debajo es el mismo.</figcaption>
+      </figure>
+
+      <h3>1 · La terminal</h3>
+      <p>Es el original. Escribes <code>claude</code> en esa ventana de texto y ya estás dentro.</p>
+      <p><strong>Lo bueno:</strong> es el más completo. Todo lo nuevo aparece aquí primero. Y se puede encadenar con otras órdenes del ordenador, que es como se automatizan cosas de verdad.</p>
+      <p><strong>Lo malo:</strong> es todo texto. Los cambios los lees como texto plano, sin colores ni comparación lado a lado. Y si nunca has abierto una terminal, impone.</p>
+
+      <h3>2 · La app de Claude</h3>
+      <p>La aplicación de escritorio de Claude, la misma donde chateas, tiene una pestaña llamada <strong>Code</strong>. Es una ventana normal, con ratón y botones.</p>
+      <p><strong>Lo bueno:</strong> es la más cómoda si vienes de cero. Ves los cambios de forma visual en vez de leerlos. Puedes tener varias tareas en marcha una al lado de otra, dejar tareas programadas que se repiten solas, y lanzar trabajos que siguen corriendo aunque cierres el portátil.</p>
+      <p><strong>Lo malo:</strong> hay que descargar la app aparte, y hace falta suscripción de pago.</p>
+
+      <h3>3 · Visual Studio Code</h3>
+      <p>Si ya escribes código en VS Code, hay una extensión que lo mete dentro del propio editor. Se instala buscando «Claude Code» en el buscador de extensiones.</p>
+      <p><strong>Lo bueno:</strong> la conversación se abre <em>como una pestaña más</em> del editor, al lado de tus archivos. No cambias de ventana ni de aplicación: le hablas, mira tus archivos y te enseña los cambios ahí mismo. Puedes señalarle archivos escribiendo <code>@</code>.</p>
+      <p><strong>Lo malo:</strong> solo tiene sentido si ya usas VS Code. Y alguna novedad tarda un poco más en llegar aquí que a la terminal.</p>
+
+      <div class="b-compare">
+        <table>
+          <thead><tr><th>Si eres…</th><th>Empieza por</th></tr></thead>
+          <tbody>
+            <tr><td>Alguien que nunca ha abierto una terminal</td><td><strong>La app de Claude.</strong> Es una ventana normal y no te vas a perder.</td></tr>
+            <tr><td>Alguien que ya escribe código en VS Code</td><td><strong>La extensión.</strong> No cambias de sitio y ves los cambios en el archivo.</td></tr>
+            <tr><td>Alguien acostumbrado a la terminal</td><td><strong>La terminal.</strong> Es la más completa y la más rápida de usar.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="b-callout rise">
+        <span class="h">Y hay dos más, por si acaso</span>
+        <p>Existe también un complemento para los editores de <strong>JetBrains</strong> (PyCharm, IntelliJ y compañía), y una <strong>versión web</strong> en <code>claude.ai/code</code> que funciona en el navegador sin instalar absolutamente nada — útil para lanzar algo largo desde cualquier ordenador, o desde el móvil.</p>
+      </div>
+
+      <div class="b-concept rise">
+        <span class="label">La idea</span>
+        <p>Una sola herramienta con varias puertas. Entra por la que menos miedo te dé.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s04">
+      <p class="marca">Instalar y abrir un proyecto</p>
+      <h2>Instalarlo y abrir tu primer <span class="hl">proyecto</span></h2>
+      <p>A partir de aquí instalamos <strong>el de la terminal</strong>, que es el que sirve de base para todo lo demás. Si has elegido la app de Claude, te la descargas y ya está: puedes saltar a la sección siguiente.</p>
+      <p>Necesitas tres cosas: la terminal, una carpeta con tu proyecto, y una cuenta de Claude de pago.</p>
+      <p>Si ya pagas Claude Pro o Max, ya la tienes. No hay que contratar nada aparte.</p>
+
+      <ol class="b-steps">
+        <li>
+          <h3>Instálalo</h3>
+          <div class="b-code"><span class="c"># macOS, Linux, WSL</span><br><span class="k">curl</span> -fsSL https://claude.ai/install.sh | <span class="k">bash</span><br><br><span class="c"># Windows PowerShell</span><br><span class="k">irm</span> https://claude.ai/install.ps1 | <span class="k">iex</span><br><br><span class="c"># macOS con Homebrew, si lo prefieres</span><br><span class="k">brew</span> install --cask claude-code</div>
+        </li>
+        <li>
+          <h3>Comprueba que ha ido bien</h3>
+          <p>Ejecuta <code>claude --version</code>: debe imprimir un número de versión seguido de <code>(Claude Code)</code>.</p>
+        </li>
+        <li>
+          <h3>Colócate en el proyecto y arranca</h3>
+          <div class="b-code"><span class="c"># entra en tu proyecto</span><br><span class="k">cd</span> /ruta/a/tu/proyecto<br><br><span class="c"># arranca la sesión</span><br><span class="k">claude</span></div>
+          <p>La primera vez te pedirá iniciar sesión en el navegador; después las credenciales quedan guardadas. Ya dentro: <code>/help</code> lista los comandos, <code>/</code> a secas te los sugiere mientras escribes y <code>/exit</code> cierra la sesión.</p>
+        </li>
+        <li>
+          <h3>Los primeros diez minutos, no le pidas que construya nada</h3>
+          <p>Pregúntale. <em>«¿qué hace este proyecto?»</em>. Ves cómo lee y qué encuentra, sin que nada cambie en el disco.</p>
+        </li>
+      </ol>
+
+      <div class="b-callout is-warn">
+        <span class="h">El detalle que se salta todo el mundo</span>
+        <p>Claude Code trabaja sobre la carpeta desde la que lo lanzas. Antes de escribir nada, mira la ruta que aparece encima del prompt y confirma que es la que tú crees.</p>
+      </div>
+
+      <h3>Antes de seguir, comprueba</h3>
+      <ul class="b-checklist">
+        <li><code>claude --version</code> responde con un número de versión.</li>
+        <li>La ruta que aparece encima del prompt es la de tu proyecto.</li>
+        <li>El proyecto está en git y ya has guardado un punto al que volver (un <em>commit</em>).</li>
+        <li>Sigues en el modo por defecto: te pide aprobación antes de cada cambio.</li>
+      </ul>
+    </section>
+
+    <!-- ═════════════════════════════════════════════ 03 · CLAUDE.MD ══ -->
+    <section class="sec" id="s05">
+      <p class="marca">El archivo CLAUDE.md</p>
+      <h2><code>CLAUDE.md</code>: el archivo que hace que deje de <span class="hl">repetirse</span></h2>
+      <p>Cada sesión empieza con la memoria en blanco: lo que le explicaste ayer, hoy no lo sabe. <code>CLAUDE.md</code> es un archivo de texto normal con instrucciones que <strong>se cargan al principio de cada sesión</strong>. Puede vivir en varios sitios, cada uno con un alcance distinto.</p>
+
+      <figure class="b-diagram rise">
+        <div class="frame">
+          <!-- SUSTITUIBLE: exporta tu Excalidraw como SVG y reemplaza este bloque -->
+          <svg class="dgm" viewBox="0 0 460 400" style="min-width:380px" role="img" aria-labelledby="d2t">
+            <title id="d2t">Dónde vive CLAUDE.md y qué contexto entra en cada sesión. Tres archivos de memoria se cargan solos al arrancar: el de tu carpeta personal con tus manías, válido en todo proyecto; el CLAUDE.md del proyecto, que va a git y comparte el equipo; y CLAUDE.local.md, que es solo tuyo y va al gitignore. El código del proyecto no se precarga: se lee cuando hace falta. Abajo, los comandos init y context, y el límite recomendado de doscientas líneas.</title>
+
+            <!-- memoria personal -->
+            <rect class="box" x="16" y="38" width="228" height="30" rx="6"/>
+            <text x="28" y="58">~/.claude/CLAUDE.md</text>
+            <text class="t-dim" x="28" y="84">tus manías · en todo proyecto</text>
+
+            <!-- árbol del proyecto -->
+            <text class="t-lg" x="16" y="120">tu-proyecto/</text>
+            <path class="ln" d="M22 128 V273"/>
+
+            <path class="ln" d="M22 149 H38"/>
+            <rect class="box" x="38" y="134" width="206" height="30" rx="6"/>
+            <text x="50" y="154">CLAUDE.md</text>
+            <text class="t-dim" x="50" y="180">del proyecto · va a git</text>
+
+            <path class="ln" d="M22 211 H38"/>
+            <rect class="box" x="38" y="196" width="206" height="30" rx="6"/>
+            <text x="50" y="216">CLAUDE.local.md</text>
+            <text class="t-dim" x="50" y="242">solo tuyo · al .gitignore</text>
+
+            <path class="ln" d="M22 273 H38"/>
+            <text class="t-dim" x="50" y="277">src/ · app/ · package.json</text>
+            <text class="t-dim" x="50" y="296">se lee cuando hace falta</text>
+
+            <!-- la sesión -->
+            <rect class="box-on" x="300" y="110" width="144" height="96" rx="12"/>
+            <text class="t-lg" x="372" y="147" text-anchor="middle">cada sesión</text>
+            <text class="t-dim" x="372" y="167" text-anchor="middle">arranca leyendo</text>
+            <text class="t-dim" x="372" y="183" text-anchor="middle">estos archivos</text>
+
+            <path class="ln-on" d="M244 53 C278 53 274 126 294 138"/>
+            <path class="ln-on" d="M287 134 L296 139 L288 143"/>
+            <path class="ln-on" d="M244 149 C270 149 274 150 294 152"/>
+            <path class="ln-on" d="M287 148 L296 152 L287 157"/>
+            <path class="ln-on" d="M244 211 C278 211 274 180 294 168"/>
+            <path class="ln-on" d="M287 164 L296 168 L288 173"/>
+
+            <!-- banda de comandos -->
+            <path class="ln" d="M16 322 H444" opacity="0.55"/>
+            <text class="t-dim" x="16" y="344">/init · genera uno de partida</text>
+            <text class="t-dim" x="16" y="364">/context · comprueba qué se ha cargado</text>
+            <text class="t-dim" x="16" y="384">corto gana a largo · por debajo de 200 líneas</text>
+          </svg>
+        </div>
+        <figcaption>Tres archivos entran solos en cada sesión. El código, no: ese lo lee cuando lo necesita.</figcaption>
+      </figure>
+
+      <div class="b-compare">
+        <table>
+          <thead><tr><th>Si lo pones…</th><th>Sirve para</th></tr></thead>
+          <tbody>
+            <tr><td>Dentro de la carpeta del proyecto<br><code>CLAUDE.md</code></td><td>Las normas de <em>ese</em> proyecto. Si trabajáis varios, lo comparte todo el equipo.</td></tr>
+            <tr><td>En tu carpeta personal<br><code>~/.claude/CLAUDE.md</code></td><td>Tus manías, en todos tus proyectos a la vez. La virgulilla <code>~</code> significa «mi carpeta de usuario».</td></tr>
+            <tr><td>En el proyecto, pero solo para ti<br><code>CLAUDE.local.md</code></td><td>Notas tuyas que no quieres compartir con nadie.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>No hace falta escribirlo desde cero: <code>/init</code> analiza tu código y genera uno de partida con los comandos de build, los tests y las convenciones que detecta. A partir de ahí lo afinas tú.</p>
+
+      <div class="b-code"><span class="c"># dentro de la sesión</span><br><span class="k">/init</span>    <span class="c"># genera un CLAUDE.md inicial</span><br><span class="k">/context</span> <span class="c"># comprueba qué archivos de memoria se han cargado</span><br><span class="k">/memory</span>  <span class="c"># abre los archivos de memoria para editarlos</span></div>
+
+      <h3>Qué meter dentro y qué no</h3>
+      <p>La regla que da la documentación es buena y es la que uso: <strong>por cada línea, pregúntate si quitarla haría que se equivocara</strong>. Si no, fuera.</p>
+
+      <div class="b-compare">
+        <table>
+          <thead><tr><th>Sí entra</th><th>No entra</th></tr></thead>
+          <tbody>
+            <tr><td>Comandos que no puede adivinar</td><td>Lo que pueda deducir leyendo el código</td></tr>
+            <tr><td>Reglas de estilo que se apartan de lo estándar</td><td>Convenciones estándar del lenguaje</td></tr>
+            <tr><td>Cómo lanzar los tests</td><td>Documentación de APIs</td></tr>
+            <tr><td>Decisiones de arquitectura y manías del entorno</td><td>Tutoriales largos</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="b-callout is-warn">
+        <span class="h">Un archivo largo funciona peor que uno corto</span>
+        <p>La recomendación oficial es quedarse por debajo de las 200 líneas: cuanto más ocupa, menos caso hace, porque las reglas importantes se pierden entre el ruido. Si ignora algo escrito ahí, el problema no suele ser la regla, es el tamaño del archivo.</p>
+      </div>
+
+      <p>El mejor momento para añadir algo es cuando comete <strong>el mismo fallo por segunda vez</strong>. Ahí no lo corriges en el chat: lo escribes en <code>CLAUDE.md</code>.</p>
+      <p>Una advertencia para que no te lleves una decepción: esto son <strong>indicaciones, no una valla</strong>. Le orientan mucho, pero no le obligan. Si escribes una regla ahí, la seguirá casi siempre. Casi. Para lo que tiene que cumplirse sí o sí existen otras herramientas, y esas ya son de otra guía.</p>
+    </section>
+
+    <!-- ════════════════════════════════════════════ 04 · CÓMO PEDIR ══ -->
+    <section class="sec" id="s06">
+      <p class="marca">Cómo pedir las cosas</p>
+      <h2>Cómo <span class="hl">pedir</span> las cosas: contexto, objetivo, restricción</h2>
+      <p>Esto es lo que más diferencia a quien lleva una semana de quien lleva un día. Y no es ningún truco raro: es dar tres datos en vez de uno.</p>
+      <ul>
+        <li><strong>Dónde mirar.</strong> En qué archivo o en qué parte está la cosa.</li>
+        <li><strong>Qué quieres que pase.</strong> El resultado, no los pasos.</li>
+        <li><strong>Por dónde no quieres que vaya.</strong> Lo que no debe tocar ni instalar.</li>
+      </ul>
+      <p>Con los tres, acierta a la primera muchas más veces. Con uno solo, adivina — y adivinar sale caro en correcciones.</p>
+
+      <figure class="b-diagram rise">
+        <div class="frame">
+          <!-- SUSTITUIBLE: exporta tu Excalidraw como SVG y reemplaza este bloque -->
+          <svg class="dgm" viewBox="0 0 460 440" style="min-width:380px" role="img" aria-labelledby="d3t">
+            <title id="d3t">El ciclo de una petición bien hecha. Contexto, objetivo y restricción confluyen en una sola petición. Antes de tocar nada se interpone el modo plan, que se activa con Shift más Tab: lee, investiga y propone, pero todavía no toca ni un archivo. Solo cuando tú apruebas el plan edita los archivos y te enseña el diff. Después llega tu revisión, que pide evidencia y no conclusiones: si cuadra, hecho; si no cuadra, se vuelve a la petición con clear y se reformula.</title>
+
+            <!-- las tres entradas -->
+            <rect class="box" x="16" y="30" width="136" height="54" rx="8"/>
+            <text class="t-lg" x="84" y="53" text-anchor="middle">contexto</text>
+            <text class="t-dim" x="84" y="71" text-anchor="middle">dónde mirar</text>
+
+            <rect class="box" x="162" y="30" width="136" height="54" rx="8"/>
+            <text class="t-lg" x="230" y="53" text-anchor="middle">objetivo</text>
+            <text class="t-dim" x="230" y="71" text-anchor="middle">qué debe pasar</text>
+
+            <rect class="box" x="308" y="30" width="136" height="54" rx="8"/>
+            <text class="t-lg" x="376" y="53" text-anchor="middle">restricción</text>
+            <text class="t-dim" x="376" y="71" text-anchor="middle">por dónde no</text>
+
+            <path class="ln" d="M84 84 V98 H230"/>
+            <path class="ln" d="M376 84 V98 H230"/>
+            <path class="ln" d="M230 84 V114"/>
+            <path class="ln" d="M224 108 L230 114 L236 108"/>
+
+            <!-- la petición -->
+            <rect class="box" x="140" y="120" width="180" height="42" rx="8"/>
+            <text class="t-lg" x="230" y="147" text-anchor="middle">tu petición</text>
+
+            <path class="ln" d="M230 162 V186"/>
+            <path class="ln" d="M224 180 L230 186 L236 180"/>
+
+            <!-- el modo plan se interpone -->
+            <rect class="box-on" x="76" y="190" width="308" height="68" rx="12" stroke-dasharray="7 6"/>
+            <text class="t-lg" x="230" y="217" text-anchor="middle">modo plan</text>
+            <text class="t-dim" x="230" y="235" text-anchor="middle">Shift+Tab · lee, investiga, propone</text>
+            <text class="t-dim" x="230" y="251" text-anchor="middle">todavía no toca ni un archivo</text>
+
+            <path class="ln-on" d="M230 258 V286"/>
+            <path class="ln-on" d="M224 280 L230 286 L236 280"/>
+            <text class="t-dim" x="240" y="277">lo apruebas tú</text>
+
+            <!-- edición -->
+            <rect class="box" x="110" y="290" width="240" height="44" rx="8"/>
+            <text class="t-lg" x="230" y="311" text-anchor="middle">edita los archivos</text>
+            <text class="t-dim" x="230" y="327" text-anchor="middle">y te enseña el diff</text>
+
+            <path class="ln" d="M230 334 V358"/>
+            <path class="ln" d="M224 352 L230 358 L236 352"/>
+
+            <!-- revisión -->
+            <rect class="box" x="90" y="362" width="280" height="46" rx="8"/>
+            <text class="t-lg" x="230" y="385" text-anchor="middle">tu revisión</text>
+            <text class="t-dim" x="230" y="401" text-anchor="middle">evidencia, no conclusión</text>
+
+            <!-- vuelta atrás -->
+            <path class="ln" d="M90 385 H32 V141 H134" stroke-dasharray="6 6"/>
+            <path class="ln" d="M128 135 L134 141 L128 147"/>
+            <text class="t-dim" transform="rotate(-90 52 262)" x="52" y="262" text-anchor="middle">si no cuadra · /clear y reformula</text>
+
+            <!-- salida -->
+            <text class="t-dim" x="376" y="372">hecho</text>
+            <path class="ln-on" d="M370 385 H406"/>
+            <path class="ln-on" d="M400 379 L406 385 L400 391"/>
+            <path class="ln-on" d="M414 384 L420 391 L432 376"/>
+          </svg>
+        </div>
+        <figcaption>El modo plan se interpone justo antes de la edición: es el último punto del ciclo en el que todavía no ha tocado nada.</figcaption>
+      </figure>
+
+      <div class="b-compare">
+        <table>
+          <thead><tr><th>Flojo</th><th>Útil</th></tr></thead>
+          <tbody>
+            <tr><td>«añade tests a <code>foo.py</code>»</td><td>«escribe un test para <code>foo.py</code> que cubra el caso de usuario desconectado. sin mocks.»<br><span class="t-dim" style="font-size:.88em">Un <em>mock</em> es una pieza falsa que finge ser otra parte del sistema. Pedir «sin mocks» es pedir que lo pruebe de verdad.</span></td></tr>
+            <tr><td>«arregla el bug del login»</td><td>«los usuarios dicen que no pueden entrar si han estado un rato sin usar la web. mira los archivos de <code>src/auth/</code>. antes de arreglarlo, hazme una prueba que falle igual, para que se vea que lo has reproducido.»</td></tr>
+            <tr><td>«añade un widget de calendario»</td><td>«mira los widgets de la home y sigue ese patrón. sin librerías nuevas.»</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Dos costumbres que ayudan desde el primer día</h3>
+      <p><strong>Señala archivos con <code>@</code>.</strong> Escribir <code>@src/auth/login.ts</code> hace que lo lea antes de responderte. Mejor eso que describir con palabras dónde está el código.</p>
+      <p><strong>Dale una forma de comprobar su trabajo:</strong> un test que ejecutar, un build que debe pasar, una captura con la que comparar. Sin eso, la única señal de que ha terminado es que «parece hecho», y el que verifica acabas siendo tú.</p>
+
+    </section>
+
+    <!-- ════════════════════════════════════════════ 05 · MODO PLAN ══ -->
+    <section class="sec" id="s07">
+      <p class="marca">El modo plan</p>
+      <h2>El modo plan: leer y proponer antes de <span class="hl">tocar</span></h2>
+      <p>Por defecto, cuando le pides algo se pone a hacerlo. Lee lo que necesita, edita los archivos y te enseña el resultado. Para un cambio de una línea está bien. Para un cambio que toca cuatro archivos, significa que <strong>la primera vez que ves su criterio es cuando ya lo ha aplicado</strong>.</p>
+      <p>El modo plan invierte ese orden. Lee, investiga, y en lugar de editar te devuelve un plan escrito. No toca ni un archivo hasta que lo apruebas.</p>
+
+      <div class="b-callout is-key rise">
+        <span class="h">Cómo se activa</span>
+        <p>Pulsa <code>Shift+Tab</code> dentro de una sesión. El ciclo pasa por tres estados: <code>default</code> → <code>acceptEdits</code> → <code>plan</code>. Sabes que estás dentro porque la barra de estado muestra <code>⏸ plan mode on</code>. Si quieres arrancar ya en ese modo: <code>claude --permission-mode plan</code>.</p>
+      </div>
+
+      <p>Lo importante no es el atajo de teclado. Es <strong>qué te toca revisar a ti</strong>.</p>
+      <p>Un plan son ocho líneas en castellano. Lo lees en medio minuto y, si no te convence, se lo dices y cambia de idea antes de haber hecho nada.</p>
+      <p>Un cambio ya hecho son trescientas líneas de código. Te lleva veinte minutos leerlo, y a esas alturas ya solo puedes aceptarlo o tirarlo entero.</p>
+      <p>Es el mismo desacuerdo. La diferencia es que en un caso te enteras al principio y en el otro al final.</p>
+
+      <div class="b-compare">
+        <table>
+          <thead><tr><th>Sáltate el plan</th><th>Pide plan</th></tr></thead>
+          <tbody>
+            <tr><td>Puedes describir el cambio en una frase</td><td>Necesitas tres frases y un «depende»</td></tr>
+            <tr><td>Toca un archivo que ya conoces</td><td>No sabes ni cuántos archivos toca</td></tr>
+            <tr><td>Si sale mal, lo deshaces en diez segundos</td><td>Borrar cosas, mover datos de sitio, o reordenar medio proyecto</td></tr>
+            <tr><td>Es tu proyecto y te lo sabes de memoria</td><td>Es código ajeno o heredado</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Tampoco lo uses para todo: hacer un plan lleva su tiempo. La regla es sencilla — <strong>si puedes explicar el cambio en una frase, no hace falta plan</strong>.</p>
+
+      <div class="b-concept rise">
+        <span class="label">La regla</span>
+        <p>El plan no sirve para que la IA piense mejor. Sirve para que tú puedas decir «no, por ahí no» cuando todavía no cuesta nada.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ 06 · MODELO ══ -->
+    <section class="sec" id="s08">
+      <p class="marca">Modelo y esfuerzo</p>
+      <h2>Qué modelo usa y cuánto le dejas <span class="hl">pensar</span></h2>
+      <p>Esta sección tiene una respuesta corta: <strong>el primer día no toques nada</strong>. Viene bien puesto de fábrica.</p>
+      <p>Pero quiero que sepas que estos dos mandos existen. Porque el día que algo salga mal, son lo primero que hay que mirar, y casi nadie lo sabe. La gente reformula la petición seis veces cuando el problema era otro.</p>
+
+      <h3>El primer mando: a quién le preguntas</h3>
+      <p>Dentro no hay una sola inteligencia. Hay varias, y eliges tú.</p>
+      <p>Piénsalo como preguntar en una oficina. Hay alguien rápido y espabilado que te resuelve el 90% de las cosas al momento. Y hay alguien más lento, más caro y más listo, al que recurres cuando el primero se atasca.</p>
+      <p>Se cambia escribiendo <code>/model</code> y el nombre. Tarda un segundo.</p>
+
+      <div class="b-compare">
+        <table>
+          <thead><tr><th>Escribes</th><th>Y le preguntas a…</th></tr></thead>
+          <tbody>
+            <tr><td><code>/model sonnet</code></td><td>El rápido y espabilado. <strong>Es el que viene puesto</strong> y con el que harás casi todo.</td></tr>
+            <tr><td><code>/model opus</code></td><td>El más listo. Para cuando el problema es difícil de verdad.</td></tr>
+            <tr><td><code>/model haiku</code></td><td>El más rápido y barato. Para tareas mecánicas y aburridas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Hay algún nombre más, pero con estos tres vas sobrado el primer mes.</p>
+
+      <h3>El segundo mando: cuánto rato piensa antes de contestar</h3>
+      <p>Es lo que se llama <em>esfuerzo</em>, y se cambia con <code>/effort</code>.</p>
+      <p>Viene en un punto intermedio que está bien para casi todo. Solo hay dos motivos para tocarlo:</p>
+      <ul>
+        <li>Va lento en algo tonto y te desespera → <code>/effort low</code>, para que conteste ya.</li>
+        <li>Se le está atragantando algo difícil → <code>/effort max</code>, para que le dé más vueltas.</li>
+      </ul>
+      <p>Nada más. Si no estás en ninguno de esos dos casos, déjalo.</p>
+
+      <div class="b-callout is-key rise">
+        <span class="h">Una palabra que sí funciona, y tres que no</span>
+        <p>Si escribes <code>ultrathink</code> dentro de tu mensaje, le pides que se lo piense más solo para esa vez. Es una palabra que el programa reconoce de verdad.</p>
+        <p>En cambio decirle «piensa», «piénsalo bien» o «piensa más» <strong>no hace absolutamente nada</strong>. Las lee como texto normal. Circula mucho lo contrario, y no es cierto.</p>
+      </div>
+
+      <h3>Y si algo no sale bien</h3>
+      <p>Te va a pasar. Cuando lleves tres intentos corrigiendo lo mismo, para.</p>
+      <p>No vuelvas a reformular la petición. Cambia de modelo: <code>/model opus</code>. Muchas veces el problema no era cómo lo pedías, era a quién se lo estabas pidiendo.</p>
+
+      <div class="b-concept rise">
+        <span class="label">La regla</span>
+        <p>Antes de repetirte por cuarta vez, mira con quién estás hablando.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s09">
+      <p class="marca">Los tres errores del día 1</p>
+      <h2>Los tres <span class="hl">errores</span> del primer día</h2>
+      <p>Los tres están documentados como patrones de fallo comunes, y los he cometido todos.</p>
+
+      <h3>1 · La sesión cajón de sastre</h3>
+      <div class="b-errorfix">
+        <div class="bad">
+          <span class="h">Qué pasa</span>
+          <p>Empiezas con una tarea, a mitad preguntas otra cosa sin relación, vuelves a la primera. La conversación se llena de archivos y decisiones que ya no pintan nada, y a partir de cierto punto empieza a olvidar instrucciones y a fallar más.</p>
+        </div>
+        <div class="good">
+          <span class="h">Qué hacer</span>
+          <p><code>/clear</code> entre tareas que no tienen que ver. Cuesta un segundo y arranca con la memoria limpia.</p>
+        </div>
+      </div>
+
+      <h3>2 · Corregir una y otra vez</h3>
+      <div class="b-errorfix">
+        <div class="bad">
+          <span class="h">Qué pasa</span>
+          <p>Hace algo mal, lo corriges, sigue mal, vuelves a corregir. Cada intento fallido se queda en la conversación, así que ahora está mirando tres enfoques que no funcionaron.</p>
+        </div>
+        <div class="good">
+          <span class="h">Qué hacer</span>
+          <p>Tras dos correcciones fallidas sobre lo mismo, <code>/clear</code> y reformula la petición con lo aprendido. Una sesión limpia con un buen prompt gana casi siempre a una larga llena de parches.</p>
+        </div>
+      </div>
+
+      <h3>3 · Dar por bueno lo que parece bueno</h3>
+      <div class="b-errorfix">
+        <div class="bad">
+          <span class="h">Qué pasa</span>
+          <p>Te entrega algo con toda la pinta de estar bien, pero que se rompe en un caso raro: el usuario que deja el campo vacío, el pedido de cero euros, el nombre con una eñe. Es el fallo más caro precisamente porque no hace ruido.</p>
+        </div>
+        <div class="good">
+          <span class="h">Qué hacer</span>
+          <p>Pídele la evidencia, no la conclusión. Que enseñe la salida del test, el comando que ejecutó y qué devolvió, o la captura del resultado.</p>
+        </div>
+      </div>
+
+      <div class="b-concept rise">
+        <span class="label">La regla</span>
+        <p>Si no puedes verificarlo, no lo des por terminado.</p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════ 08 · REVISAR ══ -->
+    <section class="sec" id="s10">
+      <p class="marca">Cuándo revisas tú</p>
+      <h2>Cuándo parar y <span class="hl">revisar</span> tú</h2>
+      <p>La herramienta es rápida, y esa velocidad es lo que te tienta a no mirar. Tres momentos en los que merece la pena frenar.</p>
+
+      <ul class="b-timeline">
+        <li>
+          <span class="when">Mientras trabaja</span>
+          <p><strong>Cuando ves que va por mal camino.</strong> No esperes a que termine: <code>Esc</code> lo detiene a media acción y conserva el contexto, así que puedes redirigirle sin empezar de nuevo.</p>
+        </li>
+        <li>
+          <span class="when">Cuando quieres deshacer</span>
+          <p>Cada mensaje que envías crea un punto de restauración. Con <code>Esc</code> dos veces, o con <code>/rewind</code>, abres el menú para volver atrás: solo la conversación, solo el código, o las dos cosas. Eso te permite decirle «prueba algo arriesgado» sin que sea una apuesta.</p>
+        </li>
+        <li>
+          <span class="when">Antes de dar algo por cerrado</span>
+          <p>Lee el diff. No hace falta entender cada línea, pero sí saber qué archivos ha tocado y por qué. Si aparece uno que no esperabas, ahí tienes tu pregunta.</p>
+        </li>
+      </ul>
+
+      <div class="b-callout is-warn">
+        <span class="h">Ojo con esto</span>
+        <p>Esos puntos de vuelta atrás no lo guardan todo. Registran los archivos que ha editado él, pero no lo que cambie ejecutando órdenes en la terminal.</p>
+        <p>O sea: <strong>ayudan, pero no sustituyen a git</strong>. Antes de una sesión larga, guarda tu punto en git igualmente.</p>
+      </div>
+
+      <p>El objetivo del primer día no es que trabaje solo. Es que tú sepas cuándo puedes fiarte y cuándo toca mirar.</p>
+      <p>Y hay una regla que ahorra muchos disgustos: el día que empiezas a delegarle el trabajo, todavía no le delegues la revisión.</p>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ ✦ · CIERRE ══ -->
+    <section class="sec" id="cierre">
+      <h2>Lo básico bien puesto <span class="hl">aguanta</span> mucho tiempo</h2>
+      <p>Aquí no hay nada avanzado, y es a propósito. Casi todo lo que frustra al principio sale de cuatro cosas:</p>
+      <ul>
+        <li>No saber sobre qué carpeta está trabajando.</li>
+        <li>Tener que repetirle lo mismo cada día.</li>
+        <li>Pedirle las cosas de forma vaga.</li>
+        <li>Dar por buenas respuestas sin comprobarlas.</li>
+      </ul>
+      <p>Resuelto eso, ya vas mejor que la mayoría. Lo demás viene después, cuando esto te salga solo.</p>
+
+      <div class="b-summary rise">
+        <h2>Lo que sostiene el primer día</h2>
+        <ol>
+          <li><strong>Saber dónde está</strong> Corre sobre la carpeta desde la que lo lanzas. Compruébalo antes de escribir nada.</li>
+          <li><strong>Un CLAUDE.md corto</strong> Por debajo de 200 líneas, y dentro solo lo que evita un error.</li>
+          <li><strong>Peticiones con los tres datos</strong> Contexto, objetivo y restricción. Modo plan cuando toque varios archivos.</li>
+          <li><strong>El cerebro correcto</strong> <code>/model</code> elige quién responde, <code>/effort</code> cuánto piensa. Míralo antes de reformular por cuarta vez.</li>
+          <li><strong>Revisar con evidencia</strong> El diff, la salida del test, el comando que ejecutó. Nunca la conclusión sola.</li>
+        </ol>
+      </div>
+
+      <div class="b-next rise">
+        <a class="card" href="/guias/revisar-codigo-que-escribio-la-ia/">
+          <span class="label">Siguiente guía</span>
+          <h3>Cómo revisar el código que la IA escribió por ti</h3>
+          <p>Cuando la máquina escribe el código, el trabajo difícil cambia de sitio: ya no es escribirlo, es saber si lo que ha escrito sirve.</p>
+        </a>
+      </div>
+
+      <p class="b-sources">Fuentes consultadas, todas documentación oficial de Anthropic:
+        <a href="https://code.claude.com/docs/en/quickstart" target="_blank" rel="noopener">Quickstart</a> ·
+        <a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">How Claude remembers your project (CLAUDE.md)</a> ·
+        <a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener">Choose a permission mode</a> ·
+        <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a> ·
+        <a href="https://code.claude.com/docs/en/commands" target="_blank" rel="noopener">Slash commands</a> ·
+        <a href="https://code.claude.com/docs/en/model-config" target="_blank" rel="noopener">Model configuration</a> (alias de modelo, niveles de esfuerzo, <code>ultrathink</code>) ·
+        <a href="https://code.claude.com/docs/en/common-workflows" target="_blank" rel="noopener">Common workflows</a> (modo plan) ·
+        <a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Overview</a> (terminal, VS Code, app de escritorio, web y JetBrains).
+        Consultadas el 14 de agosto de 2026; la herramienta cambia rápido, así que ante la duda manda la documentación.</p>
+
+      <div class="b-outro">
+        <p>Escribo estas guías con los tropiezos incluidos, según me los voy encontrando construyendo. Si te ha servido, o si has visto algo que corregir, por aquí ando.</p>
+        <div class="links">
+          <a href="https://instagram.com/noelaliaga_" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.linkedin.com/in/noelaliaga/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="doc-foot">
+      <p>Aprender construyendo, y dejarlo escrito.</p>
+      <p><a href="/">Biblioteca de Noel Aliaga</a> · Guías libres sobre construir con IA</p>
+    </footer>
+
+  </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Barra de progreso de lectura */
+  var bar = document.getElementById('progress');
+  if (bar) {
+    var tick = function () {
+      var h = document.documentElement;
+      var max = (h.scrollHeight - h.clientHeight) || 1;
+      bar.style.width = ((h.scrollTop || 0) / max * 100) + '%';
+    };
+    window.addEventListener('scroll', tick, { passive: true });
+    tick();
+  }
+
+  /* Sección activa en el rail */
+  var links = [].slice.call(document.querySelectorAll('#nav a'));
+  if (links.length) {
+    var secs = links.map(function (a) {
+      var href = a.getAttribute('href') || '';
+      return href.charAt(0) === '#' ? document.getElementById(href.slice(1)) : null;
+    });
+    var mark = function () {
+      var pos = window.scrollY + 140, idx = 0;
+      secs.forEach(function (s, i) { if (s && s.offsetTop <= pos) idx = i; });
+      links.forEach(function (a, i) {
+        if (i === idx) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    window.addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+
+  /* Entrada suave. El contenido ya es visible sin esto. */
+  var rise = [].slice.call(document.querySelectorAll('.rise'));
+  if (rise.length) {
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      rise.forEach(function (el) { io.observe(el); });
+    } else {
+      rise.forEach(function (el) { el.classList.add('in'); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

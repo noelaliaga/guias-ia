@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los 7 agujeros de seguridad que tiene tu proyecto hecho con IA (y no lo sabes)</title>
+<meta name="description" content="La IA te deja construir rápido, pero deja agujeros de seguridad por defecto. Los 7 fallos que tiene casi todo proyecto hecho con IA — qué son, por qué te destruyen y cómo cerrarlos.">
+<meta name="author" content="Noel Aliaga">
+<meta name="theme-color" content="#0b0d10">
+<link rel="canonical" href="https://guias-ia.vercel.app/guias/seguridad-en-apps-hechas-con-ia/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://guias-ia.vercel.app/guias/seguridad-en-apps-hechas-con-ia/">
+<meta property="og:site_name" content="Biblioteca de Noel Aliaga">
+<meta property="og:title" content="Los 7 agujeros de seguridad que tiene tu proyecto hecho con IA (y no lo sabes)">
+<meta property="og:description" content="La IA te deja construir rápido, pero deja agujeros de seguridad por defecto. Los 7 fallos que tiene casi todo proyecto hecho con IA — qué son, por qué te destruyen y cómo cerrarlos.">
+<meta property="og:image" content="https://guias-ia.vercel.app/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/_assets/library.css">
+<link rel="stylesheet" href="/_assets/themes.css">
+
+<link rel="stylesheet" href="/_assets/piel-v4.css">
+</head>
+
+<body data-guia="seguridad" data-marca="glyph">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="topbar">
+  <span class="who"><span class="dot" aria-hidden="true"></span>Los 7 agujeros de seguridad</span>
+  <a class="back" href="/">← Biblioteca</a>
+</div>
+
+<div class="shell">
+
+  <aside class="rail">
+    <a class="rail-brand" href="/"><span class="dot" aria-hidden="true"></span>Los 7 agujeros</a>
+    <p class="rail-meta">Mapa de riesgo · guía libre</p>
+    <nav class="rail-nav" id="nav" aria-label="Índice de la guía">
+      <a href="#intro"><span class="n" aria-hidden="true">·</span>Empieza aquí</a>
+      <a href="#mapa"><span class="n" aria-hidden="true">·</span>El mapa</a>
+      <a href="#interfaz"><span class="n" aria-hidden="true">NAV</span>El botón escondido</a>
+      <a href="#acceso"><span class="n" aria-hidden="true">SRV</span>Los datos de otro</a>
+      <a href="#login"><span class="n" aria-hidden="true">SRV</span>Login sin candado</a>
+      <a href="#publicar"><span class="n" aria-hidden="true">SRV</span>Cómo lo publicas</a>
+      <a href="#entrada"><span class="n" aria-hidden="true">BD</span>Lo que escribe el usuario</a>
+      <a href="#paquetes"><span class="n" aria-hidden="true">REP</span>Paquetes sin auditar</a>
+      <a href="#claves"><span class="n" aria-hidden="true">REP</span>La clave en el código</a>
+      <a href="#revision"><span class="n" aria-hidden="true">·</span>Tu revisión</a>
+      <a href="#cierre"><span class="n" aria-hidden="true">·</span>El cierre</a>
+    </nav>
+    <a class="rail-back" href="/">← Todas las guías</a>
+  </aside>
+
+  <main class="doc" id="contenido">
+  <div class="col">
+
+    <nav class="crumbs" aria-label="Migas de pan">
+      <a href="/">Inicio</a> › <a href="/">Guías</a> › <span>Seguridad en apps hechas con IA</span>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════ HERO ══════════ -->
+    <section class="sec b-hero" id="intro">
+      <span class="kicker"><span class="dot" aria-hidden="true"></span>Para quien construye con IA</span>
+      <h1>Los 7 agujeros de seguridad que tiene tu proyecto hecho con IA <span class="hl">(y no lo sabes)</span></h1>
+      <p class="promise">La IA te da el código en segundos. Pero lo da optimizado para que <em>funcione</em>, no para que sea <em>seguro</em>. La seguridad la tienes que pedir tú — y si no sabes pedirla, estos agujeros se quedan abiertos.</p>
+
+      <div class="b-meta">
+        <span class="cat">Seguridad</span>
+        <span>7 frentes abiertos</span>
+        <span>Lectura <b>13 min</b></span>
+        <span>Claude · Cursor · Lovable · Bolt · Replit · v0</span>
+      </div>
+
+      <div class="b-tldr">
+        <h2>Qué te llevas</h2>
+        <ul>
+          <li>Los 7 fallos que aparecen una y otra vez en proyectos hechos con IA, sin jerga.</li>
+          <li>Dónde vive cada uno: no están todos en el mismo sitio, y eso cambia cómo se cierran.</li>
+          <li>Cómo comprobar cada uno en tu propio proyecto, en minutos y sin instalar nada.</li>
+          <li>Qué hacer si descubres que uno lleva tiempo abierto.</li>
+        </ul>
+      </div>
+
+      <div class="b-callout is-key">
+        <span class="h">La verdad incómoda</span>
+        <p>No te atacan porque seas importante. Te atacan porque eres <strong>fácil</strong>. La mayoría de ataques son bots automáticos que barren internet buscando una puerta abierta — no buscan tu nombre, buscan tu fallo.</p>
+        <p>Ninguno de los 7 necesita que seas experto en ciberseguridad. Solo que sepas que existen.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ EL MAPA ═══════ -->
+    <section class="sec" id="mapa">
+      <span class="marca">El mapa</span>
+      <h2>No están todos en el mismo <span class="hl">sitio</span></h2>
+      <p>Los 7 no son una escalera que se sube en orden. Son siete frentes independientes, y cada uno vive en una capa distinta de tu proyecto. Saber en qué capa está cada uno es la mitad del trabajo: te dice dónde mirar y, sobre todo, dónde <em>no</em> sirve de nada mirar.</p>
+      <p>Cuatro capas, de fuera hacia dentro. El <strong>navegador</strong> es lo que el visitante puede tocar. El <strong>servidor</strong> es donde se toman las decisiones de verdad. La <strong>base de datos</strong> es donde están los datos. El <strong>repositorio</strong> es lo que subes y lo que instalas.</p>
+
+      <div class="b-concept">
+        <span class="label">La idea que ordena el resto</span>
+        <p>Solo uno de los siete se ve desde el navegador. Los otros seis viven donde nadie mira — y por eso siguen abiertos.</p>
+      </div>
+
+      <figure class="b-diagram rise">
+        <div class="frame">
+          <!-- SUSTITUIBLE: exporta tu Excalidraw como SVG y reemplaza este bloque -->
+          <svg class="dgm" viewBox="0 0 600 380" style="min-width:540px" role="img" aria-labelledby="d1t">
+            <title id="d1t">Mapa de los siete frentes repartidos en cuatro capas. En el navegador vive uno de los siete: el botón escondido. En el servidor viven tres: el control de acceso, el login sin candado y cómo lo publicas. En la base de datos vive uno: la entrada sin validar. En el repositorio viven dos: los paquetes sin auditar y la clave en el código. Una flecha baja desde el botón escondido hasta la capa del servidor, porque el permiso se decide abajo. Solo uno de los siete se ve desde el navegador; los otros seis, no.</title>
+
+            <text class="t-lg" x="20" y="22">Dónde vive cada uno de los siete</text>
+
+            <!-- capa · navegador -->
+            <text class="t-dim" x="20" y="46">NAVEGADOR · 1 de 7</text>
+            <rect class="ln" x="10" y="54" width="580" height="44" rx="10" stroke-dasharray="4 6"/>
+            <rect class="box-on" x="20" y="60" width="176" height="32" rx="8"/>
+            <text x="108" y="80" text-anchor="middle">El botón escondido</text>
+
+            <!-- el permiso se decide abajo -->
+            <line class="ln-on" x1="170" y1="98" x2="170" y2="128"/>
+            <polygon class="fill-on" points="166,126 174,126 170,134"/>
+            <text class="t-dim" x="186" y="118">el permiso se decide aquí abajo</text>
+
+            <!-- capa · servidor -->
+            <text class="t-dim" x="20" y="126">SERVIDOR · 3 de 7</text>
+            <rect class="ln" x="10" y="134" width="580" height="44" rx="10" stroke-dasharray="4 6"/>
+            <rect class="box-on" x="20" y="140" width="176" height="32" rx="8"/>
+            <text x="108" y="160" text-anchor="middle">Control de acceso</text>
+            <rect class="box-on" x="212" y="140" width="176" height="32" rx="8"/>
+            <text x="300" y="160" text-anchor="middle">Login sin candado</text>
+            <rect class="box-on" x="404" y="140" width="176" height="32" rx="8"/>
+            <text x="492" y="160" text-anchor="middle">Cómo lo publicas</text>
+
+            <!-- capa · base de datos -->
+            <text class="t-dim" x="20" y="206">BASE DE DATOS · 1 de 7</text>
+            <rect class="ln" x="10" y="214" width="580" height="44" rx="10" stroke-dasharray="4 6"/>
+            <rect class="box-on" x="20" y="220" width="176" height="32" rx="8"/>
+            <text x="108" y="240" text-anchor="middle">La entrada sin validar</text>
+
+            <!-- capa · repositorio -->
+            <text class="t-dim" x="20" y="286">REPOSITORIO · 2 de 7</text>
+            <rect class="ln" x="10" y="294" width="580" height="44" rx="10" stroke-dasharray="4 6"/>
+            <rect class="box-on" x="20" y="300" width="176" height="32" rx="8"/>
+            <text x="108" y="320" text-anchor="middle">Paquetes sin auditar</text>
+            <rect class="box-on" x="212" y="300" width="176" height="32" rx="8"/>
+            <text x="300" y="320" text-anchor="middle">La clave en el código</text>
+
+            <text class="t-dim" x="20" y="364">Solo uno de los siete se ve desde el navegador. Los otros seis, no.</text>
+          </svg>
+        </div>
+        <figcaption>Los 7 frentes, colocados en la capa donde viven de verdad. Tres están en el servidor y dos en el repositorio: cinco de siete no se ven mirando la página.</figcaption>
+      </figure>
+
+      <p>Lo mismo, en texto y con la señal por la que reconocerías cada uno. Si solo te llevas una cosa de la guía, que sea esta tabla:</p>
+
+      <div class="b-compare">
+        <table>
+          <caption class="vh">Los 7 agujeros, la capa donde viven y cómo se detectan</caption>
+          <thead>
+            <tr><th scope="col">Frente</th><th scope="col">Dónde vive</th><th scope="col">Cómo lo notas</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="#interfaz">El botón escondido</a></td><td>Navegador</td><td>La acción responde aunque el botón no esté</td></tr>
+            <tr><td><a href="#acceso">Los datos de otro</a></td><td>Servidor</td><td>Cambias un número en la URL y ves algo ajeno</td></tr>
+            <tr><td><a href="#login">Login sin candado</a></td><td>Servidor</td><td>Fallas la contraseña diez veces y te deja seguir</td></tr>
+            <tr><td><a href="#publicar">Cómo lo publicas</a></td><td>Servidor</td><td>Un error en la web ya publicada cuenta rutas o versiones</td></tr>
+            <tr><td><a href="#entrada">Lo que escribe el usuario</a></td><td>Base de datos</td><td>Metes una comilla en un campo y algo se rompe raro</td></tr>
+            <tr><td><a href="#paquetes">Paquetes sin auditar</a></td><td>Repositorio</td><td>Ejecutas <code>npm audit</code> y devuelve una lista larga</td></tr>
+            <tr><td><a href="#claves">La clave en el código</a></td><td>Repositorio</td><td>Buscas <code>sk_</code> en tu historial y aparece</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ NAVEGADOR ═════════ -->
+    <section class="sec" id="interfaz">
+      <span class="marca">Capa · Navegador</span>
+      <h2>Escondes el botón y crees que está <span class="hl">protegido</span></h2>
+      <p><strong>El problema.</strong> Ocultas el botón de administrador a los usuarios normales y das por hecho que ya está protegido. Pero la acción que había detrás del botón sigue ahí, accesible.</p>
+
+      <div class="b-callout">
+        <span class="h">Qué pasa si está abierto</span>
+        <p>Cualquiera con un mínimo de curiosidad puede llamar a esa acción directamente, sin pasar por tu interfaz. El botón oculto no defiende nada: solo te da una falsa sensación de seguridad.</p>
+      </div>
+
+      <div class="b-concept">
+        <span class="label">La regla</span>
+        <p>Esconder no es proteger.</p>
+      </div>
+
+      <p><strong>La solución.</strong> El permiso <strong>no se comprueba en el botón, se comprueba en el servidor</strong>, en cada acción. La interfaz es comodidad para el usuario honrado; la seguridad de verdad vive por detrás, donde el usuario no llega.</p>
+
+      <div class="b-errorfix">
+        <div class="bad">
+          <span class="h">Esconder el botón</span>
+          <p>Decide qué se <em>ve</em>. Vive en el navegador, donde manda el usuario. Se salta abriendo las herramientas de desarrollo o llamando a la dirección a mano.</p>
+        </div>
+        <div class="good">
+          <span class="h">Comprobar en el servidor</span>
+          <p>Decide qué se <em>puede hacer</em>. Vive donde el usuario no llega. Da igual desde dónde venga la petición: si no tiene permiso, se rechaza.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ SERVIDOR · ACCESO ═════ -->
+    <section class="sec" id="acceso">
+      <span class="marca">Capa · Servidor</span>
+      <h2>Cualquiera puede ver los datos de <span class="hl">otro</span></h2>
+      <p><strong>El problema.</strong> Ves tu factura en una dirección como <code>/factura/1024</code>. Cambias el número a <code>/factura/1025</code>… y aparece la factura de otra persona. Tiene nombre propio, <strong>IDOR</strong>, y no hace falta saber nada de informática para aprovecharlo: basta con cambiar un número en la barra de direcciones.</p>
+
+      <figure class="b-diagram rise">
+        <div class="frame">
+          <!-- SUSTITUIBLE: exporta tu Excalidraw como SVG y reemplaza este bloque -->
+          <svg class="dgm" viewBox="0 0 600 290" style="min-width:540px" role="img" aria-labelledby="d3t">
+            <title id="d3t">Control de acceso, con y sin comprobación. Con comprobación: Bea pide la factura 1024, el servidor se pregunta si la 1024 es de Bea y responde 403, no es tuya. Sin comprobación: Bea pide la misma factura 1024, el servidor solo busca la factura con ese número y no pregunta de quién es, y le devuelve la factura de Ana. Ana ve la suya en los dos casos: la diferencia está en qué pasa cuando la pide otra persona.</title>
+
+            <text class="t-lg" x="20" y="22">El mismo enlace, dos respuestas</text>
+
+            <!-- con comprobación -->
+            <text class="t-dim fill-on" x="20" y="48">CON COMPROBACIÓN</text>
+            <rect class="box" x="20" y="58" width="86" height="52" rx="10"/>
+            <text x="63" y="88" text-anchor="middle">Bea</text>
+            <text class="t-dim" x="152" y="74" text-anchor="middle">/factura/1024</text>
+            <line class="ln" x1="108" y1="84" x2="190" y2="84"/>
+            <polygon class="fill-on" points="190,80 190,88 198,84"/>
+            <rect class="box-on" x="202" y="54" width="196" height="60" rx="10"/>
+            <text x="300" y="80" text-anchor="middle">¿la 1024 es de Bea?</text>
+            <text class="t-dim" x="300" y="98" text-anchor="middle">el servidor lo comprueba</text>
+            <line class="ln" x1="400" y1="84" x2="454" y2="84"/>
+            <polygon class="fill-on" points="454,80 454,88 462,84"/>
+            <rect class="box-on" x="466" y="58" width="114" height="52" rx="10"/>
+            <text x="523" y="80" text-anchor="middle">403</text>
+            <text class="t-dim" x="523" y="98" text-anchor="middle">no es tuya</text>
+
+            <!-- sin comprobación -->
+            <text class="t-dim fill-bad" x="20" y="178">SIN COMPROBACIÓN</text>
+            <rect class="box" x="20" y="188" width="86" height="52" rx="10"/>
+            <text x="63" y="218" text-anchor="middle">Bea</text>
+            <text class="t-dim" x="152" y="204" text-anchor="middle">/factura/1024</text>
+            <line class="ln-bad" x1="108" y1="214" x2="190" y2="214"/>
+            <polygon class="fill-bad" points="190,210 190,218 198,214"/>
+            <rect class="box-bad" x="202" y="184" width="196" height="60" rx="10"/>
+            <text x="300" y="210" text-anchor="middle">busca la factura 1024</text>
+            <text class="t-dim" x="300" y="228" text-anchor="middle">y no pregunta de quién es</text>
+            <line class="ln-bad" x1="400" y1="214" x2="454" y2="214"/>
+            <polygon class="fill-bad" points="454,210 454,218 462,214"/>
+            <rect class="box-bad" x="466" y="188" width="114" height="52" rx="10"/>
+            <text x="523" y="210" text-anchor="middle">la factura</text>
+            <text class="t-dim" x="523" y="228" text-anchor="middle">de Ana</text>
+
+            <text class="t-dim" x="20" y="272">Ana ve la suya en los dos casos. La diferencia es qué pasa cuando la pide otra.</text>
+          </svg>
+        </div>
+        <figcaption>La misma petición, con y sin la pregunta «¿esto es de quien lo pide?». Esa línea es lo único que separa un sistema cerrado de uno abierto.</figcaption>
+      </figure>
+
+      <div class="b-callout is-warn">
+        <span class="h">Qué pasa si está abierto</span>
+        <p>Un atacante solo tiene que ir probando números para descargarse los datos de todos tus usuarios: facturas, mensajes, perfiles, pedidos. Es el agujero que más veo en proyectos hechos con IA — y el que más caro sale cuando hay datos personales de por medio.</p>
+      </div>
+
+      <p><strong>La solución.</strong> En cada petición, el servidor comprueba <em>«¿este dato pertenece a quien lo pide?»</em> y, si no, lo rechaza. No basta con que el dato exista: tiene que ser suyo.</p>
+
+      <div class="b-callout is-key">
+        <span class="h">La prueba de los dos usuarios</span>
+        <p>Crea dos cuentas en tu propia app. Entra con la segunda e intenta abrir, a mano, una dirección con el identificador de la primera. Si ves algo, tienes un agujero abierto. Tarda dos minutos y encuentra el fallo más caro de esta lista.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ SERVIDOR · LOGIN ══════ -->
+    <section class="sec" id="login">
+      <span class="marca">Capa · Servidor</span>
+      <h2>Tu login no tiene <span class="hl">candado</span></h2>
+      <p><strong>El problema.</strong> Montas el inicio de sesión y lo dejas tal cual: sin límite de intentos, con contraseñas débiles, sin segundo factor en tu propia cuenta de admin.</p>
+
+      <div class="b-callout is-warn">
+        <span class="h">Qué pasa si está abierto</span>
+        <p>Sin límite de intentos, un bot puede probar contraseñas contra tu login sin parar hasta acertar: no necesita adivinar, le basta con tener tiempo. Y si cae tu cuenta de admin —que abre todo el sistema— da igual lo bien montado que esté el resto.</p>
+      </div>
+
+      <p><strong>La solución.</strong> Tres cosas, por orden de rentabilidad:</p>
+      <ol>
+        <li><strong>No construyas tu propio login.</strong> Usa un proveedor probado por millones de usuarios: <strong>Clerk</strong>, <strong>Auth.js</strong>, <strong>Auth0</strong> o <strong>Supabase Auth</strong>. Es la única parte del proyecto donde reinventar la rueda no tiene ninguna ventaja.</li>
+        <li><strong>Pon límite de intentos.</strong> Cinco fallos y a esperar. Convierte un ataque de horas en un ataque de años.</li>
+        <li><strong>Activa la verificación en dos pasos</strong> en lo crítico: tu admin, GitHub, el hosting y Stripe. Tu propia cuenta es el primer objetivo; protégela más que ninguna.</li>
+      </ol>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ SERVIDOR · PUBLICAR ═══ -->
+    <section class="sec" id="publicar">
+      <span class="marca">Capa · Servidor</span>
+      <h2>Publicas con la puerta <span class="hl">abierta</span></h2>
+      <p><strong>El problema.</strong> Tu código puede estar bien y aun así dejar el proyecto expuesto por <strong>cómo lo publicas</strong>: sin HTTPS forzado, en «modo desarrollo», con mensajes de error que cuentan demasiado y con el acceso abierto a cualquier web.</p>
+
+      <div class="b-callout is-warn">
+        <span class="h">Qué pasa si está abierto</span>
+        <p>Un mensaje de error que muestra la ruta interna o la versión de tu base de datos es un <strong>mapa regalado</strong> al atacante. Y el «modo desarrollo» en producción deja activadas comodidades que son agujeros: errores detallados, accesos abiertos, herramientas de depuración a la vista.</p>
+      </div>
+
+      <p><strong>La solución.</strong> Al publicar, comprueba lo básico. Son cuatro interruptores, no un proyecto:</p>
+
+      <div class="b-compare">
+        <table>
+          <caption class="vh">Comprobaciones al publicar y el motivo de cada una</caption>
+          <thead>
+            <tr><th scope="col">Comprueba</th><th scope="col">Por qué</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>HTTPS forzado</td><td>Sin él, cualquiera en la misma red puede leer lo que viaja, sesión incluida</td></tr>
+            <tr><td>Modo producción activado</td><td>Errores genéricos para el usuario; el detalle solo en tus registros privados</td></tr>
+            <tr><td>Secretos desde el panel del hosting</td><td>Nunca desde el código: si viajan en el repositorio, ya están fuera</td></tr>
+            <tr><td>Quién puede llamarte<br><span style="font-size:.86em;opacity:.75">(se llama CORS)</span></td><td>Solo las webs que de verdad lo necesitan, no <code>*</code>, que significa «cualquiera»</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ BASE DE DATOS ═════════ -->
+    <section class="sec" id="entrada">
+      <span class="marca">Capa · Base de datos</span>
+      <h2>Te fías de lo que <span class="hl">escribe</span> el usuario</h2>
+      <p><strong>El problema.</strong> Tu formulario o tu buscador se traga lo que sea. Das por hecho que la gente escribirá su nombre… cuando un atacante escribe <em>instrucciones</em>.</p>
+
+      <div class="b-callout is-warn">
+        <span class="h">Qué pasa si está abierto</span>
+        <p>Dos ataques clásicos entran por aquí. <strong>Inyección:</strong> texto que tu base de datos interpreta como una orden — leer toda la tabla de usuarios, o saltarse el login. <strong>XSS:</strong> código que se ejecuta en el navegador de otro usuario y le roba la sesión.</p>
+      </div>
+
+      <p><strong>La solución.</strong> Trata <strong>todo lo que entra como hostil</strong> hasta validarlo. Tres capas, y hacen falta las tres:</p>
+      <ul>
+        <li>Valida formato, longitud y tipo <strong>en el servidor</strong>, con una librería como <strong>Zod</strong>. Lo que validas solo en el navegador se salta en segundos.</li>
+        <li>Usa consultas parametrizadas o un ORM como <strong>Prisma</strong> o <strong>Drizzle</strong>: así el dato nunca se mezcla con la orden.</li>
+        <li>Muestra el texto del usuario <strong>escapado</strong>, para que se lea como texto y no se ejecute como código.</li>
+      </ul>
+
+      <div class="b-callout is-key">
+        <span class="h">La pregunta que cierra la mayoría</span>
+        <p><em>«¿Qué pasa si en este campo, en vez de lo que espero, alguien mete código o una orden?»</em> Hazla en cada formulario, cada buscador y cada parámetro de la URL. Cierra la mayoría de estos agujeros antes de escribir una línea.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ REPO · PAQUETES ═══════ -->
+    <section class="sec" id="paquetes">
+      <span class="marca">Capa · Repositorio</span>
+      <h2>Instalas paquetes sin <span class="hl">mirar</span> lo que metes</h2>
+      <p><strong>El problema.</strong> Cada <code>npm install</code> mete código de un desconocido a correr dentro de tu proyecto, con tus mismos permisos. Un proyecto moderno tira de cientos sin que te enteres. Y la IA a veces te sugiere instalar paquetes que ni existen.</p>
+
+      <div class="b-callout is-warn">
+        <span class="h">Qué pasa si está abierto</span>
+        <p>Un paquete malicioso —o uno con un nombre casi idéntico a otro legítimo, un error de tecleo que los atacantes registran a propósito— puede robar tus secretos desde dentro. Has abierto la puerta tú mismo, sin verlo.</p>
+      </div>
+
+      <p><strong>La solución.</strong> Instala lo mínimo, de fuentes conocidas. Audita lo que ya tienes, fija las versiones subiendo el <em>lockfile</em> al repositorio y, antes de añadir algo nuevo, dedica treinta segundos a comprobar que existe, que se usa y que el nombre es exactamente el correcto. Aplica lo mismo a lo que te sugiera la IA: si no lo has buscado, no lo instales.</p>
+
+      <div class="b-code">
+<span class="c"># qué vulnerabilidades arrastras ahora mismo</span><br>
+<span class="k">npm audit</span><br><br>
+<span class="c"># las que se arreglan sin romper nada</span><br>
+<span class="k">npm audit fix</span><br><br>
+<span class="c"># el lockfile SÍ se sube: es lo que fija las versiones exactas</span><br>
+<span class="k">git add</span> <span class="s">package-lock.json</span>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ REPO · CLAVES ═════════ -->
+    <section class="sec" id="claves">
+      <span class="marca">Capa · Repositorio</span>
+      <h2>La clave API escrita <span class="hl">en el código</span></h2>
+      <p><strong>El problema.</strong> Dejas la clave de OpenAI, Stripe o tu base de datos escrita dentro del código, o la subes a un repositorio. La IA muchas veces te la pega ahí «para que funcione ya».</p>
+
+      <div class="b-callout is-warn">
+        <span class="h">Qué pasa si está abierto</span>
+        <p>Hay bots rastreando repositorios públicos de forma continua. En una investigación de Clutch Security se sembraron claves de AWS a propósito y las de GitHub se explotaron <strong>en cuestión de minutos</strong>. Resultado: facturas a tu nombre, o tu base de datos en manos ajenas.</p>
+        <p>Si ya te ha pasado, deja esta guía y ve a <a href="/guias/clave-filtrada-que-hacer/">qué hacer en la próxima hora</a>.</p>
+      </div>
+
+      <figure class="b-diagram rise">
+        <div class="frame">
+          <!-- SUSTITUIBLE: exporta tu Excalidraw como SVG y reemplaza este bloque -->
+          <svg class="dgm" viewBox="0 0 600 400" style="min-width:540px" role="img" aria-labelledby="d2t">
+            <title id="d2t">El camino de un secreto expuesto, en cinco pasos. Uno: el archivo punto env vive en tu máquina, que es su sitio. Dos: la clave acaba dentro del código; aquí se corta leyéndola del entorno en vez de escribirla. Tres: git add y git commit; aquí se corta poniendo punto env dentro del gitignore. Cuatro: el push, que la mete en el historial del repositorio; aquí se corta revisando con git status antes de cada push. Cinco: un bot lo barre y usa la clave; en ese punto ya no hay corte posible y solo queda rotar la clave.</title>
+
+            <text class="t-lg" x="20" y="24">El camino de un secreto expuesto</text>
+
+            <rect class="box" x="30" y="48" width="280" height="42" rx="10"/>
+            <text x="170" y="74" text-anchor="middle">.env en tu máquina</text>
+
+            <line class="ln-bad" x1="170" y1="90" x2="170" y2="110"/>
+            <polygon class="fill-bad" points="166,110 174,110 170,118"/>
+            <line class="ln-on" x1="146" y1="104" x2="194" y2="104"/>
+            <text class="t-dim fill-on" x="204" y="108">corta aquí · léela del entorno, no la escribas</text>
+
+            <rect class="box-bad" x="30" y="118" width="280" height="42" rx="10"/>
+            <text x="170" y="144" text-anchor="middle">la clave acaba dentro del código</text>
+
+            <line class="ln-bad" x1="170" y1="160" x2="170" y2="180"/>
+            <polygon class="fill-bad" points="166,180 174,180 170,188"/>
+            <line class="ln-on" x1="146" y1="174" x2="194" y2="174"/>
+            <text class="t-dim fill-on" x="204" y="178">corta aquí · .env dentro de .gitignore</text>
+
+            <rect class="box-bad" x="30" y="188" width="280" height="42" rx="10"/>
+            <text x="170" y="214" text-anchor="middle">git add . · git commit</text>
+
+            <line class="ln-bad" x1="170" y1="230" x2="170" y2="250"/>
+            <polygon class="fill-bad" points="166,250 174,250 170,258"/>
+            <line class="ln-on" x1="146" y1="244" x2="194" y2="244"/>
+            <text class="t-dim fill-on" x="204" y="248">corta aquí · git status antes de cada push</text>
+
+            <rect class="box-bad" x="30" y="258" width="280" height="42" rx="10"/>
+            <text x="170" y="284" text-anchor="middle">push: entra en el historial</text>
+
+            <line class="ln-bad" x1="170" y1="300" x2="170" y2="320"/>
+            <polygon class="fill-bad" points="166,320 174,320 170,328"/>
+            <text class="t-dim fill-bad" x="204" y="314">ya no hay corte · toca rotar la clave</text>
+
+            <rect class="box-bad" x="30" y="328" width="280" height="42" rx="10"/>
+            <text x="170" y="354" text-anchor="middle">un bot lo barre y usa la clave</text>
+
+            <text class="t-dim" x="20" y="390">Cada corte es más barato que el siguiente. El último no es un corte: es una factura.</text>
+          </svg>
+        </div>
+        <figcaption>Tres puntos donde todavía puedes parar una clave, y el punto a partir del cual ya solo queda rotarla.</figcaption>
+      </figure>
+
+      <p><strong>La solución.</strong> Las claves viven en <strong>un archivo aparte</strong>, llamado <code>.env</code>, que se queda en tu ordenador y no se sube nunca. En el código va el nombre de la clave, no la clave.</p>
+
+      <div class="b-code">
+<span class="c"># .env  (este archivo NUNCA se sube)</span><br>
+<span class="k">STRIPE_SECRET_KEY</span>=sk_live_••••••<br>
+<span class="k">DATABASE_URL</span>=postgres://••••••<br><br>
+<span class="c"># .gitignore</span><br>
+<span class="s">.env</span> <span class="c">← le dice a Git que jamás lo suba</span>
+      </div>
+
+      <p>Y si crees que una clave ya se filtró: no basta con borrar la línea — <strong>rótala</strong> (genera una nueva y revoca la vieja). El historial de Git guarda lo que borraste. Filtrada es filtrada para siempre.</p>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ TU REVISIÓN ═══════════ -->
+    <section class="sec" id="revision">
+      <span class="marca">Tu turno</span>
+      <h2>Cuáles de los siete tienes <span class="hl">abiertos</span> ahora mismo</h2>
+      <p>Leer los siete no cierra ninguno. Esta es la parte que sí: nueve comprobaciones sobre <em>tu</em> proyecto, ninguna necesita instalar nada. Hazlas en orden y apunta las que fallen — esas son las tuyas.</p>
+
+      <div class="b-code">
+<span class="c"># la comprobación número 9, para copiar tal cual</span><br>
+<span class="k">git log</span> -p | <span class="k">grep</span> -nE <span class="s">"sk_|AKIA|postgres://|api[_-]?key"</span>
+      </div>
+
+      <ul class="b-checklist">
+        <li><span><strong>Navegador.</strong> Entra con una cuenta normal y llama a mano a una acción de administrador. ¿Responde algo que no sea un rechazo?</span></li>
+        <li><span><strong>Servidor.</strong> Crea dos cuentas y, desde la segunda, abre una dirección con el identificador de la primera. ¿Ves algo?</span></li>
+        <li><span><strong>Login.</strong> Falla la contraseña diez veces seguidas. ¿Te deja seguir probando?</span></li>
+        <li><span><strong>Login.</strong> ¿Tienes verificación en dos pasos en tu admin, en GitHub, en el hosting y en Stripe?</span></li>
+        <li><span><strong>Publicación.</strong> Provoca un error en producción a propósito. ¿El mensaje cuenta rutas internas, versiones o consultas?</span></li>
+        <li><span><strong>Publicación.</strong> ¿HTTPS forzado, modo producción activado y CORS limitado a tus dominios?</span></li>
+        <li><span><strong>Base de datos.</strong> Mete una comilla y una etiqueta <code>&lt;script&gt;</code> en cada formulario. ¿Sale entero por algún lado, o se rompe algo raro?</span></li>
+        <li><span><strong>Repositorio.</strong> Ejecuta <code>npm audit</code>. ¿Cuántas salen? ¿Está el <em>lockfile</em> subido al repositorio?</span></li>
+        <li><span><strong>Repositorio.</strong> Lanza el comando de arriba sobre tu historial. ¿Aparece alguna clave?</span></li>
+      </ul>
+
+      <div class="b-callout">
+        <span class="h">Cómo priorizar lo que salga</span>
+        <p>Si te falla más de una, empieza por las del repositorio: son las únicas que ya están fuera de tu control mientras las lees. Después el control de acceso, porque es el que expone datos de otras personas. El resto puede esperar a mañana.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ CIERRE ════════════════ -->
+    <section class="sec" id="cierre">
+      <span class="marca">El cierre</span>
+      <h2>Construir rápido con IA está bien. Construir <span class="hl">expuesto</span>, no.</h2>
+
+      <div class="b-concept">
+        <span class="label">Lo que casi nadie cuenta</span>
+        <p>Todos te enseñan a construir más rápido con IA. Casi nadie te enseña a no exponerte haciéndolo.</p>
+      </div>
+
+      <p>Estos 7 agujeros son los más comunes y los que más caro salen. Cerrarlos te pone por delante de la inmensa mayoría de proyectos hechos con IA — y demuestra que el tuyo va en serio.</p>
+      <p>Pero hay más puertas que vigilar: datos personales y RGPD, copias de seguridad que de verdad se puedan restaurar, y qué hacer en las primeras horas si descubres que te han entrado. Eso último tiene guía propia, y es la siguiente.</p>
+
+      <p class="b-sources">Fuente citada: investigación de Clutch Security sobre claves de AWS sembradas a propósito en repositorios públicos; las expuestas en GitHub se explotaron en cuestión de minutos. El resto de la guía es criterio de construcción, no estadística.</p>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ SIGUIENTE ═════════════ -->
+    <div class="b-next">
+      <a class="card" href="/guias/clave-filtrada-que-hacer/">
+        <span class="label">Si ya ha pasado</span>
+        <h3>Se te ha filtrado una clave. Qué hacer en la próxima hora</h3>
+        <p>El orden exacto de los pasos cuando el agujero ya no es una hipótesis: rotar, revocar, revisar el gasto y comprobar qué se tocó.</p>
+      </a>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ OUTRO ═════════════════ -->
+    <section class="b-outro">
+      <p>Escribo estas guías con lo que me voy encontrando al construir. Si algo de aquí está mal, o te falta un caso que sí te ha pasado, dímelo y lo corrijo.</p>
+      <div class="links">
+        <a href="https://instagram.com/noelaliaga_" target="_blank" rel="noopener">Instagram · @noelaliaga_</a>
+        <a href="https://www.linkedin.com/in/noelaliaga/" target="_blank" rel="noopener">LinkedIn · Noel Aliaga</a>
+      </div>
+    </section>
+
+    <footer class="doc-foot">
+      <p>Aprender construyendo, y dejarlo escrito.</p>
+      <p><a href="/">← Todas las guías de la biblioteca</a></p>
+    </footer>
+
+  </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var root = document.documentElement;
+  try {
+    // La clase .js es lo único que oculta los bloques .rise. Solo se pone si
+    // existe el observador que los va a volver a mostrar. Sin él, no se oculta
+    // nada: el contenido nunca depende del guion para poder leerse.
+    var canObserve = ('IntersectionObserver' in window);
+    if (canObserve) { root.classList.add('js'); }
+
+    // Progreso de lectura
+    var bar = document.getElementById('progress');
+    if (bar) {
+      var draw = function(){
+        var s = root.scrollTop || document.body.scrollTop;
+        var m = (root.scrollHeight - root.clientHeight) || 1;
+        bar.style.width = (s / m * 100) + '%';
+      };
+      window.addEventListener('scroll', draw, {passive:true});
+      window.addEventListener('resize', draw, {passive:true});
+      draw();
+    }
+
+    // Sección activa en el índice lateral
+    var links = [].slice.call(document.querySelectorAll('#nav a'));
+    if (links.length) {
+      var secs = links.map(function(a){
+        var id = a.getAttribute('href');
+        return (id && id.charAt(0) === '#') ? document.querySelector(id) : null;
+      });
+      var mark = function(){
+        var pos = window.scrollY + 140, idx = 0;
+        secs.forEach(function(s, i){ if (s && s.offsetTop <= pos) idx = i; });
+        links.forEach(function(a, i){
+          if (i === idx) { a.setAttribute('aria-current', 'true'); }
+          else { a.removeAttribute('aria-current'); }
+        });
+      };
+      window.addEventListener('scroll', mark, {passive:true});
+      mark();
+    }
+
+    // Entrada suave de los bloques marcados con .rise
+    var rise = [].slice.call(document.querySelectorAll('.rise'));
+    if (rise.length && canObserve) {
+      var reveal = function(el){ el.classList.add('in'); };
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting) { reveal(en.target); io.unobserve(en.target); }
+        });
+      }, {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+      rise.forEach(function(el){
+        // Lo que ya se ve al cargar no se anima: aparece y punto.
+        if (el.getBoundingClientRect().top < window.innerHeight) { reveal(el); }
+        else { io.observe(el); }
+      });
+      // Red de seguridad: en pestañas ocultas o renderizados sin scroll, el
+      // observador no dispara. Pasado el margen, se muestra todo igualmente.
+      window.setTimeout(function(){ rise.forEach(reveal); }, 1200);
+    }
+  } catch (e) {
+    // Si el guion falla, se retira la clase y todo vuelve a ser visible.
+    root.classList.remove('js');
+  }
+})();
+</script>
+</body>
+</html>

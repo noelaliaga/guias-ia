@@ -1,0 +1,44 @@
+# Borradores, copias de seguridad y fuentes de trabajo.
+# Sin esto se publicarían y quedarían accesibles por URL: versiones viejas
+# de la landing con TU-DOMINIO sin sustituir, guías anteriores al repaso
+# visual y los archivos de trabajo de los diagramas.
+
+*_backup_*.html
+*_v3_backup_*.html
+*.bak.html
+*_test_*.html
+_TEMPLATE_GUIA.html
+_assets/dgm-*-fuente.html
+_assets/*.excalidraw
+_render_tmp.html
+
+# La portada vive ahora en /index.html; esta carpeta son once borradores.
+00_LANDING/
+
+# Producto de pago. NO se sube: dejarlo fuera del despliegue es la única
+# protección real. Las redirecciones de vercel.json tapan la URL, pero el
+# archivo seguiría estando en el servidor y basta con que alguien cambie
+# una regla —o la escriba mal— para servirlo gratis.
+*_PAID*.html
+03_CLAUDE_CODE_PRO/
+06_WEB_CLIENTE_IA/
+
+# Copias con versión antigua (v1.0, v1.2…) que el patrón de arriba no coge
+*backup*.html
+
+# Fuente de trabajo de la imagen de previsualización
+_og-image-fuente.html
+
+# Documentación interna de trabajo: plan editorial, dirección de arte,
+# prompts, traspaso y PRODUCT.md. No es material publicable — describe
+# cómo se construye esto y qué se cobra por lo de pago.
+*.md
+
+# Imágenes y vídeo de la landing V3, que ya no se usa. Son megas muertos.
+assets/
+
+# El CLI genera esto al enlazar el proyecto. Contiene un token.
+# Vercel ya los excluye por su cuenta, pero esto no se deja al azar.
+.env.local
+.env*
+.vercel/

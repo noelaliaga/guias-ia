@@ -1,0 +1,41 @@
+# ══════════════════════════════════════════════════════════════════════
+# Biblioteca de guías · qué NO entra en el control de versiones
+# ──────────────────────────────────────────────────────────────────────
+# Criterio: este repositorio contiene solo lo que es publicable. Así se
+# puede poner en público sin revisar nada archivo por archivo, y coincide
+# con lo que .vercelignore deja subir. Si algún día hay que versionar el
+# producto de pago, va en un repositorio privado aparte.
+# ══════════════════════════════════════════════════════════════════════
+
+# --- Credenciales y estado local de herramientas ---
+.env
+.env.*
+.vercel/
+.DS_Store
+
+# --- Producto de pago. Nunca aquí. ---
+*_PAID*.html
+03_CLAUDE_CODE_PRO/
+06_WEB_CLIENTE_IA/
+
+# --- Documentación interna: plan editorial, dirección de arte, prompts,
+#     traspaso y PRODUCT.md. Cuenta cómo se construye y qué se cobra. ---
+PRODUCT.md
+_assets/AD_LANDING_V3.md
+_assets/DIRECCION.md
+_assets/PLAN_9_GUIAS.md
+_assets/PROMPT_ARRANQUE.md
+_assets/REFERENCIA_VISUAL.md
+_assets/TRASPASO.md
+*/CHANGELOG_*.md
+
+# --- Copias de seguridad y borradores. Para esto está el historial. ---
+*_backup*.html
+*backup*.html
+*.bak.html
+*_test_*.html
+00_LANDING/
+_TEMPLATE_GUIA.html
+
+# --- Recursos de la landing V3, que ya no se usa ---
+assets/

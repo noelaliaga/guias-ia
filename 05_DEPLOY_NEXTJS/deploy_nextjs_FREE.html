@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los 6 errores que rompen tu primer deploy de Next.js en Vercel</title>
+<meta name="description" content="Construir la app con IA es fácil; publicarla bien es donde casi todos se atascan. Los 6 errores que rompen tu primer deploy de Next.js en Vercel — y cómo evitarlos.">
+<link rel="canonical" href="https://guias-ia.vercel.app/guias/errores-deploy-nextjs-vercel/">
+<meta property="og:url" content="https://guias-ia.vercel.app/guias/errores-deploy-nextjs-vercel/">
+<meta property="og:image" content="https://guias-ia.vercel.app/og-image.png">
+<meta name="author" content="Noel Aliaga">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d10;--bg-2:#0f1217;--surface:#14181f;--surface-2:#1a1f28;
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
+  --text:#f3f5f7;--text-dim:#a4adba;--text-faint:#8a939f;
+  --accent:#5eead4;--accent-2:#38bdf8;--warn:#fbbf24;--danger:#fb7185;--green:#4ade80;
+  --radius:16px;--sidebar:280px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 520px at 86% -8%,rgba(56,189,248,.10),transparent 60%),radial-gradient(720px 520px at -4% 4%,rgba(94,234,212,.08),transparent 55%)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+*:focus-visible{outline:2px solid rgba(94,234,212,.65);outline-offset:3px;border-radius:6px}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+.eyebrow-pill{font-family:'JetBrains Mono';font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:6px 14px;display:inline-flex;align-items:center;gap:9px;background:rgba(94,234,212,.05);margin-bottom:18px}
+.eyebrow-pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2.4s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.eyebrow-pill .pulse{animation:none}}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--border);background:rgba(11,13,16,.6);backdrop-filter:blur(10px);padding:24px 14px}
+.sb-brand{font-family:'Space Grotesk';font-weight:700;font-size:14px;padding:0 8px;display:flex;gap:9px;align-items:center}
+.sb-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);flex-shrink:0}
+.sb-tag{margin:8px 8px 18px;font-family:'JetBrains Mono';font-size:9px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase;border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px;display:inline-block}
+.sb-nav a{display:flex;gap:9px;align-items:baseline;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--text-dim);font-size:12.5px;transition:.15s}
+.sb-nav a:hover{background:var(--surface);color:var(--text)}
+.sb-nav a.active{background:var(--surface-2);color:var(--accent)}
+.sb-nav a .num{font-family:'JetBrains Mono';font-size:10px;color:var(--text-faint);min-width:20px}
+.sb-nav a.active .num{color:var(--accent)}
+.main{flex:1;min-width:0}
+.content{max-width:760px;margin:0 auto;padding:0 30px 100px}
+.topmobile{display:none}
+section{padding:42px 0;border-top:1px solid var(--border)}
+section.hero{border-top:none;padding-top:60px}
+.eyebrow{font-family:'JetBrains Mono';font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.errnum{font-family:'JetBrains Mono';font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent-2);margin-bottom:10px}
+h1{font-family:'Space Grotesk';font-weight:700;font-size:clamp(30px,5.4vw,52px);line-height:1.04;letter-spacing:-.02em;margin-bottom:18px;text-wrap:balance}
+h1 .hl{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:'Space Grotesk';font-weight:700;font-size:clamp(21px,3.4vw,29px);line-height:1.14;letter-spacing:-.01em;margin:6px 0 16px;text-wrap:balance}
+h3{font-family:'Space Grotesk';font-weight:600;font-size:16px;margin:20px 0 8px;color:var(--text)}
+p{color:var(--text-dim);margin-bottom:14px;text-wrap:pretty}
+p strong,li strong{color:var(--text);font-weight:600}
+.lead{font-size:18px;color:var(--text-dim);max-width:620px;text-wrap:pretty}
+em{color:var(--text);font-style:italic}
+.tag-prob{color:var(--danger);font-weight:600}
+.tag-sol{color:var(--accent);font-weight:600}
+.note{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:15px 18px;margin:16px 0;color:var(--text-dim);font-size:15px}
+.note.warn{border-left-color:var(--danger)}
+.note b{color:var(--text)}
+code.inl{font-family:'JetBrains Mono';font-size:.86em;color:var(--accent);background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.16);border-radius:6px;padding:2px 6px}
+.code{font-family:'JetBrains Mono';font-size:13px;line-height:1.8;background:#0a0c0f;border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0;overflow-x:auto;color:var(--text)}
+.code .c{color:var(--text-faint)}.code .k{color:var(--accent)}.code .s{color:var(--accent-2)}.code .w{color:var(--danger)}
+.who{margin-top:26px;display:flex;flex-wrap:wrap;gap:9px}
+.who span{font-size:12.5px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-family:'JetBrains Mono'}
+.cta{margin-top:30px;background:linear-gradient(160deg,#10171c,#0c1014);border:1px solid var(--border-strong);border-radius:20px;padding:38px 30px;text-align:center;position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(120deg,rgba(94,234,212,.4),transparent 40%,transparent 60%,rgba(56,189,248,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.cta h2{margin-bottom:12px}.cta p{max-width:520px;margin:0 auto 12px}
+.btn{display:inline-block;font-family:'Space Grotesk';font-weight:600;font-size:15px;color:var(--bg);background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:12px;padding:14px 30px;text-decoration:none;box-shadow:0 10px 30px rgba(56,189,248,.25);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-note{display:block;margin-top:12px;font-size:11px;color:var(--text-faint);font-family:'JetBrains Mono'}
+.bigline{font-family:'Space Grotesk';font-weight:600;font-size:clamp(20px,3vw,26px);line-height:1.3;color:var(--text);margin:8px 0}
+.bigline .hl{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+footer{border-top:1px solid var(--border);padding:34px 0;text-align:center}
+footer p{font-size:12.5px;color:var(--text-faint);margin-bottom:6px}
+footer .sig{display:inline-block;margin:8px 0 6px;font-family:'Space Grotesk';font-weight:700;font-size:18px;text-decoration:none;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+::selection{background:rgba(94,234,212,.25);color:#fff}
+@media(max-width:920px){
+  .sidebar{display:none}
+  .topmobile{display:flex;position:sticky;top:0;z-index:50;align-items:center;justify-content:space-between;height:56px;padding:0 18px;background:rgba(11,13,16,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .topmobile .b{font-family:'Space Grotesk';font-weight:700;font-size:12.5px;display:flex;gap:8px;align-items:center}
+  .topmobile .b .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .topmobile .tg{font-family:'JetBrains Mono';font-size:9px;letter-spacing:1px;color:var(--accent);border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px}
+}
+@media(max-width:520px){section{padding:34px 0}.content{padding:0 20px 70px}.cta{padding:28px 20px}}
+.sb-back{margin:18px 8px 0;padding-top:14px;border-top:1px solid var(--border);display:block;font-size:12px;color:var(--text-faint);text-decoration:none;transition:.15s}
+.sb-back:hover{color:var(--accent)}
+.topmobile .tg{text-decoration:none;min-height:44px;display:flex;align-items:center}
+.topmobile .tg:hover{color:var(--accent)}
+
+/* ── DIAGRAMAS Y VOCABULARIO ───────────────────────────────────────────
+   Mismo lenguaje visual que el resto de la biblioteca.                  */
+.dgm-fig{margin:20px 0}
+.dgm-fig .marco{
+  background:var(--bg-2,#f1f5f9);border:1px solid var(--border);border-radius:14px;
+  padding:18px 14px;display:flex;justify-content:center;overflow-x:auto;
+}
+.dgm-fig figcaption{font-size:12.5px;color:var(--text-faint);text-align:center;margin-top:9px;line-height:1.5}
+.d text{font-family:var(--mono);fill:var(--text-dim);font-size:11px}
+.d .tt{fill:var(--text);font-size:12.5px;font-weight:600}
+.d .td{fill:var(--text-faint);font-size:10px}
+.d .bx{fill:var(--surface);stroke:var(--border-strong,rgba(11,15,20,.16));stroke-width:1.4}
+.d .bx-ok{fill:rgba(21,128,61,.07);stroke:rgba(21,128,61,.38);stroke-width:1.4}
+.d .bx-no{fill:rgba(190,18,60,.06);stroke:rgba(190,18,60,.34);stroke-width:1.4}
+.d .bx-on{fill:rgba(56,189,248,.10);stroke:rgba(2,132,199,.30);stroke-width:1.4}
+.d .ln{stroke:var(--border-strong,rgba(11,15,20,.16));stroke-width:1.4;fill:none;stroke-linecap:round}
+.d .ln-no{stroke:var(--danger);stroke-width:1.4;fill:none;stroke-linecap:round}
+.d .ln-on{stroke:var(--accent-2,var(--accent));stroke-width:1.4;fill:none;stroke-linecap:round}
+.d .no{fill:var(--danger)}
+.d .ok{fill:var(--green)}
+
+/* Las cuatro palabras que la guía daba por sabidas */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(216px,1fr));gap:12px;margin:22px 0}
+.vocab div{border:1px solid var(--border);border-radius:12px;padding:14px 15px;background:var(--surface)}
+.vocab b{display:block;font-size:14px;color:var(--text);margin-bottom:4px}
+.vocab span{font-size:13px;color:var(--text-dim);line-height:1.5}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+
+<link rel="stylesheet" href="/_assets/piel-v4.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="topmobile">
+  <div class="b"><span class="dot"></span>6 errores de deploy en Next.js</div>
+  <a class="tg" href="/">← Biblioteca</a>
+</div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="dot"></span>Deploy Next.js</div>
+    <span class="sb-tag">Guía gratis</span>
+    <nav class="sb-nav" id="nav">
+      <a href="#intro"><span class="num">00</span>Empieza aquí</a>
+      <a href="#vocabulario"><span class="num">··</span>Cuatro palabras</a>
+      <a href="#e01"><span class="num">01</span>Claves que no cargan</a>
+      <a href="#e02"><span class="num">02</span>NEXT_PUBLIC a un secreto</a>
+      <a href="#e03"><span class="num">03</span>Mayúsculas en un archivo</a>
+      <a href="#e04"><span class="num">04</span>Secreto en el navegador</a>
+      <a href="#e05"><span class="num">05</span>No probar el build</a>
+      <a href="#e06"><span class="num">06</span>Publicar sin ver antes</a>
+      <a href="#cierre"><span class="num">✦</span>El cierre</a>
+    </nav>
+    <a class="sb-back" href="/">← Todas las guías</a>
+  </aside>
+  <main class="main">
+  <div class="content">
+
+  <section class="hero" id="intro">
+    <span class="eyebrow-pill"><span class="pulse"></span>Para quien ya tiene su app de Next.js corriendo en local</span>
+    <h1>Los 6 errores que <span class="hl">rompen</span> tu primer deploy de Next.js en Vercel</h1>
+    <p class="lead">Construir la app con IA ya lo tienes. El muro llega al publicar: el build falla, las claves no cargan, "en mi máquina iba". Estos son los 6 errores que frenan a casi todo el mundo — y se arreglan sabiendo que existen.</p>
+    <div class="who">
+      <span>Next.js</span><span>Vercel</span><span>Claude</span><span>Cursor</span><span>v0</span><span>Lovable</span>
+    </div>
+    <div class="note"><b>La verdad incómoda:</b> casi todos los fallos de deploy no son bugs de tu código. Son cosas que en tu ordenador "ya estaban" y que en el servidor nadie puso. Una vez entiendes ese patrón, dejan de darte miedo. Vamos con los 6 más comunes.</div>
+  </section>
+
+
+  <section id="vocabulario">
+    <div class="errnum">Antes de empezar</div>
+    <h2>Cuatro palabras que se repiten <span class="hl">todo el rato</span></h2>
+    <p>Si alguna te suena rara, esta parte te ahorra releer el resto. Si te las sabes, sáltatela.</p>
+
+    <div class="vocab">
+      <div><b>En local</b><span>En tu ordenador. Cuando abres el proyecto y lo ves en <code class="inl">localhost</code>, eso es local: solo existe para ti.</span></div>
+      <div><b>El build</b><span>Coger tu proyecto y prepararlo para publicarlo: se empaqueta y se comprueba. Si algo está mal, el build «falla» y no se publica nada.</span></div>
+      <div><b>Publicar (o «hacer deploy»)</b><span>Subirlo a un servidor de internet para que exista fuera de tu ordenador. Vercel es el servicio que hace eso por ti.</span></div>
+      <div><b>Producción</b><span>La versión que ve el público, la de verdad. Frente a la <em>preview</em>, que es una copia con su propia dirección que solo ves tú.</span></div>
+    </div>
+
+    <p>Y con eso ya se entiende la idea que sostiene los seis errores:</p>
+
+    <figure class="dgm-fig">
+      <div class="marco">
+        <svg class="d" viewBox="0 0 520 218" width="520" role="img" aria-labelledby="dl-t dl-d">
+          <title id="dl-t">Lo que hay en tu ordenador y lo que hay en el servidor.</title>
+          <desc id="dl-d">Dos columnas comparadas. A la izquierda, tu ordenador: tiene el código, y además el archivo de claves punto env, un sistema que no distingue mayúsculas de minúsculas en los nombres de archivo, y un modo de trabajo flexible que perdona errores. A la derecha, el servidor: tiene el código, y nada más. El archivo de claves no está porque no se sube, el sistema sí distingue mayúsculas, y el modo es estricto. Debajo, la conclusión: los seis errores de la guía salen de esa diferencia, no de que tu código esté mal.</desc>
+
+          <text class="tt" x="120" y="16" text-anchor="middle">Tu ordenador</text>
+          <rect class="bx-ok" x="16" y="28" width="208" height="30" rx="7"/>
+          <text x="30" y="47">tu código</text>
+          <text class="ok" x="196" y="47" text-anchor="end" font-size="10">✓</text>
+          <rect class="bx-ok" x="16" y="64" width="208" height="30" rx="7"/>
+          <text x="30" y="83">el archivo .env</text>
+          <text class="ok" x="196" y="83" text-anchor="end" font-size="10">✓</text>
+          <rect class="bx-ok" x="16" y="100" width="208" height="30" rx="7"/>
+          <text x="30" y="113" font-size="10">Boton = boton</text>
+          <text class="td" x="30" y="125">no distingue mayúsculas</text>
+          <rect class="bx-ok" x="16" y="136" width="208" height="30" rx="7"/>
+          <text x="30" y="149" font-size="10">modo flexible</text>
+          <text class="td" x="30" y="161">perdona errores</text>
+
+          <text class="tt" x="400" y="16" text-anchor="middle">El servidor de Vercel</text>
+          <rect class="bx-ok" x="296" y="28" width="208" height="30" rx="7"/>
+          <text x="310" y="47">tu código</text>
+          <text class="ok" x="476" y="47" text-anchor="end" font-size="10">✓</text>
+          <rect class="bx-no" x="296" y="64" width="208" height="30" rx="7"/>
+          <text class="no" x="310" y="83">el archivo .env</text>
+          <text class="no" x="476" y="83" text-anchor="end" font-size="10">✕ no se sube</text>
+          <rect class="bx-no" x="296" y="100" width="208" height="30" rx="7"/>
+          <text class="no" x="310" y="113" font-size="10">Boton ≠ boton</text>
+          <text class="td" x="310" y="125">sí distingue mayúsculas</text>
+          <rect class="bx-no" x="296" y="136" width="208" height="30" rx="7"/>
+          <text class="no" x="310" y="149" font-size="10">modo estricto</text>
+          <text class="td" x="310" y="161">no perdona nada</text>
+
+          <path class="ln-on" d="M232 97 H288"/><path class="ln-on" d="M282 92 L288 97 L282 102"/>
+          <text class="td" x="260" y="88" text-anchor="middle" font-size="9.5">publicas</text>
+
+          <text class="tt" x="260" y="196" text-anchor="middle">Los 6 errores viven en esa diferencia, no en tu código</text>
+        </svg>
+      </div>
+      <figcaption>Casi nada de lo que falla al publicar es un fallo de programación. Es algo que en tu ordenador ya estaba y que en el servidor nadie puso.</figcaption>
+    </figure>
+  </section>
+
+  <section id="e01">
+    <div class="errnum">Error 01</div>
+    <h2>Las claves no están <span class="hl">en Vercel</span></h2>
+    <p><span class="tag-prob">El problema:</span> en local todo va porque tienes un archivo <code class="inl">.env</code> con tus claves. Ese archivo <strong>no se sube</strong> (y bien que hace). Publicas, y en producción esas variables no existen.</p>
+    <div class="note warn reveal"><b>Por qué te rompe el deploy:</b> la app no conecta a la base de datos, los pagos no funcionan, o el build directamente falla con algo <code class="inl">undefined</code>. El fallo nº1 de todo deploy, sin excepción.</div>
+    <p><span class="tag-sol">La solución:</span> copia cada variable de tu <code class="inl">.env</code> al panel de Vercel (<em>Settings → Environment Variables</em>) y vuelve a desplegar. Si tu app las necesita para arrancar, sin ellas no hay build.</p>
+  </section>
+
+  <section id="e02">
+    <div class="errnum">Error 02</div>
+    <h2>Poner <code class="inl">NEXT_PUBLIC_</code> a una clave <span class="hl">secreta</span></h2>
+    <p><span class="tag-prob">El problema:</span> una clave no te funcionaba en el frontend, le pusiste el prefijo <code class="inl">NEXT_PUBLIC_</code> "para que se viera" y… ya funciona. Problema resuelto, ¿no? No.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> ese prefijo <strong>incrusta la variable en el código que llega al navegador</strong>. Cualquiera puede leerla abriendo las herramientas del navegador. Acabas de publicar tu clave secreta a todo internet.</div>
+    <p><span class="tag-sol">La solución:</span> regla simple. Si una clave es <strong>secreta</strong> (base de datos, <code class="inl">STRIPE_SECRET_KEY</code>, tokens), <strong>nunca</strong> lleva <code class="inl">NEXT_PUBLIC_</code> — se usa desde el servidor. El prefijo es solo para cosas no secretas (una URL pública, una clave publicable). Y si ya la desplegaste mal: rótala.</p>
+    <div class="note warn reveal"><b>Ojo, matiz que despista:</b> las <code class="inl">NEXT_PUBLIC_</code> se incrustan al hacer el <strong>build</strong>. Si cambias una en Vercel, no cambia nada hasta que <strong>vuelves a desplegar</strong> (Redeploy). "La actualicé y sigue igual" = te falta el redeploy.</div>
+    <div class="code"><span class="c"># Secreta → SIN prefijo, solo servidor</span><br><span class="k">STRIPE_SECRET_KEY</span>=<span class="s">sk_live_••••••</span><br><br><span class="c"># Pública → con prefijo, visible para todos</span><br><span class="k">NEXT_PUBLIC_SITE_URL</span>=<span class="s">https://tudominio.com</span></div>
+  </section>
+
+  <section id="e03">
+    <div class="errnum">Error 03</div>
+    <h2><span class="hl">Mayúsculas</span> mal en el nombre de un archivo</h2>
+    <p><span class="tag-prob">El problema:</span> importas un archivo como <code class="inl">Boton</code> pero el archivo se llama <code class="inl">boton</code>. En tu Mac o Windows funciona, porque no distinguen mayúsculas. Lo publicas y el build revienta.</p>
+    <div class="note warn reveal"><b>Por qué te rompe el deploy:</b> el servidor de Vercel corre en Linux, que <strong>sí</strong> distingue <code class="inl">Boton</code> de <code class="inl">boton</code>. Para él, el archivo que importas "no existe". Build fallido, y tú sin entender por qué si en local iba perfecto.</div>
+    <p><span class="tag-sol">La solución:</span> que el nombre del archivo y el del import coincidan <strong>exactamente</strong>, mayúsculas incluidas. Es un fallo silencioso clásico: en local invisible, en producción mortal. Si el build falla justo tras renombrar archivos, mira aquí primero.</p>
+  </section>
+
+  <section id="e04">
+    <div class="errnum">Error 04</div>
+    <h2>Meter un <span class="hl">secreto</span> en una parte que corre en el navegador</h2>
+    <p><span class="tag-prob">El problema:</span> necesitabas interactividad (un click, un formulario vivo), marcaste el componente con <code class="inl">"use client"</code> y dentro dejaste una clave secreta o una llamada directa a la base de datos. La IA lo hace a menudo.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> todo lo que está en un componente <code class="inl">"use client"</code> corre <strong>en el navegador</strong> del usuario. O el build falla, o tu secreto acaba expuesto a cualquiera. Las dos opciones son malas.</div>
+    <p><span class="tag-sol">La solución:</span> lo sensible (claves, base de datos) vive en el <strong>servidor</strong> (los componentes normales de Next.js, sin <code class="inl">"use client"</code>). Al componente de cliente le pasas solo el <em>resultado</em>, nunca las llaves. Señal de alarma: <code class="inl">"use client"</code> arriba y un <code class="inl">process.env</code> privado abajo.</p>
+  </section>
+
+  <section id="e05">
+    <div class="errnum">Error 05</div>
+    <h2>No probar el build <span class="hl">antes</span> de publicar</h2>
+    <p><span class="tag-prob">El problema:</span> trabajas con <code class="inl">npm run dev</code>, que es flexible y perdona. Publicas directamente, y descubres en los logs de Vercel que el build de producción —que es estricto— no pasa.</p>
+    <div class="note warn reveal"><b>Por qué te hace perder horas:</b> depurar un build leyendo los logs de la plataforma es lento e incómodo. Y mientras, no tienes nada publicado. Te enteras del fallo en el peor sitio y en el peor momento.</div>
+    <p><span class="tag-sol">La solución:</span> antes de cada deploy importante, ejecuta el build en tu máquina:</p>
+    <div class="code"><span class="k">npm run build</span><br><span class="c"># Si pasa aquí, pasará en Vercel.</span><br><span class="c"># Si falla, lees el error cómodo en tu terminal y lo arreglas antes.</span></div>
+    <p>El build local es tu ensayo general. Gratis y en segundos.</p>
+  </section>
+
+  <section id="e06">
+    <div class="errnum">Error 06</div>
+    <h2>Publicar <span class="hl">directo</span>, sin ver antes cómo queda</h2>
+    <p><span class="tag-prob">El problema:</span> haces un cambio y lo mandas directo a la rama principal. Lo que se rompe, se rompe <strong>en vivo</strong>, delante de tus usuarios.</p>
+    <div class="bigline reveal">"Preview antes que producción. Siempre."</div>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> antes o después subes algo roto, y se ve en público. Sin una red de seguridad, cada deploy es una apuesta con los dedos cruzados.</div>
+    <p><span class="tag-sol">La solución:</span> trabaja en una <strong>rama aparte</strong> — una copia de tu proyecto donde puedes probar sin tocar la versión buena.</p>
+    <p>Cada vez que subes cambios a esa copia, Vercel te crea una <strong>dirección de prueba</strong>: una web idéntica a la de verdad, pero con su propia URL, que no ve nadie más que tú. La abres en el móvil y en el ordenador, compruebas que va bien, y <strong>solo entonces</strong> la unes a la versión buena.</p>
+    <p>Así probar y publicar dejan de ser lo mismo. Si las ramas te suenan a chino, están explicadas desde cero en <a href="/guias/git-basico-sin-romper-tu-proyecto/">Toca tu proyecto sin romper nada</a>.</p>
+  </section>
+
+  <section id="cierre">
+    <div class="eyebrow">El cierre</div>
+    <h2>Publicar bien es una <span class="hl">habilidad</span>. Y se aprende.</h2>
+    <div class="bigline reveal">Construir con IA te lleva al 90%.<br><span class="hl">Ese último 10% —publicarlo bien— es lo que lo hace real.</span></div>
+    <p>Estos 6 errores son los que frenan el primer deploy de casi todo el mundo. Evitarlos ya te pone por delante. Pero hay más: conectar tu dominio con HTTPS, leer un error de build sin entrar en pánico, y volver atrás en segundos cuando algo sale mal.</p>
+  </section>
+
+  <footer>
+    <p>Construye con IA y publícalo como un profesional. Sistemas, no demos.</p>
+    <a class="sig" href="https://instagram.com/noelaliaga_" target="_blank" rel="noopener">@noelaliaga_</a>
+    <p>Sígueme para construir software real con IA</p>
+  </footer>
+
+  </div>
+  </main>
+</div>
+<script>
+(function(){
+  var bar=document.getElementById('progress');
+  function p(){var h=document.documentElement,s=h.scrollTop||document.body.scrollTop,m=(h.scrollHeight-h.clientHeight)||1;bar.style.width=(s/m*100)+'%';}
+  window.addEventListener('scroll',p,{passive:true});p();
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function act(){var pos=window.scrollY+140,idx=0;secs.forEach(function(s,i){if(s&&s.offsetTop<=pos)idx=i;});links.forEach(function(a,i){a.classList.toggle('active',i===idx);});}
+  window.addEventListener('scroll',act,{passive:true});act();
+
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+      });
+    },{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el,i){
+      el.style.transitionDelay=(Math.min(i%4,3)*60)+'ms';
+      io.observe(el);
+    });
+  }else{
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+  }
+})();
+</script>
+</body>
+</html>

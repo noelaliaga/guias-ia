@@ -1,0 +1,280 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": true,
+  "rewrites": [
+    {
+      "source": "/guias/git-basico-sin-romper-tu-proyecto",
+      "destination": "/01_GIT_SIN_ROMPER/mini_git_sin_romper_FREE"
+    },
+    {
+      "source": "/guias/git-basico-sin-romper-tu-proyecto/",
+      "destination": "/01_GIT_SIN_ROMPER/mini_git_sin_romper_FREE"
+    },
+    {
+      "source": "/guias/errores-al-crear-apps-con-ia",
+      "destination": "/02_ERRORES_APPS_IA/15_errores_apps_ia_FREE"
+    },
+    {
+      "source": "/guias/errores-al-crear-apps-con-ia/",
+      "destination": "/02_ERRORES_APPS_IA/15_errores_apps_ia_FREE"
+    },
+    {
+      "source": "/guias/claude-code-desde-cero",
+      "destination": "/07_CLAUDE_CODE_BASICO/claude_code_basico_FREE"
+    },
+    {
+      "source": "/guias/claude-code-desde-cero/",
+      "destination": "/07_CLAUDE_CODE_BASICO/claude_code_basico_FREE"
+    },
+    {
+      "source": "/guias/revisar-codigo-que-escribio-la-ia",
+      "destination": "/08_REVISAR_CODIGO_IA/revisar_codigo_ia_FREE"
+    },
+    {
+      "source": "/guias/revisar-codigo-que-escribio-la-ia/",
+      "destination": "/08_REVISAR_CODIGO_IA/revisar_codigo_ia_FREE"
+    },
+    {
+      "source": "/guias/seguridad-en-apps-hechas-con-ia",
+      "destination": "/04_SEGURIDAD_IA/seguridad_ia_FREE"
+    },
+    {
+      "source": "/guias/seguridad-en-apps-hechas-con-ia/",
+      "destination": "/04_SEGURIDAD_IA/seguridad_ia_FREE"
+    },
+    {
+      "source": "/guias/errores-deploy-nextjs-vercel",
+      "destination": "/05_DEPLOY_NEXTJS/deploy_nextjs_FREE"
+    },
+    {
+      "source": "/guias/errores-deploy-nextjs-vercel/",
+      "destination": "/05_DEPLOY_NEXTJS/deploy_nextjs_FREE"
+    },
+    {
+      "source": "/guias/clave-filtrada-que-hacer",
+      "destination": "/09_CLAVE_FILTRADA/clave_filtrada_FREE"
+    },
+    {
+      "source": "/guias/clave-filtrada-que-hacer/",
+      "destination": "/09_CLAVE_FILTRADA/clave_filtrada_FREE"
+    },
+    {
+      "source": "/guias/hermes-agent-agente-autoalojado",
+      "destination": "/10_AGENTES_AUTOALOJADOS/agentes_autoalojados_FREE"
+    },
+    {
+      "source": "/guias/hermes-agent-agente-autoalojado/",
+      "destination": "/10_AGENTES_AUTOALOJADOS/agentes_autoalojados_FREE"
+    },
+    {
+      "source": "/guias/tu-primera-automatizacion",
+      "destination": "/11_PRIMERA_AUTOMATIZACION/primera_automatizacion_FREE"
+    },
+    {
+      "source": "/guias/tu-primera-automatizacion/",
+      "destination": "/11_PRIMERA_AUTOMATIZACION/primera_automatizacion_FREE"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/00_LANDING/:rest*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/00_LANDING/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/00_LANDING",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/01_GIT_SIN_ROMPER/:rest*",
+      "destination": "/guias/git-basico-sin-romper-tu-proyecto/",
+      "permanent": true
+    },
+    {
+      "source": "/01_GIT_SIN_ROMPER/",
+      "destination": "/guias/git-basico-sin-romper-tu-proyecto/",
+      "permanent": true
+    },
+    {
+      "source": "/01_GIT_SIN_ROMPER",
+      "destination": "/guias/git-basico-sin-romper-tu-proyecto/",
+      "permanent": true
+    },
+    {
+      "source": "/02_ERRORES_APPS_IA/:rest*",
+      "destination": "/guias/errores-al-crear-apps-con-ia/",
+      "permanent": true
+    },
+    {
+      "source": "/02_ERRORES_APPS_IA/",
+      "destination": "/guias/errores-al-crear-apps-con-ia/",
+      "permanent": true
+    },
+    {
+      "source": "/02_ERRORES_APPS_IA",
+      "destination": "/guias/errores-al-crear-apps-con-ia/",
+      "permanent": true
+    },
+    {
+      "source": "/04_SEGURIDAD_IA/:rest*",
+      "destination": "/guias/seguridad-en-apps-hechas-con-ia/",
+      "permanent": true
+    },
+    {
+      "source": "/04_SEGURIDAD_IA/",
+      "destination": "/guias/seguridad-en-apps-hechas-con-ia/",
+      "permanent": true
+    },
+    {
+      "source": "/04_SEGURIDAD_IA",
+      "destination": "/guias/seguridad-en-apps-hechas-con-ia/",
+      "permanent": true
+    },
+    {
+      "source": "/05_DEPLOY_NEXTJS/:rest*",
+      "destination": "/guias/errores-deploy-nextjs-vercel/",
+      "permanent": true
+    },
+    {
+      "source": "/05_DEPLOY_NEXTJS/",
+      "destination": "/guias/errores-deploy-nextjs-vercel/",
+      "permanent": true
+    },
+    {
+      "source": "/05_DEPLOY_NEXTJS",
+      "destination": "/guias/errores-deploy-nextjs-vercel/",
+      "permanent": true
+    },
+    {
+      "source": "/06_WEB_CLIENTE_IA/:rest*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/06_WEB_CLIENTE_IA/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/06_WEB_CLIENTE_IA",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/07_CLAUDE_CODE_BASICO/:rest*",
+      "destination": "/guias/claude-code-desde-cero/",
+      "permanent": true
+    },
+    {
+      "source": "/07_CLAUDE_CODE_BASICO/",
+      "destination": "/guias/claude-code-desde-cero/",
+      "permanent": true
+    },
+    {
+      "source": "/07_CLAUDE_CODE_BASICO",
+      "destination": "/guias/claude-code-desde-cero/",
+      "permanent": true
+    },
+    {
+      "source": "/08_REVISAR_CODIGO_IA/:rest*",
+      "destination": "/guias/revisar-codigo-que-escribio-la-ia/",
+      "permanent": true
+    },
+    {
+      "source": "/08_REVISAR_CODIGO_IA/",
+      "destination": "/guias/revisar-codigo-que-escribio-la-ia/",
+      "permanent": true
+    },
+    {
+      "source": "/08_REVISAR_CODIGO_IA",
+      "destination": "/guias/revisar-codigo-que-escribio-la-ia/",
+      "permanent": true
+    },
+    {
+      "source": "/09_CLAVE_FILTRADA/:rest*",
+      "destination": "/guias/clave-filtrada-que-hacer/",
+      "permanent": true
+    },
+    {
+      "source": "/09_CLAVE_FILTRADA/",
+      "destination": "/guias/clave-filtrada-que-hacer/",
+      "permanent": true
+    },
+    {
+      "source": "/09_CLAVE_FILTRADA",
+      "destination": "/guias/clave-filtrada-que-hacer/",
+      "permanent": true
+    },
+    {
+      "source": "/10_AGENTES_AUTOALOJADOS/:rest*",
+      "destination": "/guias/hermes-agent-agente-autoalojado/",
+      "permanent": true
+    },
+    {
+      "source": "/10_AGENTES_AUTOALOJADOS/",
+      "destination": "/guias/hermes-agent-agente-autoalojado/",
+      "permanent": true
+    },
+    {
+      "source": "/10_AGENTES_AUTOALOJADOS",
+      "destination": "/guias/hermes-agent-agente-autoalojado/",
+      "permanent": true
+    },
+    {
+      "source": "/11_PRIMERA_AUTOMATIZACION/:rest*",
+      "destination": "/guias/tu-primera-automatizacion/",
+      "permanent": true
+    },
+    {
+      "source": "/11_PRIMERA_AUTOMATIZACION/",
+      "destination": "/guias/tu-primera-automatizacion/",
+      "permanent": true
+    },
+    {
+      "source": "/11_PRIMERA_AUTOMATIZACION",
+      "destination": "/guias/tu-primera-automatizacion/",
+      "permanent": true
+    },
+    {
+      "source": "/03_CLAUDE_CODE_PRO/:rest*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/03_CLAUDE_CODE_PRO/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/03_CLAUDE_CODE_PRO",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

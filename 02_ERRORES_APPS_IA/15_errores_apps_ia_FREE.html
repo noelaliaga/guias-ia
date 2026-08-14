@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15 errores creando apps con IA que pueden destruir tu proyecto</title>
+<meta name="description" content="La IA te deja construir más rápido que nunca. Construir rápido sin sistema también rompe más rápido. Los 15 errores que destruyen proyectos hechos con IA — y cómo evitarlos.">
+<link rel="canonical" href="https://guias-ia.vercel.app/guias/errores-al-crear-apps-con-ia/">
+<meta property="og:url" content="https://guias-ia.vercel.app/guias/errores-al-crear-apps-con-ia/">
+<meta property="og:image" content="https://guias-ia.vercel.app/og-image.png">
+<meta name="author" content="Noel Aliaga">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d10;--bg-2:#0f1217;--surface:#14181f;--surface-2:#1a1f28;
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
+  --text:#f3f5f7;--text-dim:#a4adba;--text-faint:#8a939f;
+  --accent:#5eead4;--accent-2:#38bdf8;--warn:#fbbf24;--danger:#fb7185;--green:#4ade80;
+  --radius:16px;--sidebar:280px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 520px at 86% -8%,rgba(56,189,248,.10),transparent 60%),radial-gradient(720px 520px at -4% 4%,rgba(94,234,212,.08),transparent 55%)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+*:focus-visible{outline:2px solid rgba(94,234,212,.65);outline-offset:3px;border-radius:6px}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+.eyebrow-pill{font-family:'JetBrains Mono';font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:6px 14px;display:inline-flex;align-items:center;gap:9px;background:rgba(94,234,212,.05);margin-bottom:18px}
+.eyebrow-pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2.4s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.eyebrow-pill .pulse{animation:none}}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--border);background:rgba(11,13,16,.6);backdrop-filter:blur(10px);padding:24px 14px}
+.sb-brand{font-family:'Space Grotesk';font-weight:700;font-size:14px;padding:0 8px;display:flex;gap:9px;align-items:center}
+.sb-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);flex-shrink:0}
+.sb-tag{margin:8px 8px 18px;font-family:'JetBrains Mono';font-size:9px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase;border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px;display:inline-block}
+.sb-nav a{display:flex;gap:9px;align-items:baseline;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--text-dim);font-size:12.5px;transition:.15s}
+.sb-nav a:hover{background:var(--surface);color:var(--text)}
+.sb-nav a.active{background:var(--surface-2);color:var(--accent)}
+.sb-nav a .num{font-family:'JetBrains Mono';font-size:10px;color:var(--text-faint);min-width:20px}
+.sb-nav a.active .num{color:var(--accent)}
+.main{flex:1;min-width:0}
+.content{max-width:760px;margin:0 auto;padding:0 30px 100px}
+.topmobile{display:none}
+section{padding:42px 0;border-top:1px solid var(--border)}
+section.hero{border-top:none;padding-top:60px}
+.eyebrow{font-family:'JetBrains Mono';font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.errnum{font-family:'JetBrains Mono';font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent-2);margin-bottom:10px}
+h1{font-family:'Space Grotesk';font-weight:700;font-size:clamp(30px,5.4vw,52px);line-height:1.04;letter-spacing:-.02em;margin-bottom:18px;text-wrap:balance}
+h1 .hl{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:'Space Grotesk';font-weight:700;font-size:clamp(21px,3.4vw,29px);line-height:1.14;letter-spacing:-.01em;margin:6px 0 16px;text-wrap:balance}
+h3{font-family:'Space Grotesk';font-weight:600;font-size:16px;margin:20px 0 8px;color:var(--text)}
+p{color:var(--text-dim);margin-bottom:14px;text-wrap:pretty}
+p strong,li strong{color:var(--text);font-weight:600}
+.lead{font-size:18px;color:var(--text-dim);max-width:620px;text-wrap:pretty}
+em{color:var(--text);font-style:italic}
+.tag-prob{color:var(--danger);font-weight:600}
+.tag-sol{color:var(--accent);font-weight:600}
+.note{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:15px 18px;margin:16px 0;color:var(--text-dim);font-size:15px}
+.note.warn{border-left-color:var(--danger)}
+.note b{color:var(--text)}
+.code{font-family:'JetBrains Mono';font-size:13px;line-height:1.8;background:#0a0c0f;border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0;overflow-x:auto;color:var(--text)}
+.code .c{color:var(--text-faint)}.code .k{color:var(--accent)}.code .s{color:var(--accent-2)}.code .w{color:var(--danger)}
+.who{margin-top:26px;display:flex;flex-wrap:wrap;gap:9px}
+.who span{font-size:12.5px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-family:'JetBrains Mono'}
+.cta{margin-top:30px;background:linear-gradient(160deg,#10171c,#0c1014);border:1px solid var(--border-strong);border-radius:20px;padding:38px 30px;text-align:center;position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(120deg,rgba(94,234,212,.4),transparent 40%,transparent 60%,rgba(56,189,248,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.cta h2{margin-bottom:12px}.cta p{max-width:520px;margin:0 auto 12px}
+.btn{display:inline-block;font-family:'Space Grotesk';font-weight:600;font-size:15px;color:var(--bg);background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:12px;padding:14px 30px;text-decoration:none;box-shadow:0 10px 30px rgba(56,189,248,.25);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-note{display:block;margin-top:12px;font-size:11px;color:var(--text-faint);font-family:'JetBrains Mono'}
+.bigline{font-family:'Space Grotesk';font-weight:600;font-size:clamp(20px,3vw,26px);line-height:1.3;color:var(--text);margin:8px 0}
+.bigline .hl{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+footer{border-top:1px solid var(--border);padding:34px 0;text-align:center}
+footer p{font-size:12.5px;color:var(--text-faint);margin-bottom:6px}
+footer .sig{display:inline-block;margin:8px 0 6px;font-family:'Space Grotesk';font-weight:700;font-size:18px;text-decoration:none;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+::selection{background:rgba(94,234,212,.25);color:#fff}
+@media(max-width:920px){
+  .sidebar{display:none}
+  .topmobile{display:flex;position:sticky;top:0;z-index:50;align-items:center;justify-content:space-between;height:56px;padding:0 18px;background:rgba(11,13,16,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .topmobile .b{font-family:'Space Grotesk';font-weight:700;font-size:12.5px;display:flex;gap:8px;align-items:center}
+  .topmobile .b .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .topmobile .tg{font-family:'JetBrains Mono';font-size:9px;letter-spacing:1px;color:var(--accent);border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px}
+}
+@media(max-width:520px){section{padding:34px 0}.content{padding:0 20px 70px}.cta{padding:28px 20px}}
+.sb-back{margin:18px 8px 0;padding-top:14px;border-top:1px solid var(--border);display:block;font-size:12px;color:var(--text-faint);text-decoration:none;transition:.15s}
+.sb-back:hover{color:var(--accent)}
+.topmobile .tg{text-decoration:none;min-height:44px;display:flex;align-items:center}
+.topmobile .tg:hover{color:var(--accent)}
+
+/* ── EL MAPA DE LOS 15 ─────────────────────────────────────────────────
+   Quince errores seguidos no se sostienen en la cabeza. Esto los agrupa en
+   cuatro familias según QUÉ TE PASA si fallan, y cada número lleva a su
+   error. Sirve de mapa al entrar y de índice para volver.                */
+.mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:14px;margin:26px 0}
+.fam{border:1px solid var(--border);border-radius:14px;padding:16px 17px;background:var(--surface)}
+.fam h3{font-size:15px;margin:0 0 5px;color:var(--text);font-weight:600;letter-spacing:-.01em}
+.fam p{font-size:13px;color:var(--text-dim);margin:0 0 12px;line-height:1.5}
+.fam .nums{display:flex;flex-wrap:wrap;gap:6px}
+.fam .nums a{
+  font-family:var(--mono);font-size:12px;font-weight:500;text-decoration:none;
+  min-width:30px;text-align:center;padding:4px 7px;border-radius:7px;
+  color:var(--accent);background:rgba(56,189,248,.10);
+  border:1px solid rgba(2,132,199,.22);transition:.15s;
+}
+.fam .nums a:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.mapa{grid-template-columns:1fr}}
+
+/* ── DIAGRAMAS ─────────────────────────────────────────────────────────
+   Esta guía nació sin ninguno y era un muro de texto. Mismo lenguaje
+   visual que el resto de la biblioteca: trazo limpio, el mal en rojo,
+   el bien en verde, y el acento azul para lo que hay que mirar.        */
+.dgm-fig{margin:20px 0}
+.dgm-fig .marco{
+  background:var(--bg-2,#f1f5f9);border:1px solid var(--border);border-radius:14px;
+  padding:18px 14px;display:flex;justify-content:center;overflow-x:auto;
+}
+.dgm-fig figcaption{
+  font-size:12.5px;color:var(--text-faint);text-align:center;margin-top:9px;line-height:1.5;
+}
+.d{--st:var(--border-strong,rgba(11,15,20,.16))}
+.d text{font-family:var(--mono);fill:var(--text-dim);font-size:11px}
+.d .tt{font-family:var(--sans,inherit);fill:var(--text);font-size:12.5px;font-weight:600}
+.d .td{fill:var(--text-faint);font-size:10px}
+.d .bx{fill:var(--surface);stroke:var(--st);stroke-width:1.4}
+.d .bx-ok{fill:rgba(21,128,61,.07);stroke:rgba(21,128,61,.38);stroke-width:1.4}
+.d .bx-no{fill:rgba(190,18,60,.06);stroke:rgba(190,18,60,.34);stroke-width:1.4}
+.d .bx-on{fill:rgba(56,189,248,.10);stroke:rgba(2,132,199,.30);stroke-width:1.4}
+.d .ln{stroke:var(--st);stroke-width:1.4;fill:none;stroke-linecap:round}
+.d .ln-no{stroke:var(--danger);stroke-width:1.4;fill:none;stroke-linecap:round}
+.d .ln-ok{stroke:var(--green);stroke-width:1.4;fill:none;stroke-linecap:round}
+.d .ln-on{stroke:var(--accent-2,var(--accent));stroke-width:1.4;fill:none;stroke-linecap:round}
+.d .no{fill:var(--danger)}
+.d .ok{fill:var(--green)}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+
+<link rel="stylesheet" href="/_assets/piel-v4.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="topmobile">
+  <div class="b"><span class="dot"></span>15 errores creando apps con IA</div>
+  <a class="tg" href="/">← Biblioteca</a>
+</div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="dot"></span>15 errores con IA</div>
+    <span class="sb-tag">Guía gratis</span>
+    <nav class="sb-nav" id="nav">
+      <a href="#intro"><span class="num">00</span>Empieza aquí</a>
+      <a href="#e01"><span class="num">01</span>Crear sin Git</a>
+      <a href="#e02"><span class="num">02</span>Cambios enormes a la IA</a>
+      <a href="#e03"><span class="num">03</span>No ver qué toca la IA</a>
+      <a href="#e04"><span class="num">04</span>Mezclar interfaz y lógica</a>
+      <a href="#e05"><span class="num">05</span>No proteger claves API</a>
+      <a href="#e06"><span class="num">06</span>Usuarios sin permisos</a>
+      <a href="#e07"><span class="num">07</span>Login ≠ producto</a>
+      <a href="#e08"><span class="num">08</span>No validar datos</a>
+      <a href="#e09"><span class="num">09</span>No probar en móvil</a>
+      <a href="#e10"><span class="num">10</span>Sin copia de seguridad</a>
+      <a href="#e11"><span class="num">11</span>Si llega más gente</a>
+      <a href="#e12"><span class="num">12</span>No documentar</a>
+      <a href="#e13"><span class="num">13</span>Construir sin preguntar</a>
+      <a href="#e14"><span class="num">14</span>Pagos mal preparados</a>
+      <a href="#e15"><span class="num">15</span>Demo ≠ producto</a>
+      <a href="#cierre"><span class="num">✦</span>El cierre</a>
+    </nav>
+    <a class="sb-back" href="/">← Todas las guías</a>
+  </aside>
+  <main class="main">
+  <div class="content">
+
+  <section class="hero" id="intro">
+    <span class="eyebrow-pill"><span class="pulse"></span>Para quien construye con IA y quiere hacerlo bien</span>
+    <h1>15 errores creando apps con IA que pueden <span class="hl">destruir tu proyecto</span></h1>
+    <p class="lead">Crear una interfaz bonita nunca fue tan fácil. Crear un producto seguro, mantenible y preparado para usuarios reales sigue necesitando criterio.</p>
+    <div class="who">
+      <span>Claude</span><span>Cursor</span><span>Lovable</span><span>Bolt</span><span>Replit</span><span>v0</span>
+    </div>
+    <div class="note"><b>La verdad incómoda:</b> la IA te permite construir más rápido que nunca. Pero construir rápido sin sistema también significa <strong>romper más rápido</strong>. Estos son los 15 errores que veo una y otra vez — y que separan una demo que impresiona de un producto que aguanta. Ninguno requiere ser programador senior. Solo requiere criterio.</div>
+  </section>
+
+  
+    <div class="mapa">
+
+      <div class="fam">
+        <h3>Tu red de seguridad</h3>
+        <p>Si falla esto, <strong>pierdes trabajo</strong>. Horas o días, sin vuelta atrás.</p>
+        <div class="nums"><a href="#e01">01</a><a href="#e10">10</a></div>
+      </div>
+
+      <div class="fam">
+        <h3>Cómo trabajas con la IA</h3>
+        <p>Si falla esto, <strong>rompes lo que ya funcionaba</strong> y no sabes ni qué cambió.</p>
+        <div class="nums"><a href="#e02">02</a><a href="#e03">03</a><a href="#e12">12</a></div>
+      </div>
+
+      <div class="fam">
+        <h3>Lo que no se ve</h3>
+        <p>Si falla esto, <strong>lo paga tu bolsillo</strong> o lo pagan tus usuarios.</p>
+        <div class="nums"><a href="#e04">04</a><a href="#e05">05</a><a href="#e06">06</a><a href="#e08">08</a><a href="#e11">11</a></div>
+      </div>
+
+      <div class="fam">
+        <h3>Si es un producto o solo lo parece</h3>
+        <p>Si falla esto, <strong>construyes algo que nadie usa</strong>. Y eso no se arregla programando.</p>
+        <div class="nums"><a href="#e07">07</a><a href="#e09">09</a><a href="#e13">13</a><a href="#e14">14</a><a href="#e15">15</a></div>
+      </div>
+
+    </div>
+
+    <p class="lead">No son quince cosas sueltas: son <strong>cuatro sitios donde se rompe</strong>. Los dos primeros te cuestan tiempo y disgustos. Los dos últimos te pueden costar el proyecto entero. Puedes ir a cualquier error desde ahí arriba, o leerlos en orden.</p>
+
+    <section id="e01">
+    <div class="errnum">Error 01</div>
+    <h2>Crear sin Git desde el día <span class="hl">uno</span></h2>
+    <p><span class="tag-prob">El problema:</span> empiezas a construir y no guardas versiones. Sin historial, sin punto al que volver. Al poco, cada cambio te da miedo: "¿y si rompo lo que ya funciona?".</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> el día que algo se rompe —y se romperá— no hay marcha atrás. Horas o días de trabajo evaporados, y la sensación de estar construyendo sobre arena.</div>
+    <p><span class="tag-sol">La solución:</span> Git desde el primer día. Es tu botón de deshacer infinito: cada guardado (commit) es un punto seguro al que siempre puedes volver. No es opcional, es el cimiento.</p>
+  </section>
+
+  <section id="e02">
+    <div class="errnum">Error 02</div>
+    <h2>Pedir cambios <span class="hl">enormes</span> a la IA</h2>
+    <p><span class="tag-prob">El problema:</span> le sueltas <em>"rediseña toda mi aplicación"</em> o <em>"cámbiame todo el sistema de usuarios"</em>. La IA toca 20 archivos de golpe.</p>
+        <figure class="dgm-fig">
+      <div class="marco">
+        <svg class="d" viewBox="0 0 470 200" width="470" role="img" aria-labelledby="d02t d02d">
+          <title id="d02t">Un encargo enorme frente a tres encargos pequeños.</title>
+          <desc id="d02d">A la izquierda, una sola petición grande a la IA llega a la vez a nueve archivos; tres de ellos quedan marcados en rojo porque se han roto, y no se sabe cuál de los nueve lo causó. A la derecha, tres peticiones pequeñas y seguidas: cada una toca un solo archivo y se comprueba antes de pasar a la siguiente, así que los tres quedan en verde.</desc>
+
+          <text class="tt" x="12" y="16">Un encargo enorme</text>
+          <text class="td" x="12" y="32">«rediséñame la aplicación»</text>
+          <rect class="bx-no" x="12" y="42" width="86" height="24" rx="6"/>
+          <text x="24" y="58">petición</text>
+          <path class="ln-no" d="M55 66 V82"/>
+          <path class="ln-no" d="M55 82 H16 M55 82 H94 M22 82 V92 M55 82 V92 M88 82 V92"/>
+
+          <rect class="bx" x="10" y="96" width="26" height="18" rx="4"/>
+          <rect class="bx-no" x="42" y="96" width="26" height="18" rx="4"/>
+          <rect class="bx" x="74" y="96" width="26" height="18" rx="4"/>
+          <rect class="bx-no" x="10" y="120" width="26" height="18" rx="4"/>
+          <rect class="bx" x="42" y="120" width="26" height="18" rx="4"/>
+          <rect class="bx" x="74" y="120" width="26" height="18" rx="4"/>
+          <rect class="bx" x="10" y="144" width="26" height="18" rx="4"/>
+          <rect class="bx-no" x="42" y="144" width="26" height="18" rx="4"/>
+          <rect class="bx" x="74" y="144" width="26" height="18" rx="4"/>
+          <text class="td" x="55" y="180" text-anchor="middle">9 archivos tocados</text>
+          <text class="no" x="55" y="194" text-anchor="middle" font-size="10.5">3 rotos · ¿cuál fue?</text>
+
+          <path class="ln" d="M148 30 V180" stroke-dasharray="3 7" opacity=".55"/>
+
+          <text class="tt" x="182" y="16">Tres encargos pequeños</text>
+          <text class="td" x="182" y="32">uno, compruebo, siguiente</text>
+
+          <rect class="bx-on" x="182" y="42" width="76" height="22" rx="6"/>
+          <text x="192" y="57" font-size="10">petición 1</text>
+          <path class="ln-ok" d="M258 53 H286"/><path class="ln-ok" d="M280 48 L286 53 L280 58"/>
+          <rect class="bx-ok" x="290" y="42" width="26" height="22" rx="4"/>
+          <path class="ln-ok" d="M296 53 L300 57 L310 47"/>
+          <text class="td" x="326" y="57">1 archivo</text>
+
+          <rect class="bx-on" x="182" y="82" width="76" height="22" rx="6"/>
+          <text x="192" y="97" font-size="10">petición 2</text>
+          <path class="ln-ok" d="M258 93 H286"/><path class="ln-ok" d="M280 88 L286 93 L280 98"/>
+          <rect class="bx-ok" x="290" y="82" width="26" height="22" rx="4"/>
+          <path class="ln-ok" d="M296 93 L300 97 L310 87"/>
+          <text class="td" x="326" y="97">1 archivo</text>
+
+          <rect class="bx-on" x="182" y="122" width="76" height="22" rx="6"/>
+          <text x="192" y="137" font-size="10">petición 3</text>
+          <path class="ln-ok" d="M258 133 H286"/><path class="ln-ok" d="M280 128 L286 133 L280 138"/>
+          <rect class="bx-ok" x="290" y="122" width="26" height="22" rx="4"/>
+          <path class="ln-ok" d="M296 133 L300 137 L310 127"/>
+          <text class="td" x="326" y="137">1 archivo</text>
+
+          <text class="ok" x="290" y="180" text-anchor="middle" font-size="10.5">si algo falla, sabes cuál</text>
+        </svg>
+      </div>
+      <figcaption>El problema no es que la IA se equivoque. Es que con nueve archivos tocados a la vez no puedes saber dónde.</figcaption>
+    </figure>
+
+    <div class="note warn reveal"><b>Por qué te destruye:</b> rompe funciones que ya iban bien y no sabes qué cambió ni dónde. Pasas de "tenía algo que funcionaba" a "no funciona nada y no sé por qué".</div>
+    <p><span class="tag-sol">La solución:</span> cambios pequeños, uno a la vez, con contexto y revisión. Y un prompt que te salva siempre:</p>
+    <div class="code"><span class="c"># Antes de tocar nada:</span><br>"Localiza el archivo exacto que hay que cambiar, dime qué vas a<br>modificar y espera mi OK. Modifica SOLO eso, nada más."</div>
+  </section>
+
+  <section id="e03">
+    <div class="errnum">Error 03</div>
+    <h2>No entender qué <span class="hl">archivos</span> toca la IA</h2>
+    <p><span class="tag-prob">El problema:</span> le das a "aceptar todo" sin leer lo que cambió. Confías a ciegas en cada sugerencia.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> cambios silenciosos que rompen cosas días o semanas después, cuando ya no recuerdas qué aceptaste. Imposible de depurar.</div>
+    <p><span class="tag-sol">La solución:</span> lee el cambio (el "diff") antes de aceptarlo. Pregúntale a la IA <em>qué tocó y por qué</em>. No tienes que entender cada línea — pero sí saber qué archivos se movieron.</p>
+  </section>
+
+  <section id="e04">
+    <div class="errnum">Error 04</div>
+    <h2>Mezclar interfaz con <span class="hl">lógica</span></h2>
+    <p><span class="tag-prob">El problema:</span> todo vive en el mismo sitio — el diseño, los textos, los datos y las funciones, mezclados en archivos gigantes.</p>
+        <figure class="dgm-fig">
+      <div class="marco">
+        <svg class="d" viewBox="0 0 470 196" width="470" role="img" aria-labelledby="d04t d04d">
+          <title id="d04t">Un archivo con todo revuelto frente a tres capas separadas.</title>
+          <desc id="d04d">A la izquierda, un único archivo grande donde el diseño, los textos y las funciones están mezclados sin orden; cambiar un texto obliga a tocar ese archivo entero y puede romper lo demás. A la derecha, lo mismo repartido en tres capas apiladas y separadas: arriba el diseño, en medio los textos y datos, abajo las funciones. Una flecha señala que para cambiar un texto solo hay que entrar en la capa del medio, y las otras dos ni se enteran.</desc>
+
+          <text class="tt" x="12" y="16">Todo en el mismo sitio</text>
+          <rect class="bx-no" x="12" y="30" width="150" height="120" rx="9"/>
+          <text class="td" x="20" y="46">pagina.js</text>
+          <rect class="bx" x="22" y="54" width="54" height="13" rx="3"/>
+          <rect class="bx" x="82" y="54" width="70" height="13" rx="3"/>
+          <rect class="bx" x="22" y="72" width="74" height="13" rx="3"/>
+          <rect class="bx" x="102" y="72" width="50" height="13" rx="3"/>
+          <rect class="bx" x="22" y="90" width="44" height="13" rx="3"/>
+          <rect class="bx" x="72" y="90" width="80" height="13" rx="3"/>
+          <rect class="bx" x="22" y="108" width="90" height="13" rx="3"/>
+          <rect class="bx" x="118" y="108" width="34" height="13" rx="3"/>
+          <rect class="bx" x="22" y="126" width="60" height="13" rx="3"/>
+          <rect class="bx" x="88" y="126" width="64" height="13" rx="3"/>
+          <text class="no" x="87" y="170" text-anchor="middle" font-size="10.5">cambias un texto</text>
+          <text class="no" x="87" y="185" text-anchor="middle" font-size="10.5">y se rompe una función</text>
+
+          <path class="ln" d="M196 26 V178" stroke-dasharray="3 7" opacity=".55"/>
+
+          <text class="tt" x="232" y="16">Cada cosa en su sitio</text>
+          <rect class="bx" x="232" y="30" width="176" height="34" rx="8"/>
+          <text class="tt" x="244" y="46" font-size="11.5">Diseño</text>
+          <text class="td" x="244" y="58">cómo se ve</text>
+
+          <rect class="bx-on" x="232" y="72" width="176" height="34" rx="8"/>
+          <text class="tt" x="244" y="88" font-size="11.5">Textos y datos</text>
+          <text class="td" x="244" y="100">lo que pone</text>
+
+          <rect class="bx" x="232" y="114" width="176" height="34" rx="8"/>
+          <text class="tt" x="244" y="130" font-size="11.5">Funciones</text>
+          <text class="td" x="244" y="142">lo que hace</text>
+
+          <path class="ln-on" d="M424 89 H440 M440 89 V89"/>
+          <path class="ln-on" d="M430 84 L424 89 L430 94"/>
+          <text class="ok" x="320" y="176" text-anchor="middle" font-size="10.5">cambias el texto y</text>
+          <text class="ok" x="320" y="190" text-anchor="middle" font-size="10.5">las otras dos ni se enteran</text>
+        </svg>
+      </div>
+      <figcaption>No es orden por gusto. Es que un cambio en una capa no pueda tocar las otras dos.</figcaption>
+    </figure>
+
+    <div class="note warn reveal"><b>Por qué te destruye:</b> el proyecto se vuelve imposible de mantener. Cambiar un simple texto puede romper la lógica. La IA se pierde y tú también.</div>
+    <p><span class="tag-sol">La solución:</span> separa las tres capas — <strong>componentes</strong> (el diseño), <strong>datos/contenido</strong> (los textos) y <strong>funciones</strong> (la lógica). Cada cosa en su sitio. Así un cambio nunca contamina lo demás.</p>
+  </section>
+
+  <section id="e05">
+    <div class="errnum">Error 05</div>
+    <h2>No proteger las <span class="hl">claves</span> API</h2>
+    <p><span class="tag-prob">El problema:</span> dejas la clave de OpenAI, Stripe o tu base de datos escrita dentro del código, o la subes a GitHub en un proyecto que cualquiera puede ver.</p>
+        <figure class="dgm-fig">
+      <div class="marco">
+        <svg class="d" viewBox="0 0 470 190" width="470" role="img" aria-labelledby="d05t d05d">
+          <title id="d05t">Una clave escrita en el código frente a una clave guardada aparte.</title>
+          <desc id="d05d">Arriba, el camino peligroso: la clave secreta está escrita dentro del código, el código se sube a GitHub, y unos programas automáticos que rastrean internet la encuentran en minutos; el resultado es una factura a tu nombre. Abajo, el camino seguro: la clave vive en un archivo aparte llamado punto env que se queda en tu ordenador y nunca se sube; en el código solo aparece el nombre de la clave, así que lo que llega a GitHub no contiene ningún secreto.</desc>
+
+          <text class="no" x="12" y="15" font-size="11" font-weight="700">EL CAMINO CARO</text>
+          <rect class="bx-no" x="12" y="26" width="112" height="40" rx="7"/>
+          <text class="td" x="22" y="41">tu código</text>
+          <text class="no" x="22" y="56" font-size="10">clave = "sk-live-…"</text>
+          <path class="ln-no" d="M124 46 H166"/><path class="ln-no" d="M160 41 L166 46 L160 51"/>
+          <rect class="bx-no" x="170" y="26" width="80" height="40" rx="7"/>
+          <text class="td" x="182" y="50">GitHub</text>
+          <path class="ln-no" d="M250 46 H292"/><path class="ln-no" d="M286 41 L292 46 L286 51"/>
+          <rect class="bx-no" x="296" y="26" width="92" height="40" rx="7"/>
+          <text class="td" x="306" y="41">bots que</text>
+          <text class="td" x="306" y="55">rastrean</text>
+          <path class="ln-no" d="M388 46 H424"/><path class="ln-no" d="M418 41 L424 46 L418 51"/>
+          <text class="no" x="430" y="43" font-size="11">tu</text>
+          <text class="no" x="430" y="56" font-size="11">factura</text>
+
+          <path class="ln" d="M12 88 H458" stroke-dasharray="3 7" opacity=".5"/>
+
+          <text class="ok" x="12" y="112" font-size="11" font-weight="700">EL CAMINO SEGURO</text>
+          <rect class="bx-ok" x="12" y="122" width="112" height="44" rx="7"/>
+          <text class="td" x="22" y="138">.env</text>
+          <text class="ok" x="22" y="153" font-size="10">clave = "sk-live-…"</text>
+          <text class="td" x="12" y="182" font-size="9.5">se queda en tu ordenador</text>
+
+          <rect class="bx" x="170" y="122" width="118" height="44" rx="7"/>
+          <text class="td" x="182" y="138">tu código</text>
+          <text class="td" x="182" y="153" font-size="10">clave = LA_CLAVE</text>
+          <text class="td" x="176" y="182" font-size="9.5">solo el nombre, no el valor</text>
+
+          <path class="ln-ok" d="M288 144 H330"/><path class="ln-ok" d="M324 139 L330 144 L324 149"/>
+          <rect class="bx-ok" x="334" y="122" width="80" height="44" rx="7"/>
+          <text class="td" x="346" y="148">GitHub</text>
+          <path class="ln-ok" d="M352 160 L356 164 L366 154"/>
+          <text class="ok" x="374" y="182" text-anchor="middle" font-size="9.5">sin secretos dentro</text>
+        </svg>
+      </div>
+      <figcaption>La clave no desaparece: cambia de sitio. Vive en un archivo que nunca sale de tu ordenador.</figcaption>
+    </figure>
+
+    <div class="note warn reveal"><b>Por qué te destruye:</b> hay bots que rastrean claves expuestas en minutos. Resultado real: facturas de miles de euros a tu nombre, o datos de usuarios robados. Es el hackeo nº1 de quien construye con IA.</div>
+    <p><span class="tag-sol">La solución:</span> las claves viven en <strong>un archivo aparte</strong>, llamado <code>.env</code>, que se queda en tu ordenador y no se sube nunca. En el código va el nombre de la clave, no la clave.</p>
+    <div class="code"><span class="c"># .env  (este archivo NUNCA se sube)</span><br><span class="k">OPENAI_API_KEY</span>=sk-••••••••••••<br><span class="k">STRIPE_SECRET_KEY</span>=sk_live_••••••<br><br><span class="c"># .gitignore</span><br><span class="s">.env</span> <span class="c">← le dice a Git que jamás lo suba</span></div>
+  </section>
+
+  <section id="e06">
+    <div class="errnum">Error 06</div>
+    <h2>No separar usuarios y <span class="hl">permisos</span></h2>
+    <p><span class="tag-prob">El problema:</span> cualquier usuario registrado puede llegar al panel de administración, o ver los datos de otros usuarios.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> un usuario normal entrando al panel admin = filtración total. El fallo clásico de una base de datos mal configurada: todos pueden leer lo de todos.</div>
+    <p><span class="tag-sol">La solución:</span> define <strong>roles</strong> (admin, cliente, usuario) y <strong>control de acceso por filas</strong> (cada usuario solo ve lo suyo, garantizado por la base de datos). Y pruébalo: que el usuario A no pueda ver lo del usuario B.</p>
+  </section>
+
+  <section id="e07">
+    <div class="errnum">Error 07</div>
+    <h2>Creer que un <span class="hl">login</span> significa tener un producto</h2>
+    <p><span class="tag-prob">El problema:</span> montas una pantalla de registro e inicio de sesión y sientes que ya tienes un producto.</p>
+    <div class="bigline reveal">"Un login no es un negocio."</div>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> construyes la fachada y crees que está la casa. Falta lo que de verdad importa: que resuelva un problema real, que la gente vuelva, que pague.</div>
+    <p><span class="tag-sol">La solución:</span> el login es la puerta, no la casa. Antes de pulir el registro, valida que tu producto resuelve un dolor real y que alguien pagaría por él.</p>
+  </section>
+
+  <section id="e08">
+    <div class="errnum">Error 08</div>
+    <h2>No <span class="hl">validar</span> formularios y datos</h2>
+    <p><span class="tag-prob">El problema:</span> confías en que el usuario escribirá lo correcto. Tu app se traga lo que sea.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> datos basura que ensucian tu base, errores que tumban la app, y la puerta abierta a ataques de inyección (texto malicioso que tu sistema ejecuta).</div>
+    <p><span class="tag-sol">La solución:</span> valida todo lo que entra — y hazlo en el <strong>servidor</strong>, no solo en el navegador (lo del navegador se salta en 5 segundos). Comprueba formato, longitud y tipo antes de guardar nada.</p>
+  </section>
+
+  <section id="e09">
+    <div class="errnum">Error 09</div>
+    <h2>No probar en <span class="hl">móvil</span> real</h2>
+    <p><span class="tag-prob">El problema:</span> lo ves perfecto en tu pantalla grande y das por hecho que en móvil también.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> la mayoría de tus usuarios entrará desde el móvil. Si ahí está roto —botones que no se pulsan, texto cortado, formularios imposibles— los pierdes antes de empezar.</div>
+    <p><span class="tag-sol">La solución:</span> prueba en un <strong>móvil de verdad</strong>, no solo en el modo responsive del navegador. Toca los botones con el dedo, rellena un formulario, navega como lo haría un cliente.</p>
+  </section>
+
+  <section id="e10">
+    <div class="errnum">Error 10</div>
+    <h2>No tener una <span class="hl">copia</span> de seguridad</h2>
+    <p><span class="tag-prob">El problema:</span> das por sentado que nada fallará y que los datos estarán siempre ahí.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> un borrado accidental, un bug o un fallo del proveedor y pierdes los datos de tus usuarios. Para un producto con clientes reales, eso puede ser el final.</div>
+    <p><span class="tag-sol">La solución:</span> ten <strong>copias de seguridad automáticas</strong> de tu base de datos (la mayoría de plataformas lo ofrecen) y asegúrate de saber <em>restaurarlas</em>. Una copia que no sabes recuperar no es una copia.</p>
+  </section>
+
+  <section id="e11">
+    <div class="errnum">Error 11</div>
+    <h2>No pensar en <span class="hl">aguantar</span> más gente</h2>
+    <p><span class="tag-prob">El problema:</span> funciona perfecto contigo y dos amigos probándolo. Asumes que con 100 usuarios irá igual.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> llega algo de tracción y la app se arrastra, se cae, o te genera una factura desproporcionada. El éxito te revienta el producto.</div>
+    <p><span class="tag-sol">La solución:</span> ni sobre-ingenierizar (no construyas para millones que no tienes), ni atajos que revienten a la primera. Elige bases sólidas que <em>puedan</em> crecer, y evita los apaños que solo aguantan en tu demo.</p>
+  </section>
+
+  <section id="e12">
+    <div class="errnum">Error 12</div>
+    <h2>No <span class="hl">documentar</span> las decisiones</h2>
+    <p><span class="tag-prob">El problema:</span> construyes a toda velocidad y no anotas por qué hiciste las cosas como las hiciste.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> dentro de un mes no recordarás por qué algo está así, romperás cosas re-resolviendo lo ya resuelto, y la IA tampoco tendrá contexto para ayudarte bien.</div>
+    <p><span class="tag-sol">La solución:</span> un <code>CHANGELOG</code> simple o una nota de decisiones. Una línea por cambio importante: qué hiciste y por qué. Tu yo del futuro (y la IA) te lo agradecerán.</p>
+  </section>
+
+  <section id="e13">
+    <div class="errnum">Error 13</div>
+    <h2>Construir cosas antes de saber si alguien las <span class="hl">quiere</span></h2>
+    <p><span class="tag-prob">El problema:</span> como construir con IA es rápido y adictivo, añades función tras función… que nadie pidió.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> meses construyendo algo que no resuelve un dolor real. El producto más pulido del mundo no vale nada si nadie lo necesita.</div>
+    <p><span class="tag-sol">La solución:</span> valida el <strong>problema</strong> antes de construir la solución. Habla con gente que lo sufre. Construye lo mínimo para resolver el dolor real, y solo entonces amplía.</p>
+  </section>
+
+  <section id="e14">
+    <div class="errnum">Error 14</div>
+    <h2>No preparar los <span class="hl">pagos</span> correctamente</h2>
+    <p><span class="tag-prob">El problema:</span> montas el "pago feliz" (el cliente paga y ya) e ignoras todo lo demás: pagos fallidos, tarjetas rechazadas, cancelaciones, reembolsos, suscripciones que caducan.</p>
+    <div class="note warn reveal"><b>Por qué te destruye:</b> cobros mal hechos, clientes enfadados, accesos que no se cortan al cancelar, líos contables y legales. El dinero es justo donde no puedes improvisar.</div>
+    <p><span class="tag-sol">La solución:</span> usa <strong>Stripe</strong> (tú nunca tocas datos de tarjeta — te quitas el riesgo más caro de encima) y gestiona TODOS los estados: éxito, fallo, cancelación, reembolso, renovación. Y verifica los avisos de pago (webhooks) con firma, para que nadie los falsifique.</p>
+  </section>
+
+  <section id="e15">
+    <div class="errnum">Error 15</div>
+    <h2>Confundir una <span class="hl">demo</span> con un producto</h2>
+    <p><span class="tag-prob">El problema:</span> tienes algo que funciona una vez, en tu pantalla, contigo manejándolo. Y crees que ya está listo para venderlo.</p>
+        <figure class="dgm-fig">
+      <div class="marco">
+        <svg class="d" viewBox="0 0 460 236" width="460" role="img" aria-labelledby="d15t d15d">
+          <title id="d15t">Lo que se ve de un producto y lo que lo sostiene por debajo.</title>
+          <desc id="d15d">Un dibujo en dos mitades separadas por una línea de flotación. Arriba, la parte visible: las pantallas bonitas, el diseño y la demo que grabas en vídeo. Es la parte pequeña. Abajo, sumergido y mucho más grande, todo lo que hace falta para que aguante con usuarios reales: los permisos, las claves guardadas aparte, los pagos con todos sus casos, la validación de lo que escribe la gente, las copias de seguridad, el aguantar más gente a la vez y el saber qué hacer cuando algo falla. La demo enseña la parte de arriba; el producto es todo lo de abajo.</desc>
+
+          <text class="tt" x="230" y="16" text-anchor="middle">Lo que enseñas en el vídeo</text>
+          <rect class="bx-on" x="150" y="26" width="160" height="42" rx="8"/>
+          <text class="tt" x="230" y="45" text-anchor="middle" font-size="11.5">Las pantallas</text>
+          <text class="td" x="230" y="59" text-anchor="middle">diseño · la demo</text>
+
+          <path class="ln-on" d="M10 84 H450" stroke-dasharray="6 5"/>
+          <text class="td" x="10" y="98" font-size="9.5">— línea de flotación —</text>
+
+          <text class="tt" x="230" y="122" text-anchor="middle">Lo que hace falta para que aguante</text>
+
+          <rect class="bx" x="24" y="134" width="126" height="30" rx="7"/>
+          <text x="36" y="153" font-size="10.5">quién ve qué</text>
+          <rect class="bx" x="162" y="134" width="136" height="30" rx="7"/>
+          <text x="174" y="153" font-size="10.5">claves guardadas</text>
+          <rect class="bx" x="310" y="134" width="126" height="30" rx="7"/>
+          <text x="322" y="153" font-size="10.5">pagos y fallos</text>
+
+          <rect class="bx" x="24" y="172" width="126" height="30" rx="7"/>
+          <text x="36" y="191" font-size="10.5">validar lo que entra</text>
+          <rect class="bx" x="162" y="172" width="136" height="30" rx="7"/>
+          <text x="174" y="191" font-size="10.5">copias de seguridad</text>
+          <rect class="bx" x="310" y="172" width="126" height="30" rx="7"/>
+          <text x="322" y="191" font-size="10.5">100 a la vez</text>
+
+          <text class="td" x="230" y="224" text-anchor="middle">la demo es esto de arriba · el producto es todo lo de abajo</text>
+        </svg>
+      </div>
+      <figcaption>Por eso una demo se hace en una tarde y un producto no. Lo caro está debajo de la línea.</figcaption>
+    </figure>
+
+    <div class="note warn reveal"><b>Por qué te destruye:</b> lo enseñas o lo vendes, llegan usuarios reales… y se cae. La demo impresiona en un vídeo; el producto tiene que aguantar la vida real.</div>
+    <p><span class="tag-sol">La solución:</span> un producto = <strong>seguro + mantenible + probado + con datos reales + recuperable</strong>. La demo es el principio, no el final. Esta guía es justo el puente entre las dos.</p>
+  </section>
+
+  <section id="cierre">
+    <div class="eyebrow">El cierre</div>
+    <h2>La ventaja ya no es saber pedir</h2>
+    <div class="bigline reveal">La nueva ventaja no será saber pedirle cosas a una IA.<br><span class="hl">Será saber dirigirla.</span></div>
+    <p>Cualquiera puede generar una interfaz bonita en una tarde. Pocos saben convertirla en algo seguro, ordenado y vendible. Esa diferencia —el criterio— es lo que separa a quien juega con la IA de quien construye con ella. Y se aprende.</p>
+    <div class="note reveal">
+      <b>Sigue por aquí:</b> el error nº1 de esta lista era construir sin Git. Si todavía no lo usas, el siguiente paso natural es
+      <a href="/guias/git-basico-sin-romper-tu-proyecto/" style="color:var(--accent)">Git básico sin romper tu proyecto</a> —
+      guardar, publicar y deshacer cualquier desastre.
+    </div>
+  </section>
+
+  <footer>
+    <p>Construye con IA con criterio. Sistemas, no demos.</p>
+    <a class="sig" href="https://instagram.com/noelaliaga_" target="_blank" rel="noopener">@noelaliaga_</a>
+    <p>Sígueme para más sistemas de IA con criterio</p>
+  </footer>
+
+  </div>
+  </main>
+</div>
+<script>
+(function(){
+  var bar=document.getElementById('progress');
+  function p(){var h=document.documentElement,s=h.scrollTop||document.body.scrollTop,m=(h.scrollHeight-h.clientHeight)||1;bar.style.width=(s/m*100)+'%';}
+  window.addEventListener('scroll',p,{passive:true});p();
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function act(){var pos=window.scrollY+140,idx=0;secs.forEach(function(s,i){if(s&&s.offsetTop<=pos)idx=i;});links.forEach(function(a,i){a.classList.toggle('active',i===idx);});}
+  window.addEventListener('scroll',act,{passive:true});act();
+
+  // scroll reveal (mismo patrón probado en la landing v1.1)
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+      });
+    },{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el,i){
+      el.style.transitionDelay=(Math.min(i%4,3)*60)+'ms';
+      io.observe(el);
+    });
+  }else{
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+  }
+})();
+</script>
+</body>
+</html>

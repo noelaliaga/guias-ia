@@ -1,0 +1,187 @@
+/* ============================================================================
+   BIBLIOTECA — CAPA DE PERSONALIDAD POR GUÍA                    v1.0 · 2026-08-13
+   ----------------------------------------------------------------------------
+   library.css define el idioma. Este archivo define el acento de cada guía.
+
+   CÓMO AÑADIR UNA GUÍA NUEVA
+     1. En su HTML:  <body data-guia="mi-guia">
+     2. Aquí abajo, copia un bloque y cambia lo que quieras. Con sobrescribir
+        --topic ya tienes una guía que se siente distinta.
+     3. Nada más. No se toca library.css.
+
+   QUÉ PUEDE CAMBIAR UN TEMA (y qué no)
+     ✔ --topic y sus derivados: el acento temático
+     ✔ el motivo gráfico de la cabecera
+     ✔ el marcador de sección (número, símbolo, nada)
+     ✔ el ancho de columna y el ritmo vertical
+     ✔ qué bloques usa la guía (eso vive en el HTML)
+     ✘ tipografía, escala de espaciado, navegación, contraste
+       — eso es la marca y no se toca
+
+   REGLA HEREDADA DEL REGISTER (impeccable/brand.md)
+     El marcador numerado por sección SOLO se activa en guías que son una
+     secuencia real (un protocolo, un flujo ordenado). Numerar por reflejo en
+     todas las secciones es scaffolding, y se nota. Por eso es opt-in:
+     `[data-marca="num"]`, no el defecto.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   MARCADORES DE SECCIÓN — opt-in, nunca por defecto
+   --------------------------------------------------------------------------- */
+.sec > .marca{
+  display:block;font-family:var(--font-mono);font-size:var(--t-xs);
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+  margin-bottom:var(--s-3);
+}
+/* Numerado: para guías que SON una secuencia */
+[data-marca="num"] .doc{counter-reset:sec}
+[data-marca="num"] .sec:not(.b-hero) > .marca{counter-increment:sec}
+[data-marca="num"] .sec:not(.b-hero) > .marca::before{
+  content:counter(sec,decimal-leading-zero) " · ";color:var(--topic);
+}
+/* Símbolo: para guías que son un mapa, no una escalera */
+[data-marca="glyph"] .sec:not(.b-hero) > .marca::before{
+  content:"◆ ";color:var(--topic);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GIT — «el flujo»                              dirección: emil-design-eng
+   Una secuencia real: hay un orden y saltárselo rompe cosas.
+   Personalidad: artesanal y secuencial. Ramas, estados antes/después.
+   Acento: el teal de la biblioteca, sin desviar — es la guía de entrada.
+   ═════════════════════════════════════════════════════════════════════════ */
+[data-guia="git"]{
+  --topic:#5eead4;
+  --topic-soft:rgba(94,234,212,.10);
+  --topic-line:rgba(94,234,212,.28);
+  --col:min(920px,100%);
+}
+/* Filamento de rama a la izquierda de los pasos: el motivo de esta guía */
+[data-guia="git"] .b-steps > li:not(:last-child)::after{
+  background:linear-gradient(var(--topic-line),transparent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SEGURIDAD — «el mapa de riesgo»                     dirección: impeccable
+   No es una secuencia: son siete frentes independientes. Nada de números.
+   Personalidad: densa, jerárquica, por capas. Se lee como un inventario.
+   Acento: ámbar. Señala atención, no alarma — el rojo se reserva al fallo.
+   ═════════════════════════════════════════════════════════════════════════ */
+[data-guia="seguridad"]{
+  --topic:#fbbf24;
+  --topic-soft:rgba(251,191,36,.10);
+  --topic-line:rgba(251,191,36,.30);
+  --col:min(960px,100%);
+}
+/* Cada frente abre con una banda de gravedad, no con un número */
+[data-guia="seguridad"] .sec:not(.b-hero) > .marca{
+  display:flex;align-items:center;gap:var(--s-3);
+}
+[data-guia="seguridad"] .sec:not(.b-hero) > .marca::after{
+  content:"";flex:1;height:1px;background:var(--line);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CLAUDE CODE — «el manual»                        dirección: ui-ux-pro-max
+   Personalidad: manual de producto. Terminal, secuencias, arquitectura.
+   Acento: violeta frío. Distinto del resto sin salirse del mundo oscuro.
+   ═════════════════════════════════════════════════════════════════════════ */
+[data-guia="claude-code"]{
+  --topic:#a78bfa;
+  --topic-soft:rgba(167,139,250,.10);
+  --topic-line:rgba(167,139,250,.30);
+  --col:min(940px,100%);
+}
+/* La terminal es el motivo: los bloques de código pesan más aquí */
+[data-guia="claude-code"] .b-code{
+  border-color:var(--topic-line);
+  background:#0a0a0f;
+}
+[data-guia="claude-code"] .b-code::selection{background:var(--topic-soft)}
+/* Ventana de terminal (.b-term): esta guía la lleva al negro absoluto porque
+   es su motivo gráfico. Otras guías pueden dejar el valor por defecto de
+   library.css o subirlo si su acento pide menos contraste. */
+[data-guia="claude-code"]{
+  --term-bg:#000206;
+  --term-bar:#0a0a11;
+}
+/* Marcador de sección como chapa de terminal, no como filete: cada sección
+   abre como una pestaña. Es lo que la distingue de «seguridad», que abre con
+   una banda de gravedad. */
+[data-guia="claude-code"] .sec:not(.b-hero) > .marca{
+  display:inline-flex;align-items:center;
+  padding:5px 13px;margin-bottom:var(--s-4);
+  border:1px solid var(--topic-line);border-radius:999px;
+  background:var(--topic-soft);color:var(--topic);
+}
+[data-marca="num"][data-guia="claude-code"] .sec:not(.b-hero) > .marca::before{
+  /* espacio duro: el " · " se colapsaba contra el texto dentro de la chapa */
+  content:counter(sec,decimal-leading-zero) "\00a0·\00a0";
+}
+/* Índice vivo: la sección activa se cerca con un anillo del acento. Sin
+   filete lateral de color, que está prohibido en el sistema. */
+[data-guia="claude-code"] .rail-nav a{
+  transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-mid) var(--e-out);
+}
+[data-guia="claude-code"] .rail-nav a[aria-current="true"]{
+  box-shadow:inset 0 0 0 1px var(--topic-line);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PENDIENTES DE LA SEGUNDA TANDA
+   Reservados aquí para que el mapa de la biblioteca se lea de un vistazo.
+   Cada uno se completa cuando se rediseñe su guía.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+/* 15 ERRORES — «el catálogo de fallos»          dirección: frontend-design */
+[data-guia="errores"]{
+  --topic:#fb7185;
+  --topic-soft:rgba(251,113,133,.09);
+  --topic-line:rgba(251,113,133,.28);
+}
+
+/* DEPLOY — «la cuenta atrás» */
+[data-guia="deploy"]{
+  --topic:#38bdf8;
+  --topic-soft:rgba(56,189,248,.10);
+  --topic-line:rgba(56,189,248,.30);
+}
+
+/* CLAVE FILTRADA — «el protocolo». Secuencia real → marcador numerado. */
+[data-guia="clave-filtrada"]{
+  --topic:#fb7185;
+  --topic-soft:rgba(251,113,133,.09);
+  --topic-line:rgba(251,113,133,.30);
+}
+
+/* AGENTES — «el sistema»                  dirección: design-taste-frontend */
+[data-guia="agentes"]{
+  --topic:#4ade80;
+  --topic-soft:rgba(74,222,128,.09);
+  --topic-line:rgba(74,222,128,.28);
+}
+
+/* AUTOMATIZACIÓN — «el circuito» */
+[data-guia="automatizacion"]{
+  --topic:#38bdf8;
+  --topic-soft:rgba(56,189,248,.10);
+  --topic-line:rgba(56,189,248,.28);
+}
+
+/* REVISAR CÓDIGO — «la lupa» */
+[data-guia="revisar"]{
+  --topic:#a78bfa;
+  --topic-soft:rgba(167,139,250,.09);
+  --topic-line:rgba(167,139,250,.28);
+}
+
+/* ---------------------------------------------------------------------------
+   COMPROBACIÓN DE CONTRASTE DE LOS ACENTOS  (medido sobre --surface #14181f)
+     #5eead4 teal .......... 11.9:1   ✔
+     #fbbf24 ámbar ......... 10.3:1   ✔
+     #a78bfa violeta ........ 6.4:1   ✔
+     #fb7185 rosa ........... 5.6:1   ✔
+     #38bdf8 azul ........... 7.4:1   ✔
+     #4ade80 verde .......... 9.8:1   ✔
+   Todos superan 4.5:1. Ninguno se usa como único portador de información.
+   --------------------------------------------------------------------------- */

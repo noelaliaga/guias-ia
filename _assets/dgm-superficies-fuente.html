@@ -1,0 +1,291 @@
+<meta charset="utf-8">
+<title>Fuente del diagrama · las tres superficies</title>
+<!--
+  ══════════════════════════════════════════════════════════════════════════
+  FUENTE DEL DIAGRAMA "LOS TRES SITIOS DONDE PUEDES USARLO"
+  ──────────────────────────────────────────────────────────────────────────
+  Esto no se publica. Es el archivo desde el que se genera el PNG que sí va
+  en la guía: se abre en Chrome, se captura la caja #lienzo y el resultado
+  se guarda en 07_CLAUDE_CODE_BASICO/superficies.png.
+
+  POR QUÉ ASÍ Y NO UNA CAPTURA DE PANTALLA REAL
+  Una captura de la máquina de Noel arrastraría rutas, nombres de archivo y
+  lista de proyectos — con clientes dentro. Esto es una representación fiel
+  de las tres interfaces, sin un solo dato real.
+
+  PARA REGENERARLO
+  Cambia lo que haga falta aquí, vuelve a abrirlo en Chrome y recaptura.
+  ══════════════════════════════════════════════════════════════════════════
+-->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#f7f9fb;font-family:'Inter',system-ui,sans-serif}
+
+  #lienzo{
+    width:1400px;padding:44px 40px 40px;background:#f7f9fb;
+    background-image:radial-gradient(circle,rgba(11,15,20,.055) 1px,transparent 1px);
+    background-size:23px 23px;
+  }
+
+  .fila{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;align-items:end}
+
+  .rotulo{text-align:center;margin-bottom:14px}
+  .rotulo b{display:block;font-size:21px;font-weight:700;color:#0b0f14;letter-spacing:-.02em}
+  .rotulo span{display:block;font-size:14px;color:#64707d;margin-top:2px}
+
+  /* ── el cristal de cada ventana ─────────────────────────────────────── */
+  .win{
+    border-radius:11px;overflow:hidden;height:340px;display:flex;flex-direction:column;
+    box-shadow:0 1px 2px rgba(11,15,20,.08),0 18px 40px -18px rgba(11,15,20,.28);
+  }
+  .barra{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;flex-shrink:0}
+  .luz{width:10px;height:10px;border-radius:50%}
+  .titulo-win{font-size:11px;margin-left:8px;letter-spacing:.01em}
+
+  /* ── 1 · TERMINAL ───────────────────────────────────────────────────── */
+  .term{background:#15181d}
+  .term .barra{background:#22262d}
+  .term .titulo-win{color:#8a939f;font-family:'JetBrains Mono'}
+  .term .cuerpo{
+    flex:1;padding:13px 15px;font-family:'JetBrains Mono';font-size:11.5px;
+    line-height:1.85;color:#c9d1d9;overflow:hidden;
+  }
+  .term .dim{color:#6e7681}
+  .term .verde{color:#4ade80}
+  .term .cian{color:#38bdf8}
+  .term .caja{
+    border:1px solid #30363d;border-radius:6px;padding:6px 9px;margin-top:12px;color:#8a939f;
+  }
+  .term .pie{
+    display:flex;justify-content:space-between;font-size:10px;color:#6e7681;margin-top:7px;
+  }
+
+  /* ── 2 · APP DE CLAUDE ──────────────────────────────────────────────── */
+  .app{background:#fff;border:1px solid #e6e3de}
+  .app .barra{background:#faf9f7;border-bottom:1px solid #efece7}
+  .app .titulo-win{color:#8a8578;font-weight:500}
+  .app .cuerpo{flex:1;display:flex;overflow:hidden}
+  .app .lateral{
+    width:92px;background:#faf9f7;border-right:1px solid #efece7;
+    padding:9px 8px;flex-shrink:0;display:flex;flex-direction:column;
+  }
+  .app .tabs{display:flex;gap:3px;margin-bottom:11px}
+  .app .tab{
+    font-size:8.5px;color:#6b665c;padding:3px 7px;border-radius:6px;font-weight:500;
+  }
+  .app .tab.on{background:#fff;color:#1a1814;box-shadow:0 1px 2px rgba(0,0,0,.10);font-weight:600}
+  .app .it{font-size:8.5px;color:#4a463e;padding:3.5px 5px;border-radius:5px;margin-bottom:1px}
+  .app .it.nuevo{background:#efece7;font-weight:600;color:#1a1814}
+  .app .sec-lat{font-size:7.5px;color:#a8a296;margin:9px 0 3px 5px;letter-spacing:.02em}
+  .app .cuenta{
+    margin-top:auto;font-size:8px;color:#6b665c;border-top:1px solid #efece7;
+    padding-top:7px;display:flex;align-items:center;gap:5px;
+  }
+  .app .av{width:13px;height:13px;border-radius:50%;background:#d97757;color:#fff;
+    font-size:7px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .app .conv{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .app .hilo{flex:1;padding:13px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+  .burbuja{
+    align-self:flex-end;background:#f0eeea;color:#1a1814;font-size:10.5px;line-height:1.5;
+    padding:7px 11px;border-radius:12px;max-width:80%;
+  }
+  .resp{font-size:10.5px;color:#3d3a34;line-height:1.55}
+  .tarjeta{border:1px solid #e6e3de;border-radius:8px;overflow:hidden;margin-top:1px}
+  .tarjeta .cab{
+    background:#faf9f7;padding:5px 9px;font-size:9px;color:#8a8578;
+    font-family:'JetBrains Mono';border-bottom:1px solid #efece7;
+  }
+  .lin{font-family:'JetBrains Mono';font-size:9.5px;padding:2.5px 9px;white-space:nowrap}
+  .quita{background:#fdeef1;color:#be123c}
+  .pone{background:#eaf7ee;color:#15803d}
+  .app .zona{padding:0 13px 11px}
+  .app .carpeta{display:flex;gap:5px;margin-bottom:6px}
+  .app .chip{
+    font-size:8px;color:#6b665c;border:1px solid #e6e3de;border-radius:6px;padding:3px 7px;
+  }
+  .app .caja-in{
+    border:1px solid #dedad3;border-radius:10px;padding:8px 11px;
+    font-size:10px;color:#a8a296;
+  }
+  .app .pie-app{
+    display:flex;justify-content:space-between;align-items:center;margin-top:6px;
+    font-size:8.5px;color:#6b665c;
+  }
+  .app .modelo{font-weight:600;color:#1a1814}
+
+  /* ── 3 · VS CODE ────────────────────────────────────────────────────── */
+  .vsc{background:#1e1e1e;border:1px solid #2b2b2b}
+  .vsc .barra{background:#323233}
+  .vsc .titulo-win{color:#9aa0a6}
+  .vsc .cuerpo{flex:1;display:flex;overflow:hidden}
+  .vsc .iconos{width:30px;background:#333;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:12px;flex-shrink:0}
+  .vsc .ico{width:15px;height:15px;border-radius:3px;background:#6b7076}
+  .vsc .ico.on{background:#e7e7e7}
+  .vsc .arbol{width:84px;background:#252526;padding:8px 0;flex-shrink:0}
+  .vsc .tit-arbol{font-size:7.5px;color:#8a939f;letter-spacing:.06em;padding:0 9px 5px}
+  .vsc .car{font-size:9px;color:#bbb;padding:2.5px 9px;font-family:'Inter'}
+  .vsc .car.on{background:#37373d;color:#fff}
+  .vsc .edit{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .vsc .pestanas{height:24px;background:#252526;display:flex;flex-shrink:0}
+  .vsc .pes{
+    font-size:9px;color:#9aa0a6;padding:0 9px;display:flex;align-items:center;gap:4px;
+    border-right:1px solid #1e1e1e;white-space:nowrap;
+  }
+  .vsc .pes.on{background:#1e1e1e;color:#fff;border-top:1px solid #0284c7}
+  .vsc .cc{flex:1;padding:10px 11px;font-family:'JetBrains Mono';font-size:9px;line-height:1.75;color:#c9d1d9;display:flex;flex-direction:column;overflow:hidden}
+  .vsc .cc b{color:#e7e7e7;font-weight:700}
+  .vsc .cc .dim{color:#6e7681}
+  .vsc .cc .cian{color:#38bdf8}
+  .vsc .cc .caja{border:1px solid #30363d;border-radius:5px;padding:5px 8px;color:#8a939f;margin-top:auto}
+  .vsc .cc .pie{display:flex;justify-content:space-between;color:#6e7681;font-size:8px;margin-top:5px}
+  .vsc .estado{
+    height:19px;background:#0369a1;display:flex;align-items:center;gap:11px;
+    padding:0 9px;font-size:8px;color:#fff;flex-shrink:0;
+  }
+
+  /* ── el motor compartido ────────────────────────────────────────────── */
+  .flechas{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;height:38px}
+  .flechas div{display:flex;justify-content:center}
+  .flechas svg{overflow:visible}
+  .motor{
+    background:rgba(56,189,248,.10);border:1px solid rgba(2,132,199,.28);
+    border-radius:12px;padding:17px;text-align:center;
+  }
+  .motor b{display:block;font-size:19px;font-weight:700;color:#0b0f14;letter-spacing:-.02em}
+  .motor span{display:block;font-size:13.5px;color:#64707d;margin-top:3px}
+</style>
+
+<div id="lienzo">
+
+  <div class="fila">
+
+    <!-- ─────────────────────────── 1 · TERMINAL ─────────────────────── -->
+    <div>
+      <div class="rotulo"><b>La terminal</b><span>todo es texto</span></div>
+      <div class="win term">
+        <div class="barra">
+          <span class="luz" style="background:#ff5f57"></span>
+          <span class="luz" style="background:#febc2e"></span>
+          <span class="luz" style="background:#28c840"></span>
+          <span class="titulo-win">mi-proyecto — claude</span>
+        </div>
+        <div class="cuerpo">
+          <div><span class="verde">$</span> claude</div>
+          <div class="dim">&nbsp;</div>
+          <div><span class="cian">&gt;</span> arregla el login cuando caduca la sesión</div>
+          <div class="dim">&nbsp;</div>
+          <div><span class="cian">⏺</span> Read(src/auth/login.ts)</div>
+          <div class="dim">&nbsp;&nbsp;⎿ 84 líneas leídas</div>
+          <div><span class="cian">⏺</span> Update(src/auth/login.ts)</div>
+          <div class="dim">&nbsp;&nbsp;⎿ 1 añadida, 1 quitada</div>
+          <div class="caja">&gt; _</div>
+          <div class="pie"><span>mi-proyecto</span><span>sonnet · high</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────────────────── 2 · LA APP DE CLAUDE ──────────────────── -->
+    <div>
+      <div class="rotulo"><b>La app de Claude</b><span>ventana normal</span></div>
+      <div class="win app">
+        <div class="barra">
+          <span class="luz" style="background:#ff5f57"></span>
+          <span class="luz" style="background:#febc2e"></span>
+          <span class="luz" style="background:#28c840"></span>
+        </div>
+        <div class="cuerpo">
+          <div class="lateral">
+            <div class="tabs"><span class="tab">Inicio</span><span class="tab on">Code</span></div>
+            <div class="it nuevo">+ Nuevo</div>
+            <div class="it">Artefactos</div>
+            <div class="it">Personalizar</div>
+            <div class="it">Más</div>
+            <div class="sec-lat">mi-proyecto</div>
+            <div class="it" style="color:#8a8578">arreglar el login</div>
+            <div class="cuenta"><span class="av">N</span>Max</div>
+          </div>
+          <div class="conv">
+            <div class="hilo">
+              <div class="burbuja">arregla el login cuando caduca la sesión</div>
+              <div class="resp">He mirado <b>login.ts</b>. Faltaba comprobar que el token siga siendo válido.</div>
+              <div class="tarjeta">
+                <div class="cab">src/login.ts</div>
+                <div class="lin quita">− if (user)</div>
+                <div class="lin pone">+ if (user &amp;&amp; token.valido)</div>
+              </div>
+            </div>
+            <div class="zona">
+              <div class="carpeta"><span class="chip">Local</span><span class="chip">mi-proyecto</span></div>
+              <div class="caja-in">Describe una tarea o haz una pregunta</div>
+              <div class="pie-app">
+                <span>Aceptar ediciones</span>
+                <span><span class="modelo">Opus 5</span> · Alto</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────── 3 · VS CODE ────────────────────────── -->
+    <div>
+      <div class="rotulo"><b>VS Code</b><span>dentro del editor</span></div>
+      <div class="win vsc">
+        <div class="barra">
+          <span class="luz" style="background:#ff5f57"></span>
+          <span class="luz" style="background:#febc2e"></span>
+          <span class="luz" style="background:#28c840"></span>
+          <span class="titulo-win">mi-proyecto</span>
+        </div>
+        <div class="cuerpo">
+          <div class="iconos">
+            <span class="ico on"></span><span class="ico"></span>
+            <span class="ico"></span><span class="ico"></span>
+          </div>
+          <div class="arbol">
+            <div class="tit-arbol">EXPLORADOR</div>
+            <div class="car" style="color:#8a939f">src</div>
+            <div class="car">&nbsp;&nbsp;index.ts</div>
+            <div class="car on">&nbsp;&nbsp;login.ts</div>
+            <div class="car">&nbsp;&nbsp;token.ts</div>
+            <div class="car" style="color:#8a939f">tests</div>
+          </div>
+          <div class="edit">
+            <div class="pestanas">
+              <div class="pes">login.ts</div>
+              <div class="pes on"><span style="color:#d97757">✳</span> Claude Code</div>
+            </div>
+            <div class="cc">
+              <div><b>Claude Code</b> <span class="dim">v2.1.231</span></div>
+              <div class="dim">Opus 5 · Claude Max</div>
+              <div class="dim">~/mi-proyecto</div>
+              <div style="height:7px"></div>
+              <div><span class="cian">&gt;</span> arregla el login</div>
+              <div class="dim">&nbsp;</div>
+              <div><span class="cian">⏺</span> Update(src/login.ts)</div>
+              <div class="dim">&nbsp;&nbsp;⎿ 1 añadida, 1 quitada</div>
+              <div class="caja">&gt; _</div>
+              <div class="pie"><span>manual mode on</span><span>high · /effort</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="estado"><span>mi-proyecto</span><span>master</span><span style="margin-left:auto">0 ⚠ 0</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── las tres bajan al mismo sitio ── -->
+  <div class="flechas">
+    <div><svg width="14" height="38"><path d="M7 0 V30" stroke="#0284c7" stroke-width="2" fill="none"/><path d="M2 25 L7 31 L12 25" stroke="#0284c7" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+    <div><svg width="14" height="38"><path d="M7 0 V30" stroke="#0284c7" stroke-width="2" fill="none"/><path d="M2 25 L7 31 L12 25" stroke="#0284c7" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+    <div><svg width="14" height="38"><path d="M7 0 V30" stroke="#0284c7" stroke-width="2" fill="none"/><path d="M2 25 L7 31 L12 25" stroke="#0284c7" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+  </div>
+
+  <div class="motor">
+    <b>El mismo motor</b>
+    <span>tu CLAUDE.md, tus ajustes y tus conexiones valen igual en las tres</span>
+  </div>
+
+</div>

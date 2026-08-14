@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 -2 882 906" width="882" height="906" role="img">
+  <rect x="4" y="-2" width="882" height="906" fill="#ffffff"/>
+  <text x="30.0" y="50.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="30" fill="#1e40af" text-anchor="start" xml:space="preserve">El mismo reintento, dos finales</text>
+  <text x="30.0" y="81.2" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="15" fill="#64748b" text-anchor="start" xml:space="preserve">Un cobro que se reintenta tres veces. La cabecera decide el resultado.</text>
+  <ellipse cx="440.0" cy="137.0" rx="135.0" ry="33.0" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+  <text x="440.0" y="141.1" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="16" fill="#374151" text-anchor="middle" xml:space="preserve">POST · cobrar 49 €</text>
+  <text x="441.0" y="189.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#64748b" text-anchor="middle" xml:space="preserve">el cargo se hace · la respuesta se pierde por el camino</text>
+  <polyline points="440.0,206.0 440.0,238.0" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="440.0" y1="238.0" x2="445.1" y2="226.0" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/><line x1="440.0" y1="238.0" x2="434.9" y2="226.0" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="440.0,242 565,294.0 440.0,346 315,294.0" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="440.0" y="297.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#374151" text-anchor="middle" xml:space="preserve">¿lleva clave?</text>
+  <polyline points="370.0,316.0 300.0,356.0 220.0,400.0" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="220.0" y1="400.0" x2="232.9" y2="398.7" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/><line x1="220.0" y1="400.0" x2="228.0" y2="389.8" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/>
+  <polyline points="510.0,316.0 580.0,356.0 665.0,400.0" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="665.0" y1="400.0" x2="656.7" y2="390.0" stroke="#047857" stroke-width="2" stroke-linecap="round"/><line x1="665.0" y1="400.0" x2="652.0" y2="399.0" stroke="#047857" stroke-width="2" stroke-linecap="round"/>
+  <text x="30.0" y="385.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="22" fill="#b91c1c" text-anchor="start" xml:space="preserve">SIN CLAVE</text>
+  <rect x="30" y="404" width="380" height="86" rx="21.5" fill="#1e293b" stroke="#1e293b" stroke-width="1"/>
+  <text x="48.0" y="429.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#22c55e" text-anchor="start" xml:space="preserve">POST /v1/charges</text>
+  <text x="48.0" y="451.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#22c55e" text-anchor="start" xml:space="preserve">amount=4900</text>
+  <text x="48.0" y="473.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#94a3b8" text-anchor="start" xml:space="preserve">— sin cabecera de idempotencia</text>
+  <polyline points="56.0,522.0 56.0,698.0" fill="none" stroke="#b91c1c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="56.0" cy="532.0" rx="6.0" ry="6.0" fill="#b91c1c" stroke="#b91c1c" stroke-width="1"/>
+  <ellipse cx="56.0" cy="598.0" rx="6.0" ry="6.0" fill="#b91c1c" stroke="#b91c1c" stroke-width="1"/>
+  <ellipse cx="56.0" cy="664.0" rx="6.0" ry="6.0" fill="#b91c1c" stroke="#b91c1c" stroke-width="1"/>
+  <text x="80.0" y="534.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">intento 1 · 00:00</text>
+  <text x="80.0" y="559.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#b91c1c" text-anchor="start" xml:space="preserve">cobra 49 €</text>
+  <text x="80.0" y="600.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">reintento · +5 min</text>
+  <text x="80.0" y="625.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#b91c1c" text-anchor="start" xml:space="preserve">cobra 49 € otra vez</text>
+  <text x="80.0" y="666.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">reintento · +30 min</text>
+  <text x="80.0" y="691.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#b91c1c" text-anchor="start" xml:space="preserve">cobra 49 € otra vez</text>
+  <rect x="30" y="730" width="380" height="62" rx="15.5" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+  <text x="220.0" y="765.7" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="19" fill="#374151" text-anchor="middle" xml:space="preserve">3 cargos · 147 €</text>
+  <text x="470.0" y="385.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="22" fill="#047857" text-anchor="start" xml:space="preserve">CON CLAVE</text>
+  <rect x="470" y="404" width="390" height="86" rx="21.5" fill="#1e293b" stroke="#1e293b" stroke-width="1"/>
+  <text x="488.0" y="429.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#22c55e" text-anchor="start" xml:space="preserve">POST /v1/charges</text>
+  <text x="488.0" y="451.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#7dd3fc" text-anchor="start" xml:space="preserve">Idempotency-Key: 9f2c1e40-…</text>
+  <text x="488.0" y="473.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#22c55e" text-anchor="start" xml:space="preserve">amount=4900</text>
+  <polyline points="496.0,522.0 496.0,698.0" fill="none" stroke="#047857" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="496.0" cy="532.0" rx="6.0" ry="6.0" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <ellipse cx="496.0" cy="598.0" rx="6.0" ry="6.0" fill="#ffffff" stroke="#047857" stroke-width="1"/>
+  <ellipse cx="496.0" cy="664.0" rx="6.0" ry="6.0" fill="#ffffff" stroke="#047857" stroke-width="1"/>
+  <text x="520.0" y="534.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">intento 1 · 00:00</text>
+  <text x="520.0" y="559.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#047857" text-anchor="start" xml:space="preserve">cobra 49 €</text>
+  <text x="520.0" y="600.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">reintento · +5 min</text>
+  <text x="520.0" y="625.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#64748b" text-anchor="start" xml:space="preserve">repite la respuesta guardada</text>
+  <text x="520.0" y="666.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">reintento · +30 min</text>
+  <text x="520.0" y="691.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#64748b" text-anchor="start" xml:space="preserve">repite la respuesta guardada</text>
+  <rect x="470" y="730" width="390" height="62" rx="15.5" fill="#a7f3d0" stroke="#047857" stroke-width="2"/>
+  <text x="665.0" y="765.7" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="19" fill="#374151" text-anchor="middle" xml:space="preserve">1 cargo · 49 €</text>
+  <polyline points="440.0,366.0 440.0,792.0" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 5"/>
+  <text x="30.0" y="843.8" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="18" fill="#1e40af" text-anchor="start" xml:space="preserve">La clave no evita el reintento: evita que cambie el mundo otra vez.</text>
+  <text x="30.0" y="871.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#64748b" text-anchor="start" xml:space="preserve">Stripe guarda el resultado de la primera petición —éxito o error— y lo repite durante 24 h.</text>
+</svg>

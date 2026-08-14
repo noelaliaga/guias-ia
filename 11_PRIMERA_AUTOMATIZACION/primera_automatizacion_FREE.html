@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu primera automatización que no se rompe</title>
+<meta name="description" content="Montar una automatización es fácil. Que siga funcionando dentro de tres meses sin que nadie la mire es lo difícil. Idempotencia, reintentos, fallos silenciosos y la checklist antes de darla por hecha.">
+<meta name="author" content="Noel Aliaga">
+<meta name="theme-color" content="#0b0d10">
+<link rel="canonical" href="https://guias-ia.vercel.app/guias/tu-primera-automatizacion/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://guias-ia.vercel.app/guias/tu-primera-automatizacion/">
+<meta property="og:site_name" content="Biblioteca de Noel Aliaga">
+<meta property="og:title" content="Tu primera automatización que no se rompe">
+<meta property="og:description" content="Montar una automatización es fácil. Que siga funcionando dentro de tres meses sin que nadie la mire es lo difícil. Idempotencia, reintentos, fallos silenciosos y la checklist antes de darla por hecha.">
+<meta property="og:image" content="https://guias-ia.vercel.app/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d10;--bg-2:#0f1217;--surface:#14181f;--surface-2:#1a1f28;
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
+  --text:#f3f5f7;--text-dim:#a4adba;--text-faint:#8a939f;
+  --accent:#5eead4;--accent-2:#38bdf8;--warn:#fbbf24;--danger:#fb7185;--green:#4ade80;
+  --radius:16px;--sidebar:280px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 520px at 86% -8%,rgba(56,189,248,.10),transparent 60%),radial-gradient(720px 520px at -4% 4%,rgba(94,234,212,.08),transparent 55%)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+*:focus-visible{outline:2px solid rgba(94,234,212,.65);outline-offset:3px;border-radius:6px}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+section[id]{scroll-margin-top:70px}
+.skip{position:absolute;left:-9999px;top:0;z-index:200;background:var(--surface);color:var(--text);padding:12px 18px;border:1px solid var(--border-strong);border-radius:0 0 10px 0;font-family:'Space Grotesk';font-weight:600;font-size:14px}
+.skip:focus{left:0}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.eyebrow-pill .pulse{animation:none}}
+.eyebrow-pill{font-family:'JetBrains Mono';font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:6px 14px;display:inline-flex;align-items:center;gap:9px;background:rgba(94,234,212,.05);margin-bottom:18px}
+.eyebrow-pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--border);background:rgba(11,13,16,.6);backdrop-filter:blur(10px);padding:24px 14px}
+.sb-brand{font-family:'Space Grotesk';font-weight:700;font-size:14px;padding:0 8px;display:flex;gap:9px;align-items:center}
+.sb-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.sb-tag{margin:8px 8px 18px;font-family:'JetBrains Mono';font-size:9px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase;border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px;display:inline-block}
+.sb-nav a{display:flex;gap:9px;align-items:baseline;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--text-dim);font-size:12.5px;transition:.15s}
+.sb-nav a:hover{background:var(--surface);color:var(--text)}
+.sb-nav a.active{background:var(--surface-2);color:var(--accent)}
+.sb-nav a .num{font-family:'JetBrains Mono';font-size:10px;color:var(--text-faint);min-width:20px}
+.sb-nav a.active .num{color:var(--accent)}
+.sb-back{margin:18px 8px 0;padding-top:14px;border-top:1px solid var(--border);display:block;font-size:12px;color:var(--text-faint);text-decoration:none;transition:.15s}
+.sb-back:hover{color:var(--accent)}
+.main{flex:1;min-width:0}
+.content{max-width:760px;margin:0 auto;padding:0 30px 100px}
+.topmobile{display:none}
+.crumbs{font-family:'JetBrains Mono';font-size:11px;color:var(--text-faint);padding-top:26px;letter-spacing:.04em}
+.crumbs a{color:var(--text-faint);text-decoration:none}
+.crumbs a:hover{color:var(--accent)}
+section{padding:42px 0;border-top:1px solid var(--border)}
+section.hero{border-top:none;padding-top:24px}
+.eyebrow{font-family:'JetBrains Mono';font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.errnum{font-family:'JetBrains Mono';font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent-2);margin-bottom:10px}
+h1{font-family:'Space Grotesk';font-weight:700;font-size:clamp(30px,5.4vw,52px);line-height:1.04;letter-spacing:-.02em;margin-bottom:18px;text-wrap:balance}
+h1 .hl{color:var(--accent)}
+h2{font-family:'Space Grotesk';font-weight:700;font-size:clamp(21px,3.4vw,29px);line-height:1.14;letter-spacing:-.01em;margin:6px 0 16px;text-wrap:balance}
+h3{font-family:'Space Grotesk';font-weight:600;font-size:16px;margin:20px 0 8px;color:var(--text)}
+p{color:var(--text-dim);margin-bottom:14px;text-wrap:pretty}
+p strong,li strong{color:var(--text);font-weight:600}
+.lead{font-size:18px;color:var(--text-dim);max-width:620px;text-wrap:pretty}
+em{color:var(--text);font-style:italic}
+ul,ol{color:var(--text-dim);margin:0 0 14px 20px}
+li{margin-bottom:8px}
+.tag-prob{color:var(--danger);font-weight:600}
+.tag-sol{color:var(--accent);font-weight:600}
+.note{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:15px 18px;margin:16px 0;color:var(--text-dim);font-size:15px}
+.note.warn{border-left-color:var(--danger)}
+.note b{color:var(--text)}
+code.inl{font-family:'JetBrains Mono';font-size:.86em;color:var(--accent);background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.16);border-radius:6px;padding:2px 6px}
+.code{font-family:'JetBrains Mono';font-size:13px;line-height:1.8;background:#0a0c0f;border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0;overflow-x:auto;color:var(--text)}
+.code .c{color:var(--text-faint)}.code .k{color:var(--accent)}.code .s{color:var(--accent-2)}.code .w{color:var(--danger)}
+.who{margin-top:26px;display:flex;flex-wrap:wrap;gap:9px}
+.who span{font-size:12.5px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-family:'JetBrains Mono'}
+.bigline{font-family:'Space Grotesk';font-weight:600;font-size:clamp(20px,3vw,26px);line-height:1.3;color:var(--text);margin:8px 0}
+.bigline .hl{color:var(--accent)}
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px}
+.tbl th,.tbl td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl th{font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);font-weight:500}
+.tbl td{color:var(--text-dim)}
+.tbl tr:last-child td{border-bottom:none}
+.srcs{margin-top:14px;font-size:13.5px;color:var(--text-faint)}
+.srcs a{color:var(--text-dim);text-decoration:underline;text-underline-offset:3px}
+.srcs a:hover{color:var(--accent)}
+.nextup{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-top:26px}
+.nextup h3{margin-top:0}
+.nextup a{color:var(--accent);text-decoration:none;font-weight:600}
+.nextup a:hover{text-decoration:underline}
+footer{border-top:1px solid var(--border);padding:34px 0;text-align:center}
+footer p{font-size:12.5px;color:var(--text-faint);margin-bottom:6px}
+footer .sig{display:inline-block;margin:8px 0 6px;font-family:'Space Grotesk';font-weight:600;font-size:15px;text-decoration:none;color:var(--text-dim)}
+footer .sig:hover{color:var(--accent)}
+::selection{background:rgba(94,234,212,.25);color:#fff}
+@media(max-width:920px){
+  .sidebar{display:none}
+  .topmobile{display:flex;position:sticky;top:0;z-index:50;align-items:center;justify-content:space-between;height:56px;padding:0 18px;background:rgba(11,13,16,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .topmobile .b{font-family:'Space Grotesk';font-weight:700;font-size:12.5px;display:flex;gap:8px;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topmobile .b .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+  .topmobile .tg{font-family:'JetBrains Mono';font-size:9px;letter-spacing:1px;color:var(--text-faint);text-decoration:none;flex-shrink:0}
+  .topmobile .tg:hover{color:var(--accent)}
+}
+@media(max-width:520px){section{padding:34px 0}.content{padding:0 20px 70px}.tbl th,.tbl td{padding:9px 8px}}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.tblwrap .tbl{margin:0;min-width:min(100%,420px)}
+body{overflow-x:hidden}
+
+/* ══════════════════════════════════════════════════════════════════════
+   CAPA V4b · el lenguaje visual de la biblioteca aplicado a esta guía
+   ──────────────────────────────────────────────────────────────────────
+   Personalidad de esta guía: lo que falla callando. Por eso la pieza
+   central es un diagrama comparativo —dos finales del mismo reintento—
+   y no un adorno.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* El anillo del antetítulo se quedó en el turquesa de la versión oscura */
+.eyebrow-pill{border-color:rgba(2,132,199,.32)!important}
+
+/* --- Antetítulo de sección, ahora con icono --- */
+.errnum{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.errnum .ico{
+  width:19px;height:19px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+}
+
+/* --- El énfasis en serif itálica dentro del texto corrido ---
+   Una frase por sección como mucho. --accent (#0369a1) da 5,6:1. */
+.en{
+  font-family:var(--serif,'Newsreader',Georgia,serif)!important;
+  font-style:italic;font-weight:600;color:var(--text);
+  letter-spacing:-.008em;font-size:1.06em;
+}
+.en.az{color:var(--accent)}
+
+/* --- Avisos con nombre: el título salta a su propia línea --- */
+.note b:first-child{
+  display:block;font-family:var(--serif,'Newsreader',Georgia,serif);
+  font-style:italic;font-weight:500;font-size:17.5px;line-height:1.2;
+  color:var(--accent);letter-spacing:-.012em;margin:0 0 6px;
+}
+.note.warn b:first-child{color:var(--danger)}
+
+/* --- Terminal con cromo de ventana --- */
+.term{
+  background:#0f141d;border:1px solid rgba(56,189,248,.16);border-radius:12px;
+  margin:18px 0 22px;overflow:hidden;
+  box-shadow:0 2px 4px rgba(11,15,20,.10),0 22px 50px -30px rgba(11,15,20,.5);
+}
+.term .barra{
+  display:flex;align-items:center;gap:7px;padding:9px 13px;
+  background:#171d29;border-bottom:1px solid rgba(255,255,255,.055);
+}
+.term .pt{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.term .pt1{background:#e0555f}.term .pt2{background:#d3a13c}.term .pt3{background:#48a86b}
+.term .nom{
+  flex:1;text-align:center;font-size:10.2px;color:#7a8ba0;
+  letter-spacing:.07em;text-transform:uppercase;margin-right:39px;
+}
+.term pre{
+  margin:0!important;padding:15px 17px!important;overflow-x:auto;
+  font-size:12.2px;line-height:1.78;background:none!important;border:0!important;
+  box-shadow:none!important;border-radius:0!important;color:#c3cedd!important;
+}
+.term .mono-c{color:#5f7086!important}
+.term .mono-a{color:#7dd3fc!important}
+.term .mono-v{color:#6ee7a8!important}
+.term .mono-x{color:#f8a5a5!important}
+@media(max-width:560px){.term pre{font-size:11.2px}.term .nom{font-size:9.4px}}
+
+/* --- Las dos fichas de entrada --- */
+@keyframes sube{from{opacity:.25;transform:translateY(7px)}to{opacity:1;transform:none}}
+.ficha{
+  border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.72);
+  margin:0 0 16px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(11,15,20,.04),0 16px 34px -28px rgba(11,15,20,.4);
+}
+.ficha .fila{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px dashed var(--border-strong);
+  transition:background .18s ease;animation:sube .5s cubic-bezier(.16,1,.3,1) both;
+}
+.ficha .fila:nth-child(1){animation-delay:.03s}
+.ficha .fila:nth-child(2){animation-delay:.09s}
+.ficha .fila:nth-child(3){animation-delay:.15s}
+.ficha .fila:nth-child(4){animation-delay:.21s}
+.ficha .fila:last-child{border-bottom:0}
+.ficha .fila:hover{background:rgba(56,189,248,.08)}
+.ficha .n{font-size:10.5px;color:var(--text-faint);flex:0 0 20px}
+.ficha .q{font-weight:700;font-size:15.5px;color:var(--text);letter-spacing:-.01em}
+.ficha .p{margin-left:auto;font-size:11.5px;color:var(--text-faint);text-align:right;padding-left:14px}
+
+.recorrido{
+  border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.72);
+  padding:18px 18px 6px;margin:0 0 30px;
+  box-shadow:0 1px 2px rgba(11,15,20,.04),0 16px 34px -28px rgba(11,15,20,.4);
+}
+.recorrido .tit{
+  font-family:var(--serif,'Newsreader',Georgia,serif);font-style:italic;font-weight:500;
+  color:var(--accent-2);font-size:20px;letter-spacing:-.012em;margin:0 0 10px;
+}
+.recorrido ol{list-style:none;margin:0;padding:0;counter-reset:r}
+.recorrido li{counter-increment:r}
+.recorrido a{
+  display:flex;align-items:baseline;gap:12px;padding:9px 2px;
+  border-bottom:1px dashed var(--border);text-decoration:none;
+  color:var(--text-dim);font-size:14.5px;transition:color .18s ease;
+}
+.recorrido li:last-child a{border-bottom:0}
+.recorrido a::before{
+  content:counter(r,decimal-leading-zero);font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--text-faint);flex:0 0 20px;
+}
+.recorrido a::after{
+  content:'\2192';margin-left:auto;color:var(--accent);
+  opacity:0;transform:translateX(-5px);transition:opacity .2s ease,transform .2s ease;
+}
+.recorrido a:hover,.recorrido a:focus-visible{color:var(--accent)}
+.recorrido a:hover::after,.recorrido a:focus-visible::after{opacity:1;transform:none}
+@media(max-width:560px){.ficha .p{margin-left:34px;text-align:left;padding-left:0;flex-basis:100%}}
+
+/* --- Dos paneles enfrentados --- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:18px 0 26px}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+.pan{border:1px solid var(--border);border-radius:14px;padding:15px 18px 4px;background:rgba(255,255,255,.72)}
+.pan.si{border-color:rgba(2,132,199,.28);background:rgba(56,189,248,.07)}
+.pan .rot{display:block;font-size:10.4px;letter-spacing:.11em;text-transform:uppercase;color:var(--text-faint);margin:0 0 12px}
+.pan.si .rot{color:var(--accent)}
+.pan ul{list-style:none;margin:0;padding:0}
+.pan li{position:relative;padding:0 0 14px 23px;font-size:14.5px;line-height:1.6;color:var(--text-dim)}
+.pan li::before{position:absolute;left:0;top:1px;font-size:12.5px;font-family:'JetBrains Mono',monospace}
+.pan.si li::before{content:'\2713';color:var(--accent)}
+.pan.no li::before{content:'\2715';color:var(--text-faint)}
+.pan li b{color:var(--text);font-weight:700}
+
+/* --- El diagrama --- */
+.dgm{margin:22px 0 24px}
+.dgm .marco{
+  background:#fff;border:1px solid var(--border);border-radius:16px;
+  padding:14px;overflow-x:auto;
+  box-shadow:0 1px 2px rgba(11,15,20,.04),0 20px 44px -30px rgba(11,15,20,.4);
+}
+.dgm svg{display:block;width:100%;height:auto;min-width:520px}
+.dgm figcaption{margin-top:11px;font-size:13px;line-height:1.6;color:var(--text-faint)}
+
+/* piel-v4 fuerza la sans en todo lo que no sea <pre>/<code>. Estas piezas
+   son monoespaciadas a propósito. */
+.term pre span,.term .nom,.ficha .n,.ficha .p,.pan .rot,.dgm figcaption,.dgm svg text{
+  font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace!important;
+}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+
+<link rel="stylesheet" href="/_assets/piel-v4.css">
+</head>
+<body>
+<a class="skip" href="#intro">Saltar al contenido</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-disparo" viewBox="0 0 24 24"><path d="M13.4 2.8 5.4 13.4h5L10 21.2l8-10.6h-5z"/></symbol>
+    <symbol id="i-elegir" viewBox="0 0 24 24"><path d="M3.5 4.5h17l-6.7 7.7v7.3l-3.6-2.3v-5z"/></symbol>
+    <symbol id="i-doble" viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="12.2" height="12.2" rx="2"/><path d="M8.6 20.8h10.2a2 2 0 0 0 2-2V8.6"/></symbol>
+    <symbol id="i-silencio" viewBox="0 0 24 24"><path d="M18 16.4H6l1.7-2.6V9.5a4.3 4.3 0 0 1 8.6 0v4.3z"/><path d="M10.2 19.4a2 2 0 0 0 3.6 0"/><path d="M3.4 3.4 20.6 20.6"/></symbol>
+    <symbol id="i-reintento" viewBox="0 0 24 24"><path d="M20.4 12a8.4 8.4 0 1 1-2.7-6.2"/><path d="M20.8 3.2v4.4h-4.4"/></symbol>
+    <symbol id="i-forma" viewBox="0 0 24 24"><rect x="2.8" y="8.4" width="7.2" height="7.2" rx="1.3"/><circle cx="17.8" cy="12" r="3.7"/><path d="M11.4 12h2.5"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9.4 6.3h11M9.4 12h11M9.4 17.7h11"/><path d="m3.4 6 1.3 1.3 2.2-2.4M3.4 11.7 4.7 13l2.2-2.4M3.4 17.4l1.3 1.3 2.2-2.4"/></symbol>
+  </defs>
+</svg>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="topmobile">
+  <div class="b"><span class="dot" aria-hidden="true"></span>Automatizaciones que aguantan</div>
+  <a class="tg" href="/">← Biblioteca</a>
+</div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="dot" aria-hidden="true"></span>Automatizaciones que aguantan</div>
+    <span class="sb-tag">Guía libre</span>
+    <nav class="sb-nav" id="nav" aria-label="Índice de la guía">
+      <a href="#intro"><span class="num">00</span>Empieza aquí</a>
+      <a href="#s01"><span class="num">01</span>Disparador → acción</a>
+      <a href="#s02"><span class="num">02</span>Empieza por lo que odias</a>
+      <a href="#s03"><span class="num">03</span>¿Y si se ejecuta dos veces?</a>
+      <a href="#s04"><span class="num">04</span>Fallar en silencio</a>
+      <a href="#s05"><span class="num">05</span>Reintentos</a>
+      <a href="#s06"><span class="num">06</span>Datos que cambian de forma</a>
+      <a href="#s07"><span class="num">07</span>La checklist</a>
+      <a href="#cierre"><span class="num">✦</span>El cierre</a>
+    </nav>
+    <a class="sb-back" href="/">← Todas las guías</a>
+  </aside>
+  <main class="main">
+  <div class="content">
+
+  <nav class="crumbs" aria-label="Migas de pan">
+    <a href="/">Inicio</a> › <a href="/">Guías</a> › <span>Automatizaciones que aguantan</span>
+  </nav>
+
+  <section class="hero" id="intro">
+    <span class="eyebrow-pill"><span class="pulse" aria-hidden="true"></span>Para quien ya ha montado su primer flujo</span>
+    <h1>Tu primera automatización <span class="hl">que no se rompe</span></h1>
+    <p class="lead">Montar una automatización es fácil: una tarde y un tutorial. Que siga funcionando dentro de tres meses, sin que nadie la mire, es otra cosa. Esta guía va de lo segundo.</p>
+    <div class="who">
+      <span>n8n</span><span>Make</span><span>Zapier</span><span>Webhooks</span><span>Scripts propios</span><span>APIs</span>
+    </div>
+    <div class="note"><b>La idea que ordena todo lo demás</b> El fallo más caro no es el que te da error. Es el que <strong>falla en silencio</strong> mientras tú sigues creyendo que funciona. Un error lo arreglas en diez minutos; un flujo parado tres semanas te lo cuenta un cliente enfadado.</div>
+
+    <div class="ficha">
+      <div class="fila"><span class="n">01</span><span class="q">Idempotencia</span><span class="p">que repetirla no duela</span></div>
+      <div class="fila"><span class="n">02</span><span class="q">Avisos</span><span class="p">enterarte cuando falla</span></div>
+      <div class="fila"><span class="n">03</span><span class="q">Reintentos</span><span class="p">solo donde ayudan</span></div>
+      <div class="fila"><span class="n">04</span><span class="q">Validación</span><span class="p">parar antes de escribir basura</span></div>
+    </div>
+
+    <nav class="recorrido" aria-label="Índice de la guía">
+      <p class="tit">El recorrido &#8595;</p>
+      <ol>
+        <li><a href="#s01">Disparador &#8594; acción: el esqueleto de todas</a></li>
+        <li><a href="#s02">Empieza por el paso manual que odias</a></li>
+        <li><a href="#s03">¿Y si esto se ejecuta dos veces?</a></li>
+        <li><a href="#s04">Fallar en silencio es peor que fallar</a></li>
+        <li><a href="#s05">Reintentos: red de seguridad o multiplicador</a></li>
+        <li><a href="#s06">Datos que cambian de forma</a></li>
+        <li><a href="#s07">La checklist antes de darla por hecha</a></li>
+        <li><a href="#cierre">Aguantar es la métrica</a></li>
+      </ol>
+    </nav>
+  </section>
+
+  <section id="s01">
+    <div class="errnum"><svg class="ico" aria-hidden="true"><use href="#i-disparo"/></svg><span>01 — El esqueleto</span></div>
+    <h2>Debajo de todas hay el <span class="hl">mismo</span> patrón: disparador → acción</h2>
+    <p>Da igual la herramienta. Toda automatización es <strong>algo que pasa</strong> y <strong>algo que se hace</strong> después. Cuando ves ese esqueleto dejas de aprender herramientas y empiezas a entender el problema. Solo hay tres formas de disparar:</p>
+    <h3>Por evento</h3>
+    <p>La herramienta vigila un sitio y actúa al detectar un cambio. Cómodo, pero casi siempre funciona por <em>sondeo</em>: mira cada X minutos. Eso es retraso, y riesgo de perderse lo que pasó mientras estuvo apagada.</p>
+    <h3>Por calendario</h3>
+    <p>A una hora fija. Lo más previsible y lo más traicionero: si un día no se ejecuta, <strong>no hay error que ver</strong>.</p>
+    <h3>Por webhook</h3>
+    <p>Le das una URL al otro sistema y es <em>él</em> quien te llama. Instantáneo y barato, pero aceptas sus reglas: entrega «al menos una vez», sin orden garantizado, y <span class="en">comprobando tú que quien llama es quien dice ser</span>.</p>
+    <div class="note reveal"><b>En la práctica</b> Stripe avisa de que un webhook puede recibir el mismo evento más de una vez y de que <strong>no garantiza el orden</strong>. GitHub pide responder con un <code class="inl">2XX</code> en menos de 10 segundos y hacer el trabajo pesado aparte, en una cola.</div>
+  </section>
+
+  <section id="s02">
+    <div class="errnum"><svg class="ico" aria-hidden="true"><use href="#i-elegir"/></svg><span>02 — La elección</span></div>
+    <h2>Empieza por el paso manual que <span class="hl">odias</span>, no por el que sería más impresionante</h2>
+    <p>La tentación es lo vistoso: el flujo que conecta cinco apps. Es el peor primer proyecto posible, porque tiene cinco sitios donde fallar. El buen candidato es aburrido y cumple tres cosas:</p>
+    <ul>
+      <li><strong>Lo haces a menudo.</strong> Si es una vez al trimestre, no compensa mantenerlo.</li>
+      <li><strong>Te fastidia.</strong> El fastidio es una señal honesta: significa que es mecánico.</li>
+      <li><strong>Cabe en una frase.</strong> «Cuando llega un formulario, guardo la fila y aviso por Telegram.» Si no cabe en un <em>si esto, entonces esto</em>, no está listo para automatizarse: <span class="en">está listo para escribirse</span>.</li>
+    </ul>
+    <div class="note warn reveal"><b>El filtro real es el tercero</b> Muchos procesos llevan dentro decisiones que nadie ha escrito nunca, y automatizar lo que no entiendes <span class="en">no lo arregla, lo acelera</span>. Escribe el proceso en cuatro líneas antes de abrir la herramienta: si aparece un «depende», ahí tienes el trabajo.</div>
+  </section>
+
+  <section id="s03">
+    <div class="errnum"><svg class="ico" aria-hidden="true"><use href="#i-doble"/></svg><span>03 — La pregunta que falta</span></div>
+    <h2>La pregunta que casi nadie se hace: ¿y si esto se ejecuta <span class="hl">dos</span> veces?</h2>
+    <p>Se ejecutará dos veces: webhook duplicado, reintento que salta, alguien que pulsa «volver a ejecutar», flujo cortado a mitad y relanzado.</p>
+    <p>A la propiedad de aguantar eso se le llama <strong>idempotencia</strong>, y suena peor de lo que es: una operación es idempotente si <strong>hacerla dos veces deja el mundo igual que hacerla una</strong>.</p>
+    <div class="tblwrap"><table class="tbl">
+      <thead><tr><th>Segura de repetir</th><th>No se puede repetir</th></tr></thead>
+      <tbody>
+        <tr><td>Poner el estado del pedido #4012 en «pagado»</td><td>Enviar el email de confirmación del pedido</td></tr>
+        <tr><td>Actualizar la fila cuyo identificador es <code class="inl">cliente_88</code></td><td>Añadir una fila nueva al final de la hoja</td></tr>
+        <tr><td>Guardar el archivo con un nombre fijo</td><td>Cobrar 49 €</td></tr>
+        <tr><td>Marcar la tarea como hecha</td><td>Publicar el post</td></tr>
+      </tbody>
+    </table></div>
+    <p>El patrón: la izquierda <em>fija un estado</em>; la derecha <em>añade un suceso al mundo</em>. Un estado se puede reescribir; <span class="en">enviar, cobrar y publicar, no</span>.</p>
+    <p>La solución canónica es la <strong>clave de idempotencia</strong>: mandas un identificador único con la petición y, si repites con la misma clave, el servidor devuelve <em>el resultado de la primera</em> en vez de volver a ejecutar. Stripe es la referencia: guarda ese primer resultado <strong>tanto si tuvo éxito como si falló</strong>, recomienda un UUID v4 y la acepta solo en <code class="inl">POST</code> (las <code class="inl">GET</code> y <code class="inl">DELETE</code> ya son idempotentes por definición).</p>
+    <div class="note reveal"><b>Si la API que usas no lo soporta</b> Lo normal, así que haz la versión casera: guarda el identificador del evento ya procesado y compruébalo antes de actuar. Es lo que Stripe recomienda para sus webhooks (registrar los <code class="inl">event id</code>) y lo que permite GitHub con su cabecera <code class="inl">X-GitHub-Delivery</code>.</div>
+    <p>Regla práctica: <strong>actualiza buscando por identificador en vez de crear</strong>. «Busca este email; si existe actualízalo, si no créalo» aguanta lo que «crea un cliente» no aguanta.</p>
+  </section>
+
+  <section id="s04">
+    <div class="errnum"><svg class="ico" aria-hidden="true"><use href="#i-silencio"/></svg><span>04 — El fallo caro</span></div>
+    <h2>Fallar en <span class="hl">silencio</span> es peor que fallar</h2>
+    <p>Un flujo que revienta con un error rojo es un flujo sano: te está informando. El problema son las tres formas de fallar callando.</p>
+    <p><strong>1. Se ejecutó y siguió como si nada.</strong> En n8n, el ajuste <em>On Error</em> permite detener el flujo, continuar con el último dato válido o continuar por una salida de error aparte. Lo segundo tiene usos legítimos, pero puesto por costumbre es veneno: el flujo <span class="en">termina en verde, con datos de otro</span>.</p>
+    <p><strong>2. No se ejecutó nunca.</strong> Credencial caducada, flujo despublicado, cambio del proveedor. No hay error <em>porque no hubo ejecución</em>, y ninguna herramienta avisa de algo que no ocurrió.</p>
+    <p><strong>3. Se ejecutó con datos vacíos.</strong> La consulta no devolvió nada y procesó cero elementos. Verde también.</p>
+    <div class="note warn reveal"><b>Lo mínimo</b> Un canal de aviso que <em>mires de verdad</em>. En n8n es un <strong>workflow de error</strong>: un flujo aparte cuyo primer nodo es el <code class="inl">Error Trigger</code>, se asigna en los ajustes del principal y recibe el mensaje, el nodo que falló y el enlace a la ejecución. Detalle que despista: <strong>solo se dispara en ejecuciones automáticas</strong>, no cuando pruebas a mano.</div>
+    <div class="term">
+      <div class="barra" aria-hidden="true"><span class="pt pt1"></span><span class="pt pt2"></span><span class="pt pt3"></span><span class="nom">el latido · enterarse del silencio</span></div>
+      <pre><span class="mono-c"># el flujo deja una marca cada vez que termina bien</span>
+<span class="mono-a">08:00</span>  informe-diario  <span class="mono-v">ok</span>     <span class="mono-c">(anteayer)</span>
+<span class="mono-a">08:00</span>  informe-diario  <span class="mono-v">ok</span>     <span class="mono-c">(ayer)</span>
+<span class="mono-a">08:00</span>  ..............  <span class="mono-x">nada</span>   <span class="mono-c">(hoy)</span>
+
+<span class="mono-c"># nadie ha dado error. simplemente no se ejecutó.</span>
+<span class="mono-c"># sin latido, esto no se ve hasta que alguien pregunta.</span></pre>
+    </div>
+    <p>Make tiene su equivalente: la directiva <em>Break</em> guarda el paquete fallido como <strong>ejecución incompleta</strong>. Y para el caso 2, la solución barata es un <strong>latido</strong>: que el flujo deje una marca al terminar bien, y que algo te avise si no aparece cuando tocaba.</p>
+  </section>
+
+  <section id="s05">
+    <div class="errnum"><svg class="ico" aria-hidden="true"><use href="#i-reintento"/></svg><span>05 — La red de seguridad</span></div>
+    <h2>Reintentos: cuándo ayudan y cuándo <span class="hl">multiplican</span> el desastre</h2>
+    <p>Reintentar es la red de seguridad más rentable que existe… para un tipo concreto de fallo:</p>
+    <ul>
+      <li><strong>Temporales</strong> — tiempo de espera agotado, <code class="inl">429</code> por límite de peticiones, <code class="inl">5xx</code> del otro lado. Aquí funciona: el problema es el momento, no la petición.</li>
+      <li><strong>Permanentes</strong> — <code class="inl">401</code> de credencial caducada, <code class="inl">404</code>, un campo obligatorio que falta. Aquí solo repites el mismo error, gastas cuota y retrasas el aviso.</li>
+    </ul>
+    <div class="term">
+      <div class="barra" aria-hidden="true"><span class="pt pt1"></span><span class="pt pt2"></span><span class="pt pt3"></span><span class="nom">qué merece reintento y qué no</span></div>
+      <pre><span class="mono-c"># temporales · el problema es el momento, no la petición</span>
+<span class="mono-v">408</span>  tiempo de espera agotado   <span class="mono-c">→ reintenta</span>
+<span class="mono-v">429</span>  demasiadas peticiones      <span class="mono-c">→ reintenta, más despacio</span>
+<span class="mono-v">503</span>  el otro lado está caído    <span class="mono-c">→ reintenta</span>
+
+<span class="mono-c"># permanentes · reintentar solo repite el mismo error</span>
+<span class="mono-x">401</span>  credencial caducada        <span class="mono-c">→ avisa, no reintentes</span>
+<span class="mono-x">404</span>  ya no existe               <span class="mono-c">→ avisa, no reintentes</span>
+<span class="mono-x">422</span>  falta un campo obligatorio <span class="mono-c">→ avisa, no reintentes</span></pre>
+    </div>
+    <p>El segundo principio es <strong>espaciar</strong>, con esperas crecientes: Stripe reintenta un webhook <strong>hasta tres días con retroceso exponencial</strong>; Zapier, hasta cinco veces con intervalos que crecen (5 min, 30 min, 1 h, 3 h, 6 h) y avisa por email solo al fallar el último; Make deja fijar intentos e intervalo en <em>Break</em>; n8n tiene <code class="inl">Retry On Fail</code> por nodo con su <code class="inl">Wait Between Tries (ms)</code> —si la API admite una petición por segundo, ahí pones <code class="inl">1000</code>.</p>
+    <div class="note warn reveal"><b>El desastre clásico</b> Reintentos sobre una operación que <strong>no</strong> es segura de repetir. El primer intento sí llegó, pero la respuesta se perdió por el camino; el reintento vuelve a enviar. Resultado: tres emails idénticos, o tres cargos.</div>
+    <figure class="dgm">
+      <div class="marco">
+        <svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="dgm-t dgm-d" viewBox="4 -2 882 906" width="882" height="906" role="img">
+          <title id="dgm-t">El mismo reintento, dos finales</title>
+          <desc id="dgm-d">Un cobro de 49 euros cuya respuesta se pierde y se reintenta dos veces. Sin cabecera de idempotencia el servidor cobra las tres veces: 147 euros. Con ella cobra una vez y en los dos reintentos repite la respuesta que guardó: 49 euros.</desc>
+          <rect x="4" y="-2" width="882" height="906" fill="#ffffff"/>
+          <text x="30.0" y="50.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="30" fill="#1e40af" text-anchor="start" xml:space="preserve">El mismo reintento, dos finales</text>
+          <text x="30.0" y="81.2" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="15" fill="#64748b" text-anchor="start" xml:space="preserve">Un cobro que se reintenta tres veces. La cabecera decide el resultado.</text>
+          <ellipse cx="440.0" cy="137.0" rx="135.0" ry="33.0" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+          <text x="440.0" y="141.1" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="16" fill="#374151" text-anchor="middle" xml:space="preserve">POST · cobrar 49 €</text>
+          <text x="441.0" y="189.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#64748b" text-anchor="middle" xml:space="preserve">el cargo se hace · la respuesta se pierde por el camino</text>
+          <polyline points="440.0,206.0 440.0,238.0" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="440.0" y1="238.0" x2="445.1" y2="226.0" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/><line x1="440.0" y1="238.0" x2="434.9" y2="226.0" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="440.0,242 565,294.0 440.0,346 315,294.0" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+          <text x="440.0" y="297.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#374151" text-anchor="middle" xml:space="preserve">¿lleva clave?</text>
+          <polyline points="370.0,316.0 300.0,356.0 220.0,400.0" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="220.0" y1="400.0" x2="232.9" y2="398.7" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/><line x1="220.0" y1="400.0" x2="228.0" y2="389.8" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/>
+          <polyline points="510.0,316.0 580.0,356.0 665.0,400.0" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="665.0" y1="400.0" x2="656.7" y2="390.0" stroke="#047857" stroke-width="2" stroke-linecap="round"/><line x1="665.0" y1="400.0" x2="652.0" y2="399.0" stroke="#047857" stroke-width="2" stroke-linecap="round"/>
+          <text x="30.0" y="385.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="22" fill="#b91c1c" text-anchor="start" xml:space="preserve">SIN CLAVE</text>
+          <rect x="30" y="404" width="380" height="86" rx="21.5" fill="#1e293b" stroke="#1e293b" stroke-width="1"/>
+          <text x="48.0" y="429.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#22c55e" text-anchor="start" xml:space="preserve">POST /v1/charges</text>
+          <text x="48.0" y="451.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#22c55e" text-anchor="start" xml:space="preserve">amount=4900</text>
+          <text x="48.0" y="473.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#94a3b8" text-anchor="start" xml:space="preserve">— sin cabecera de idempotencia</text>
+          <polyline points="56.0,522.0 56.0,698.0" fill="none" stroke="#b91c1c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="56.0" cy="532.0" rx="6.0" ry="6.0" fill="#b91c1c" stroke="#b91c1c" stroke-width="1"/>
+          <ellipse cx="56.0" cy="598.0" rx="6.0" ry="6.0" fill="#b91c1c" stroke="#b91c1c" stroke-width="1"/>
+          <ellipse cx="56.0" cy="664.0" rx="6.0" ry="6.0" fill="#b91c1c" stroke="#b91c1c" stroke-width="1"/>
+          <text x="80.0" y="534.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">intento 1 · 00:00</text>
+          <text x="80.0" y="559.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#b91c1c" text-anchor="start" xml:space="preserve">cobra 49 €</text>
+          <text x="80.0" y="600.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">reintento · +5 min</text>
+          <text x="80.0" y="625.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#b91c1c" text-anchor="start" xml:space="preserve">cobra 49 € otra vez</text>
+          <text x="80.0" y="666.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">reintento · +30 min</text>
+          <text x="80.0" y="691.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#b91c1c" text-anchor="start" xml:space="preserve">cobra 49 € otra vez</text>
+          <rect x="30" y="730" width="380" height="62" rx="15.5" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+          <text x="220.0" y="765.7" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="19" fill="#374151" text-anchor="middle" xml:space="preserve">3 cargos · 147 €</text>
+          <text x="470.0" y="385.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="22" fill="#047857" text-anchor="start" xml:space="preserve">CON CLAVE</text>
+          <rect x="470" y="404" width="390" height="86" rx="21.5" fill="#1e293b" stroke="#1e293b" stroke-width="1"/>
+          <text x="488.0" y="429.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#22c55e" text-anchor="start" xml:space="preserve">POST /v1/charges</text>
+          <text x="488.0" y="451.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#7dd3fc" text-anchor="start" xml:space="preserve">Idempotency-Key: 9f2c1e40-…</text>
+          <text x="488.0" y="473.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#22c55e" text-anchor="start" xml:space="preserve">amount=4900</text>
+          <polyline points="496.0,522.0 496.0,698.0" fill="none" stroke="#047857" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="496.0" cy="532.0" rx="6.0" ry="6.0" fill="#047857" stroke="#047857" stroke-width="1"/>
+          <ellipse cx="496.0" cy="598.0" rx="6.0" ry="6.0" fill="#ffffff" stroke="#047857" stroke-width="1"/>
+          <ellipse cx="496.0" cy="664.0" rx="6.0" ry="6.0" fill="#ffffff" stroke="#047857" stroke-width="1"/>
+          <text x="520.0" y="534.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">intento 1 · 00:00</text>
+          <text x="520.0" y="559.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#047857" text-anchor="start" xml:space="preserve">cobra 49 €</text>
+          <text x="520.0" y="600.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">reintento · +5 min</text>
+          <text x="520.0" y="625.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#64748b" text-anchor="start" xml:space="preserve">repite la respuesta guardada</text>
+          <text x="520.0" y="666.3" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="14" fill="#64748b" text-anchor="start" xml:space="preserve">reintento · +30 min</text>
+          <text x="520.0" y="691.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="17" fill="#64748b" text-anchor="start" xml:space="preserve">repite la respuesta guardada</text>
+          <rect x="470" y="730" width="390" height="62" rx="15.5" fill="#a7f3d0" stroke="#047857" stroke-width="2"/>
+          <text x="665.0" y="765.7" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="19" fill="#374151" text-anchor="middle" xml:space="preserve">1 cargo · 49 €</text>
+          <polyline points="440.0,366.0 440.0,792.0" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 5"/>
+          <text x="30.0" y="843.8" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="18" fill="#1e40af" text-anchor="start" xml:space="preserve">La clave no evita el reintento: evita que cambie el mundo otra vez.</text>
+          <text x="30.0" y="871.4" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace" font-size="13" fill="#64748b" text-anchor="start" xml:space="preserve">Stripe guarda el resultado de la primera petición —éxito o error— y lo repite durante 24 h.</text>
+        </svg>
+      </div>
+      <figcaption>La misma petición, tres veces. Lo único que cambia entre las dos columnas es una cabecera.</figcaption>
+    </figure>
+    <div class="bigline reveal">Reintentos sin idempotencia no son una red de seguridad: <span class="hl">son un multiplicador.</span></div>
+  </section>
+
+  <section id="s06">
+    <div class="errnum"><svg class="ico" aria-hidden="true"><use href="#i-forma"/></svg><span>06 — Los datos se mueven</span></div>
+    <h2>Datos que cambian de <span class="hl">forma</span>: funcionó seis meses y un día dejó de hacerlo</h2>
+    <p>Este fallo desconcierta porque tú no tocaste nada. Y es verdad: tocaron los datos. Alguien renombró «Teléfono» a «Tel.». Un campo que siempre venía relleno llegó vacío. Un móvil llegó como número y perdió el cero. Tu flujo, que daba por hecha una forma concreta, se rompe o —peor— <span class="en">sigue y escribe basura</span>.</p>
+    <p>Los proveedores serios lo saben y por eso <strong>versionan</strong>: Stripe fija la versión de la API en el momento en que se genera el evento, y los objetos ya creados no cambian retroactivamente. GitHub recomienda comprobar la cabecera del tipo de evento y el campo <code class="inl">action</code> antes de procesar, en vez de dar por supuesto lo que llega.</p>
+    <div class="note reveal"><b>Tu parte, en pequeño</b> Valida la entrada al principio. Que los campos de los que depende todo existan y tengan la forma esperada, y si no, <strong>para con un error claro</strong>. Un fallo ruidoso en el paso 1 cuesta diez minutos; un dato corrupto que llega al paso 7 <span class="en">cuesta la tarde</span>.</div>
+  </section>
+
+  <section id="s07">
+    <div class="errnum"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span>07 — Antes de soltarla</span></div>
+    <h2>La <span class="hl">checklist</span> antes de darla por hecha</h2>
+    <p>Cuando funciona en la prueba empieza el trabajo de verdad. Diez preguntas que separan una demo de algo que puedes dejar corriendo:</p>
+    <ol>
+      <li>¿Sé qué lo dispara, y qué pasa si el disparador deja de disparar?</li>
+      <li>Si se ejecuta dos veces con la misma entrada, ¿el resultado es el mismo?</li>
+      <li>¿Hay clave de idempotencia, o al menos un registro de «esto ya lo procesé»?</li>
+      <li>¿Los reintentos están donde sirven y desactivados donde no?</li>
+      <li>¿Me entero de los fallos por un canal que miro de verdad?</li>
+      <li>¿Me entero también del <em>silencio</em>: de la ejecución que no ocurrió?</li>
+      <li>¿Valido los campos críticos al principio y paro con un error claro si no vienen?</li>
+      <li>El «continuar aunque falle», ¿está puesto a propósito o se quedó por defecto?</li>
+      <li>¿Puedo ver el historial y relanzar una ejecución concreta sin romper nada?</li>
+      <li>¿Está escrito qué hace, quién depende de ella y qué mirar primero si se cae?</li>
+    </ol>
+    <div class="note reveal"><b>La prueba que casi nadie hace</b> Ejecútala a mano con un caso feo. Un campo vacío. Un nombre con tilde y apóstrofo. El mismo evento dos veces seguidas. Un texto donde esperabas un número.</div>
+  </section>
+
+  <section id="cierre">
+    <div class="eyebrow">El cierre</div>
+    <h2><span class="hl">Aguantar</span> es la métrica</h2>
+    <div class="bigline reveal">Montar la automatización es la parte pequeña. <span class="hl">Lo que la mantiene viva cuando nadie la mira es todo lo demás.</span></div>
+    <p>Cuando empecé, medía si una automatización estaba bien por si funcionaba al pulsar «ejecutar». Ahora la mido por lo que pasa <em>cuando falla</em>: si falla y me entero, está bien montada; si falla y no me entero, <span class="en az">da igual lo elegante que sea el diagrama</span>.</p>
+    <p>Nada de esto requiere una herramienta concreta. Idempotencia, avisos, reintentos con criterio y validación de entrada valen igual en n8n, Make, Zapier o un script tuyo de cincuenta líneas: cambia dónde se pulsa, no lo que hay que pensar.</p>
+
+    <div class="nextup">
+      <h3>Sigue por aquí</h3>
+      <p>Todo lo anterior asume reglas claras: <em>si esto, entonces esto</em>. El paso siguiente empieza donde eso deja de bastar, cuando el proceso necesita <strong>criterio</strong> y no solo condiciones. Ahí entra <a href="/guias/hermes-agent-agente-autoalojado/">Hermes Agent: anatomía de un agente que trabaja solo</a>.</p>
+    </div>
+
+    <p class="srcs">Fuentes:
+      <a href="https://docs.n8n.io/build/flow-logic/handle-errors-gracefully" target="_blank" rel="noopener">n8n — Handle errors gracefully (workflows de error)</a> ·
+      <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.errortrigger/" target="_blank" rel="noopener">n8n — Error Trigger node</a> ·
+      <a href="https://docs.n8n.io/build/understand-workflows/workflow-components/work-with-nodes" target="_blank" rel="noopener">n8n — Ajustes de nodo (Retry On Fail, On Error)</a> ·
+      <a href="https://docs.n8n.io/integrations/builtin/handle-rate-limits" target="_blank" rel="noopener">n8n — Handle rate limits (Wait Between Tries)</a> ·
+      <a href="https://help.make.com/break-error-handler" target="_blank" rel="noopener">Make — Break error handler</a> ·
+      <a href="https://help.make.com/incomplete-executions" target="_blank" rel="noopener">Make — Incomplete executions</a> ·
+      <a href="https://help.zapier.com/hc/en-us/articles/19220226086797-What-is-replay" target="_blank" rel="noopener">Zapier — What is replay (autoreplay y sus intervalos)</a> ·
+      <a href="https://docs.stripe.com/api/idempotent_requests" target="_blank" rel="noopener">Stripe — Idempotent requests</a> ·
+      <a href="https://docs.stripe.com/webhooks" target="_blank" rel="noopener">Stripe — Webhooks (duplicados, orden, reintentos, firma)</a> ·
+      <a href="https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks" target="_blank" rel="noopener">GitHub — Best practices for using webhooks</a>
+    </p>
+  </section>
+
+  <footer>
+    <p>Aprender construyendo, y dejarlo escrito.</p>
+    <a class="sig" href="/">Biblioteca de Noel Aliaga</a>
+    <p>Guías libres sobre construir con IA</p>
+  </footer>
+
+  </div>
+  </main>
+</div>
+<script>
+(function(){
+  'use strict';
+  var bar=document.getElementById('progress');
+  if(bar){
+    var p=function(){var h=document.documentElement,s=h.scrollTop||document.body.scrollTop,m=(h.scrollHeight-h.clientHeight)||1;bar.style.width=(s/m*100)+'%';};
+    window.addEventListener('scroll',p,{passive:true});p();
+  }
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+  if(links.length){
+    var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+    var act=function(){
+      var pos=window.scrollY+140,idx=0;
+      secs.forEach(function(s,i){if(s&&s.offsetTop<=pos)idx=i;});
+      links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+    };
+    window.addEventListener('scroll',act,{passive:true});act();
+  }
+  var rev=document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+    },{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+    rev.forEach(function(el){io.observe(el);});
+  }else{
+    rev.forEach(function(el){el.classList.add('in');});
+  }
+})();
+</script>
+</body>
+</html>
