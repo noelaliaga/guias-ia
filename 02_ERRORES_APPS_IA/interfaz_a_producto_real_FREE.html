@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De interfaz bonita a producto real con IA — Guía completa</title>
+<meta name="description" content="La guía para convertir una demo hecha con IA en un producto estructurado, seguro y preparado para usuarios reales. Arquitectura, bases de datos, usuarios, pagos, seguridad, deploy y negocio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d10;--bg-2:#0f1217;--surface:#14181f;--surface-2:#1a1f28;
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
+  --text:#f3f5f7;--text-dim:#a4adba;--text-faint:#6b7480;
+  --accent:#5eead4;--accent-2:#38bdf8;--warn:#fbbf24;--danger:#fb7185;--green:#4ade80;
+  --radius:16px;--sidebar:264px;
+  --shadow-card:0 18px 50px -28px rgba(0,0,0,.7);
+  --shadow-glow:0 0 0 1px rgba(94,234,212,.08),0 24px 70px -30px rgba(56,189,248,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(900px 560px at 85% -10%,rgba(56,189,248,.10),transparent 60%),radial-gradient(720px 540px at 0% 4%,rgba(94,234,212,.08),transparent 55%),radial-gradient(680px 680px at 50% 116%,rgba(56,189,248,.05),transparent 60%)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+
+/* focus + scrollbar polish */
+*:focus-visible{outline:2px solid rgba(94,234,212,.65);outline-offset:3px;border-radius:6px}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* layout */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--border);background:rgba(11,13,16,.6);backdrop-filter:blur(10px);padding:26px 18px}
+.sb-brand{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk';font-weight:700;font-size:14px;margin-bottom:6px;padding:0 8px}
+.sb-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);flex-shrink:0}
+.sb-tag{margin:0 8px 22px;font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase;
+  border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px;display:inline-block;background:rgba(94,234,212,.05)}
+.sb-nav a{display:flex;gap:10px;align-items:baseline;padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--text-dim);font-size:13.5px;transition:.15s}
+.sb-nav a:hover{background:var(--surface);color:var(--text)}
+.sb-nav a.active{background:var(--surface-2);color:var(--accent)}
+.sb-nav a .num{font-family:'JetBrains Mono';font-size:11px;color:var(--text-faint);min-width:16px}
+.sb-nav a.active .num{color:var(--accent)}
+
+/* main */
+.main{flex:1;min-width:0}
+.content{max-width:760px;margin:0 auto;padding:0 28px 90px}
+.topmobile{display:none}
+
+section{padding:50px 0;border-top:1px solid var(--border)}
+section:first-of-type{border-top:none;padding-top:64px}
+.eyebrow{font-family:'JetBrains Mono';font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+h1{font-family:'Space Grotesk';font-weight:700;font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.02em;margin-bottom:18px;text-wrap:balance}
+h1 .hl{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:'Space Grotesk';font-weight:700;font-size:clamp(22px,3.4vw,30px);line-height:1.15;letter-spacing:-.01em;margin:14px 0 16px;text-wrap:balance}
+h3{font-family:'Space Grotesk';font-weight:600;font-size:18px;margin:30px 0 10px;color:var(--text)}
+p{color:var(--text-dim);margin-bottom:15px;text-wrap:pretty}
+p strong,li strong{color:var(--text);font-weight:600}
+.lead{font-size:19px;color:var(--text-dim);max-width:620px;text-wrap:pretty}
+em{color:var(--text);font-style:italic}
+code.inl{font-family:'JetBrains Mono';font-size:.86em;color:var(--accent);background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.16);border-radius:6px;padding:2px 6px}
+
+/* code block */
+.code{font-family:'JetBrains Mono';font-size:13px;line-height:1.85;background:#0a0c0f;border:1px solid var(--border);
+  border-radius:12px;padding:18px 20px;margin:16px 0;overflow-x:auto;color:var(--text)}
+.code .c{color:var(--text-faint)}/* comment */
+.code .k{color:var(--accent)}/* command */
+.code .s{color:var(--accent-2)}/* string/arg */
+.code .w{color:var(--danger)}/* warning */
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:14px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--border-strong);box-shadow:var(--shadow-card)}
+.card .t{font-family:'Space Grotesk';font-weight:600;font-size:15px;margin-bottom:8px;display:flex;gap:11px;align-items:center}
+.card .t .n{font-family:'Space Grotesk';font-weight:700;font-size:13px;color:var(--bg);background:linear-gradient(135deg,var(--accent),var(--accent-2));width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex-shrink:0}
+.card p:last-child{margin-bottom:0}
+.card.gold{border-color:rgba(94,234,212,.3);background:linear-gradient(160deg,rgba(94,234,212,.05),var(--surface))}
+.card.gold:hover{border-color:rgba(94,234,212,.5);box-shadow:var(--shadow-glow)}
+.card.red{border-color:rgba(251,113,133,.25)}
+.card.green{border-color:rgba(74,222,128,.25)}
+
+.note{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:16px 20px;margin:18px 0;color:var(--text-dim);font-size:15px}
+.note.warn{border-left-color:var(--warn)}
+.note.ok{border-left-color:var(--green)}
+.note b{color:var(--text)}
+
+/* flow */
+.flowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 24px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:13px}
+.flowline span{font-family:'JetBrains Mono';font-size:11.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text-dim);white-space:nowrap;transition:.2s}
+.flowline span.on{border-color:rgba(94,234,212,.32);color:var(--accent);background:rgba(94,234,212,.06)}
+.flowline i{color:var(--text-faint);font-style:normal}
+
+/* eyebrow pill */
+.eyebrow-pill{font-family:'JetBrains Mono';font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);
+  border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:6px 14px;display:inline-flex;align-items:center;gap:9px;background:rgba(94,234,212,.05);margin-bottom:20px}
+.eyebrow-pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2.4s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.eyebrow-pill .pulse{animation:none}}
+
+/* before/after compare */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.ba .col{border-radius:14px;padding:20px 22px;border:1px solid var(--border);background:var(--surface)}
+.ba .col.before{border-color:rgba(251,113,133,.28);background:linear-gradient(160deg,rgba(251,113,133,.05),var(--surface))}
+.ba .col.after{border-color:rgba(74,222,128,.28);background:linear-gradient(160deg,rgba(74,222,128,.05),var(--surface))}
+.ba .lab{font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ba .col.before .lab{color:var(--danger)}
+.ba .col.after .lab{color:var(--green)}
+.ba .col .h{font-family:'Space Grotesk';font-weight:600;font-size:15.5px;color:var(--text);margin-bottom:7px}
+.ba .col p{font-size:14px;margin:0}
+@media(max-width:560px){.ba{grid-template-columns:1fr}}
+
+/* journey system card */
+.journey{background:linear-gradient(165deg,var(--surface-2),var(--surface));border:1px solid var(--border-strong);border-radius:16px;overflow:hidden;margin:22px 0 4px;box-shadow:var(--shadow-glow)}
+.journey-head{display:flex;align-items:center;gap:7px;padding:13px 17px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.22)}
+.journey-head i{width:11px;height:11px;border-radius:50%;display:block}
+.journey-head .r{background:#fb7185}.journey-head .y{background:#fbbf24}.journey-head .g{background:#4ade80}
+.journey-head .ttl{margin-left:9px;font-family:'JetBrains Mono';font-size:12px;color:var(--text-faint)}
+.journey-body{padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.jstep{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;transition:background .2s}
+.jstep:hover{background:rgba(94,234,212,.045)}
+.jstep .jn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:'JetBrains Mono';font-weight:700;font-size:11.5px;
+  color:var(--accent);background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.22);flex-shrink:0}
+.jstep .ji{min-width:0}
+.jstep .ji b{font-family:'Space Grotesk';font-weight:600;font-size:13.5px;color:var(--text);display:block;line-height:1.25}
+.jstep.final{background:rgba(94,234,212,.05)}
+.jstep.final .jn{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--bg);border-color:transparent}
+.jstep.final .ji b{color:var(--accent)}
+@media(max-width:560px){.journey-body{grid-template-columns:1fr}}
+
+ol.steps{list-style:none;counter-reset:s;margin:8px 0}
+ol.steps li{position:relative;padding:0 0 20px 44px;border-left:2px solid var(--border);margin-left:12px}
+ol.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-14px;top:-3px;width:26px;height:26px;border-radius:50%;
+  background:var(--surface-2);border:1px solid var(--border-strong);color:var(--accent);font-family:'JetBrains Mono';font-weight:700;font-size:12px;display:grid;place-items:center}
+ol.steps li b{display:block;font-family:'Space Grotesk';color:var(--text);font-size:15px;margin-bottom:3px}
+ol.steps li span{font-size:14px;color:var(--text-dim)}
+
+.dont div,.do div{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);font-size:14.5px;color:var(--text-dim)}
+.dont div:last-child,.do div:last-child{border-bottom:none}
+.dont .m{color:var(--danger);font-family:'JetBrains Mono';flex-shrink:0}
+.do .m{color:var(--green);font-family:'JetBrains Mono';flex-shrink:0}
+
+/* checklist */
+.check li{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:14.5px;color:var(--text-dim);border-bottom:1px solid var(--border)}
+.check li:last-child{border-bottom:none}
+.check .box{width:19px;height:19px;border:1.5px solid var(--border-strong);border-radius:5px;flex-shrink:0;margin-top:2px;display:grid;place-items:center;transition:.15s}
+.check li.done .box{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent}
+.check li.done .box::after{content:"✓";color:var(--bg);font-size:12px;font-weight:700}
+.check li.done span{color:var(--text-faint);text-decoration:line-through}
+.reset{margin-top:10px;background:transparent;border:1px solid var(--border);color:var(--text-faint);font-family:'JetBrains Mono';font-size:11px;padding:7px 14px;border-radius:8px;cursor:pointer}
+.reset:hover{border-color:var(--accent);color:var(--accent)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+
+.bigline{font-family:'Space Grotesk';font-weight:600;font-size:clamp(20px,3vw,26px);line-height:1.3;color:var(--text);margin:8px 0 18px}
+.bigline .hl{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* CTA */
+.cta{margin-top:40px;background:linear-gradient(160deg,#10171c,#0c1014);border:1px solid var(--border-strong);border-radius:20px;padding:38px 30px;text-align:center;position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 120% at 50% 0%,rgba(94,234,212,.13),transparent 60%);pointer-events:none}
+.cta>*{position:relative;z-index:1}
+.cta h2{margin-bottom:12px}
+.cta p{max-width:520px;margin:0 auto 20px}
+.btn{display:inline-block;font-family:'Space Grotesk';font-weight:600;font-size:15px;color:var(--bg);
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:11px;padding:14px 30px;text-decoration:none;
+  box-shadow:0 10px 30px rgba(56,189,248,.22);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-note{display:block;margin-top:12px;font-size:11px;color:var(--text-faint);font-family:'JetBrains Mono'}
+
+footer{border-top:1px solid var(--border);padding:34px 0;text-align:center}
+footer p{font-size:12.5px;color:var(--text-faint);margin-bottom:6px}
+footer .sig{display:inline-block;margin:8px 0 6px;font-family:'Space Grotesk';font-weight:700;font-size:20px;text-decoration:none;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+::selection{background:rgba(94,234,212,.25);color:#fff}
+
+@media(max-width:920px){
+  .sidebar{display:none}
+  .topmobile{display:flex;position:sticky;top:0;z-index:50;align-items:center;justify-content:space-between;
+    height:56px;padding:0 20px;background:rgba(11,13,16,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .topmobile .b{font-family:'Space Grotesk';font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+  .topmobile .b .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .topmobile .tg{font-family:'JetBrains Mono';font-size:9px;letter-spacing:1px;color:var(--accent);border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px}
+}
+@media(max-width:520px){section{padding:38px 0}.content{padding:0 20px 70px}.cta{padding:28px 20px}}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<link rel="canonical" href="https://guias-ia.vercel.app/guias/de-interfaz-a-producto-real/">
+<meta property="og:url" content="https://guias-ia.vercel.app/guias/de-interfaz-a-producto-real/">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/_assets/piel-v4.css">
+<link rel="stylesheet" href="/_assets/capa-v4b.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-decidir" viewBox="0 0 24 24"><path d="M12 3.2 20.8 12 12 20.8 3.2 12z"/><path d="M12 8.4v4.2M12 15.8h.01"/></symbol>
+    <symbol id="i-piezas" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7" height="7" rx="1.6"/><rect x="13.6" y="3.4" width="7" height="7" rx="1.6"/><rect x="3.4" y="13.6" width="7" height="7" rx="1.6"/><rect x="13.6" y="13.6" width="7" height="7" rx="1.6"/></symbol>
+    <symbol id="i-bbdd" viewBox="0 0 24 24"><ellipse cx="12" cy="5.8" rx="7.6" ry="2.9"/><path d="M4.4 5.8v12.4c0 1.6 3.4 2.9 7.6 2.9s7.6-1.3 7.6-2.9V5.8"/><path d="M4.4 12c0 1.6 3.4 2.9 7.6 2.9s7.6-1.3 7.6-2.9"/></symbol>
+    <symbol id="i-usuarios" viewBox="0 0 24 24"><circle cx="9.4" cy="8" r="3.4"/><path d="M2.8 20.2c0-3.4 3-5.6 6.6-5.6s6.6 2.2 6.6 5.6"/><path d="M17 5.2a3.2 3.2 0 0 1 0 6M18.6 14.8c1.6.7 2.6 2 2.6 3.6"/></symbol>
+    <symbol id="i-pagos" viewBox="0 0 24 24"><rect x="2.6" y="5" width="18.8" height="14" rx="2.4"/><path d="M2.6 9.8h18.8M6.4 14.6h3.4"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4.6 6v6c0 4.6 3.1 7.9 7.4 9.2 4.3-1.3 7.4-4.6 7.4-9.2V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
+    <symbol id="i-qa" viewBox="0 0 24 24"><path d="M9.4 6.3h11M9.4 12h11M9.4 17.7h11"/><path d="m3.4 6 1.3 1.3 2.2-2.4M3.4 11.7 4.7 13l2.2-2.4M3.4 17.4l1.3 1.3 2.2-2.4"/></symbol>
+    <symbol id="i-publicar" viewBox="0 0 24 24"><path d="M12 3.2c3 2.2 4.6 5.4 4.6 9.2L12 17l-4.6-4.6c0-3.8 1.6-7 4.6-9.2z"/><circle cx="12" cy="10.4" r="1.9"/><path d="M9 18.2c-.9 1-1.3 2.1-1.3 2.6 1 0 2.2-.5 3-1.4M15 18.2c.9 1 1.3 2.1 1.3 2.6-1 0-2.2-.5-3-1.4"/></symbol>
+    <symbol id="i-vivo" viewBox="0 0 24 24"><path d="M2.8 12h4l2.2-5.4 3.4 11.2 2.6-7.4 1.6 1.6h4.6"/></symbol>
+    <symbol id="i-negocio" viewBox="0 0 24 24"><path d="M4 20V9.4M10 20V4.2M16 20v-7.6M22 20H2"/></symbol>
+    <symbol id="i-sistema" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="5.4" r="2.2"/><circle cx="19" cy="5.4" r="2.2"/><circle cx="5" cy="18.6" r="2.2"/><circle cx="19" cy="18.6" r="2.2"/><path d="m6.6 7 3.6 3.4M17.4 7l-3.6 3.4M6.6 17l3.6-3.4M17.4 17l-3.6-3.4"/></symbol>
+  </defs>
+</svg>
+
+<div class="progress" id="progress"></div>
+
+<div class="topmobile">
+  <div class="b"><span class="dot"></span>Interfaz → Producto</div>
+  <span class="tg">Guía completa</span>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="dot"></span>Interfaz → Producto</div>
+    <span class="sb-tag">Guía completa</span>
+    <nav class="sb-nav" id="nav">
+      <a href="#intro"><span class="num">00</span>Empieza aquí</a>
+      <a href="#era"><span class="num">01</span>La nueva era del software</a>
+      <a href="#arquitectura"><span class="num">02</span>Arquitectura mínima</a>
+      <a href="#bbdd"><span class="num">03</span>Bases de datos sin caos</a>
+      <a href="#usuarios"><span class="num">04</span>Usuarios y roles</a>
+      <a href="#pagos"><span class="num">05</span>Pagos y monetización</a>
+      <a href="#seguridad"><span class="num">06</span>Seguridad básica</a>
+      <a href="#qa"><span class="num">07</span>QA antes de publicar</a>
+      <a href="#deploy"><span class="num">08</span>Deploy profesional</a>
+      <a href="#mantenimiento"><span class="num">09</span>Mantenimiento</a>
+      <a href="#negocio"><span class="num">10</span>De herramienta a negocio</a>
+      <a href="#cierre"><span class="num">✦</span>Siguiente nivel</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+  <div class="content">
+
+  <section id="intro">
+    <span class="eyebrow-pill"><span class="pulse"></span>Para quien ya construye con IA y quiere ir en serio</span>
+    <h1>De interfaz bonita a <span class="hl">producto real</span> con IA</h1>
+    <p class="lead">Ya sabes generar interfaces con IA. Eso ya no es la barrera. Esta guía te da lo que de verdad separa una demo de un producto: la <strong>estructura</strong>, la <strong>seguridad</strong> y las <strong>decisiones</strong> que hacen que aguante usuarios reales.</p>
+
+    <div class="ba reveal">
+      <div class="col before">
+        <div class="lab">● Antes</div>
+        <div class="h">"Tengo una demo hecha con IA."</div>
+        <p>Funciona en tu pantalla, contigo manejándola, una vez. Impresiona en un vídeo y se cae con el primer usuario real.</p>
+      </div>
+      <div class="col after">
+        <div class="lab">● Después</div>
+        <div class="h">"Tengo un producto preparado para usuarios reales."</div>
+        <p>Estructurado, seguro, mantenible, con datos reales, recuperable y listo para cobrar.</p>
+      </div>
+    </div>
+
+    <div class="journey reveal">
+      <div class="journey-head"><i class="r"></i><i class="y"></i><i class="g"></i><span class="ttl">de_interfaz_a_producto.ruta — 10 módulos</span></div>
+      <div class="journey-body">
+        <div class="jstep"><span class="jn">01</span><div class="ji"><b>La nueva era</b></div></div>
+        <div class="jstep"><span class="jn">02</span><div class="ji"><b>Arquitectura mínima</b></div></div>
+        <div class="jstep"><span class="jn">03</span><div class="ji"><b>Bases de datos</b></div></div>
+        <div class="jstep"><span class="jn">04</span><div class="ji"><b>Usuarios y roles</b></div></div>
+        <div class="jstep"><span class="jn">05</span><div class="ji"><b>Pagos y monetización</b></div></div>
+        <div class="jstep"><span class="jn">06</span><div class="ji"><b>Seguridad básica</b></div></div>
+        <div class="jstep"><span class="jn">07</span><div class="ji"><b>QA antes de publicar</b></div></div>
+        <div class="jstep"><span class="jn">08</span><div class="ji"><b>Deploy profesional</b></div></div>
+        <div class="jstep"><span class="jn">09</span><div class="ji"><b>Mantenimiento</b></div></div>
+        <div class="jstep final"><span class="jn">10</span><div class="ji"><b>De herramienta a negocio</b></div></div>
+      </div>
+    </div>
+
+    <h3>Qué vas a montar</h3>
+    <div class="do">
+      <div><span class="m">✓</span><div>Una <strong>arquitectura mínima profesional</strong> que la IA respeta y tú entiendes</div></div>
+      <div><span class="m">✓</span><div>Una <strong>base de datos ordenada</strong>, con relaciones y permisos reales</div></div>
+      <div><span class="m">✓</span><div>Usuarios y roles bien separados (<strong>admin / cliente / usuario</strong>)</div></div>
+      <div><span class="m">✓</span><div>Pagos que gestionan <strong>todos los estados</strong>, no solo el "pago feliz"</div></div>
+      <div><span class="m">✓</span><div>Seguridad básica que evita el <strong>90% de los desastres</strong></div></div>
+      <div><span class="m">✓</span><div>Un <strong>deploy y un mantenimiento</strong> que no dependen de la suerte</div></div>
+    </div>
+
+    <div class="note reveal"><b>Una cosa clara desde el principio</b> Esto no te convierte en ingeniero senior. Te da el <strong>criterio</strong> para decidir bien y dirigir a la IA como un profesional — que es la verdadera ventaja.</div>
+  </section>
+
+  <section id="era">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-decidir"/></svg><span>01 — Qué construir</span></div>
+    <h2>Crear ya no es la barrera. <span class="hl">Decidir</span> qué crear, sí.</h2>
+    <p>Durante décadas, la barrera para construir software fue una sola: <strong>saber programar</strong>. Era un muro que dejaba fuera a casi todo el mundo. La IA lo ha tumbado. Hoy montas una interfaz funcional en una tarde, sin escribir una línea a mano.</p>
+    <p>Pero eso tiene una consecuencia que poca gente ha digerido: si construir está al alcance de cualquiera, <strong>"saber construir" ya no te diferencia</strong>. Lo hace todo el mundo. La ventaja se ha movido de sitio.</p>
+
+    <div class="card gold reveal">
+      <div class="t">El cambio que lo explica todo</div>
+      <p style="margin:0">La ventaja se ha movido de <em>"saber construir"</em> a <strong>"saber qué construir y cómo sostenerlo"</strong>.</p>
+    </div>
+
+    <p>La nueva escasez es el <strong>criterio</strong>: qué problema resuelves, qué decides <em>no</em> construir, cómo ordenas las piezas para que no se derrumben cuando llegan usuarios de verdad. Esa es la parte que la IA no decide por ti — y la que esta guía te entrega, paso a paso y aplicada.</p>
+
+    <div class="note reveal"><b>La regla mental de toda la guía</b> La IA ejecuta rápido. Tu trabajo es dirigir bien. Velocidad sin dirección es solo <strong>romper antes</strong>.</div>
+  </section>
+
+  <section id="arquitectura">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-piezas"/></svg><span>02 — Las seis piezas</span></div>
+    <h2>Las <span class="hl">seis</span> piezas de cualquier producto digital</h2>
+    <p>Todo producto, por simple que sea, se compone de las mismas piezas. Conocerlas te da el mapa: sabes <strong>qué le pides a la IA</strong> y <strong>dónde está cada cosa</strong> cuando algo falla. Sin este mapa, trabajas a ciegas.</p>
+
+    <p>Así viaja una petición cuando un usuario hace clic en algo:</p>
+    <div class="flowline">
+      <span class="on">Usuario</span><i>→</i><span class="on">Frontend</span><i>→</i><span class="on">Backend</span><i>→</i><span class="on">Base de datos</span><i>→</i><span>Auth</span><i>·</i><span>Almacenamiento</span><i>·</i><span>Pagos</span>
+    </div>
+
+    <div class="card"><div class="t"><span class="n">1</span>Frontend — la interfaz</div>
+      <p style="margin:0">Lo que el usuario ve y toca. Es lo que la IA hace mejor y lo que más te distrae. Importante, pero es solo la <strong>punta del iceberg</strong>: lo que de verdad sostiene el producto está debajo.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">2</span>Backend — la lógica</div>
+      <p style="margin:0">Lo que pasa "por detrás" cuando el usuario hace algo. Aquí viven las <strong>reglas de tu producto</strong>: qué se permite, qué se calcula, qué se comprueba.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">3</span>Base de datos — la memoria</div>
+      <p style="margin:0">Donde se guarda todo de forma permanente: usuarios, pedidos, contenido. Si se corrompe o se pierde, se acabó. La ordenamos a fondo en el <a href="#bbdd" style="color:var(--accent);text-decoration:none">Módulo 03 ↗</a>.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">4</span>Auth (autenticación) — la puerta</div>
+      <p style="margin:0">Quién entra, quién es y qué puede hacer. No es solo el login: es el <strong>control de quién accede a qué</strong>. Lo desarrollamos en el <a href="#usuarios" style="color:var(--accent);text-decoration:none">Módulo 04 ↗</a>.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">5</span>Almacenamiento — los archivos</div>
+      <p style="margin:0">Imágenes, PDFs, vídeos que suben los usuarios. <strong>No van en la base de datos</strong>: van en un almacenamiento de archivos pensado para eso. Confundirlos te revienta el rendimiento y la factura.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">6</span>Pagos — la caja</div>
+      <p style="margin:0">Cómo cobras. La pieza donde <strong>menos puedes improvisar</strong>. La tratamos con cuidado en el <a href="#pagos" style="color:var(--accent);text-decoration:none">Módulo 05 ↗</a>.</p>
+    </div>
+
+    <div class="note warn reveal"><b>No necesitas todas desde el día uno</b> Necesitas saber que existen y cuál te toca según lo que construyes. Un producto sin pagos sigue siendo producto; uno con la base de datos montada a lo loco, no.</div>
+  </section>
+
+  <section id="bbdd">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-bbdd"/></svg><span>03 — La memoria</span></div>
+    <h2>La <span class="hl">memoria</span> de tu producto, ordenada</h2>
+    <p>El 80% de los desastres a medio plazo nacen de una base de datos montada a lo loco. La buena noticia: <strong>cuatro conceptos</strong> te ahorran casi todos.</p>
+
+    <h3>Tablas</h3>
+    <p>Cada tipo de cosa que guardas es una <strong>tabla</strong>: usuarios, pedidos, productos. Una tabla es como una hoja de cálculo con estructura fija. Define qué columnas tiene cada cosa <em>antes</em> de empezar a meter datos — cambiarlo después con la base ya llena es donde aparecen los líos.</p>
+
+    <h3>Relaciones</h3>
+    <p>Las tablas se <strong>conectan</strong> entre sí: un pedido pertenece a un usuario, y un usuario tiene muchos pedidos. Definir bien estas relaciones es lo que evita el caos de datos duplicados y descuadrados.</p>
+    <div class="code"><span class="c"># Esquema mínimo y legible</span><br><span class="k">usuarios</span> ( <span class="s">id</span> · <span class="s">email</span> · <span class="s">rol</span> )<br><span class="k">pedidos</span>&nbsp;&nbsp;( <span class="s">id</span> · <span class="s">usuario_id</span> <span class="c">→</span> usuarios.id · <span class="s">total</span> · <span class="s">estado</span> )<br><br><span class="c"># Cada pedido apunta a un usuario. Esa flecha es la relación.</span></div>
+
+    <h3>Permisos (quién ve qué)</h3>
+    <p>La regla de oro: cada usuario solo debe poder leer y tocar <strong>SUS datos</strong>. Y esto se garantiza en la <strong>base de datos</strong> (lo que se llama <em>row-level security</em>), no solo en la interfaz. Esconder algo en pantalla no protege nada si el dato sigue accesible por detrás. Lo conectamos con roles en el <a href="#usuarios" style="color:var(--accent);text-decoration:none">Módulo 04 ↗</a> y con seguridad en el <a href="#seguridad" style="color:var(--accent);text-decoration:none">Módulo 06 ↗</a>.</p>
+
+    <h3>Seguridad básica de datos</h3>
+    <p>Tres reglas que no se negocian: nunca guardes <strong>contraseñas en texto plano</strong> (van cifradas/hasheadas — de eso se encarga el sistema de auth), <strong>valida lo que entra</strong> antes de guardarlo, y ten <strong>copias de seguridad automáticas</strong>.</p>
+
+    <div class="note warn reveal"><b>Dos preguntas que ahorran meses</b> <em>"¿qué pasa si dos usuarios distintos hacen esto a la vez?"</em> y <em>"¿este usuario puede ver datos de otro?"</em>. Si no tienes respuesta clara, tu base de datos aún no está lista.</div>
+  </section>
+
+  <section id="usuarios">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-usuarios"/></svg><span>04 — Quién entra</span></div>
+    <h2><span class="hl">Quién</span> entra y qué puede hacer</h2>
+    <p>Un login solo confirma una cosa: <strong>"eres tú"</strong>. Un sistema de roles decide la otra mitad: <strong>"y por eso puedes hacer ESTO y no AQUELLO"</strong>. Confundir las dos es el agujero de seguridad más común en proyectos hechos con IA.</p>
+
+    <div class="grid2">
+      <div class="card"><div class="t">Admin</div>
+        <p style="margin:0">Control total. Gestiona usuarios, lo ve todo, configura el producto. Debe ser un círculo <strong>muy pequeño y muy protegido</strong>.</p>
+      </div>
+      <div class="card"><div class="t">Cliente</div>
+        <p style="margin:0">El usuario que paga. Accede a lo que ha contratado, gestiona su cuenta y sus datos. <strong>Nunca</strong> debe poder ver lo de otro cliente.</p>
+      </div>
+    </div>
+    <div class="card"><div class="t">Usuario (free / invitado)</div>
+      <p style="margin:0">Acceso limitado. Prueba el producto, ve la parte gratuita. La frontera entre este rol y <strong>"cliente"</strong> es exactamente donde vive tu monetización.</p>
+    </div>
+
+    <div class="card gold reveal"><div class="t">La regla que no falla</div>
+      <p style="margin:0">El rol <strong>no se comprueba en el botón que escondes</strong>. Se comprueba en el servidor, en cada acción. Esconder un botón de admin no protege nada si la acción sigue siendo accesible por detrás.</p>
+    </div>
+
+    <div class="note warn reveal"><b>La prueba que no te puedes saltar</b> Entra como usuario normal e intenta acceder a una URL o acción de admin a mano. Si lo consigues, tienes un agujero. Esto <strong>se prueba, no se asume</strong>.</div>
+  </section>
+
+  <section id="pagos">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-pagos"/></svg><span>05 — Cobrar bien</span></div>
+    <h2>Cobrar <span class="hl">bien</span>, no solo cobrar</h2>
+    <p>Aquí es donde más gente improvisa y donde más caro sale. La buena noticia: <strong>no tienes que construir el sistema de pagos</strong>. Lo delegas en una herramienta especializada como Stripe.</p>
+
+    <h3>Por qué Stripe</h3>
+    <p>Con Stripe, tú <strong>nunca tocas los datos de tarjeta</strong>. Eso te quita de encima el riesgo legal y de seguridad más caro que existe: si los datos sensibles no pasan por tu sistema, no eres tú quien responde por ellos. Stripe gestiona la parte delicada; tú solo te conectas.</p>
+
+    <h3>Suscripciones vs pago único</h3>
+    <p><strong>Pago único:</strong> el cliente compra una vez y ya. <strong>Suscripción:</strong> cobro recurrente, mes a mes o año a año. Las suscripciones son más rentables, pero traen <strong>más estados que gestionar</strong> — y ahí es donde la gente se equivoca.</p>
+
+    <h3>Los estados que SÍ o SÍ tienes que gestionar</h3>
+    <div class="do">
+      <div><span class="m">✓</span><div><strong>Pago con éxito</strong> → dar acceso</div></div>
+      <div><span class="m">✓</span><div><strong>Pago fallido / tarjeta rechazada</strong> → avisar, reintentar, NO dar acceso</div></div>
+      <div><span class="m">✓</span><div><strong>Cancelación</strong> → cortar el acceso al final del periodo ya pagado</div></div>
+      <div><span class="m">✓</span><div><strong>Reembolso</strong> → revertir el acceso</div></div>
+      <div><span class="m">✓</span><div><strong>Renovación / caducidad</strong> → mantener o cortar según el cobro</div></div>
+    </div>
+
+    <div class="card gold reveal"><div class="t">Dónde está el trabajo de verdad</div>
+      <p style="margin:0">El "pago feliz" (paga y ya) es el <strong>20%</strong> del trabajo. El <strong>80%</strong> es gestionar bien lo que sale mal. Ahí se juega tu reputación y tu contabilidad.</p>
+    </div>
+
+    <div class="note warn reveal"><b>Sobre los webhooks</b> Stripe te avisa de cada evento mediante <em>webhooks</em> (mensajes automáticos). Verifícalos <strong>siempre</strong> con la firma — si no, cualquiera podría falsificar un "ha pagado" y colarse gratis.</div>
+  </section>
+
+  <section id="seguridad">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-escudo"/></svg><span>06 — Seguridad</span></div>
+    <h2>El 90% de los desastres se evitan con <span class="hl">tres</span> cosas</h2>
+    <p>No necesitas ser experto en ciberseguridad. Necesitas <strong>no cometer los tres fallos básicos</strong> que comprometen casi todos los proyectos hechos con IA.</p>
+
+    <div class="card"><div class="t"><span class="n">1</span>API keys nunca expuestas</div>
+      <p>Las claves (OpenAI, Stripe, base de datos) viven en <strong>variables de entorno</strong> (un archivo <code class="inl">.env</code>), jamás en el código que llega al navegador ni en GitHub. Hay bots que rastrean claves filtradas en minutos.</p>
+      <div class="code"><span class="c"># .env  (NUNCA se sube a GitHub)</span><br><span class="k">STRIPE_SECRET_KEY</span>=sk_live_••••••<br><br><span class="c"># .gitignore</span><br><span class="s">.env</span> <span class="c">← Git lo ignora para siempre</span></div>
+    </div>
+
+    <div class="card"><div class="t"><span class="n">2</span>Permisos comprobados en el servidor</div>
+      <p style="margin:0">Nunca confíes en lo que esconde la interfaz. Cada acción sensible se <strong>valida por detrás</strong>, en el servidor, en cada petición. Es el mismo principio de roles del <a href="#usuarios" style="color:var(--accent);text-decoration:none">Módulo 04 ↗</a>, aplicado a la seguridad.</p>
+    </div>
+
+    <div class="card"><div class="t"><span class="n">3</span>Validación de todo lo que entra</div>
+      <p style="margin:0">Valida <strong>formato, longitud y tipo</strong> de cada dato que envía el usuario — y hazlo en el servidor (lo del navegador se salta en segundos). Esto evita datos basura y cierra la puerta a ataques de inyección.</p>
+    </div>
+
+    <div class="note warn reveal"><b>La regla simple</b> Trata <strong>todo lo que llega del usuario</strong> como potencialmente malicioso hasta validarlo. No es paranoia, es el estándar.</div>
+  </section>
+
+  <section id="qa">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-qa"/></svg><span>07 — La checklist</span></div>
+    <h2>La checklist que <span class="hl">separa</span> una demo de un producto</h2>
+    <p>Antes de enseñar tu producto al mundo, esto es lo que revisas. Sin saltarte pasos. <em>(Puedes marcarlas — se guardan mientras tengas la página abierta.)</em></p>
+
+    <h3>Funcionalidad</h3>
+    <div class="card"><ul class="check" data-key="qa-func">
+      <li><span class="box"></span><span>Los flujos principales funcionan de principio a fin (registro, acción clave, pago)</span></li>
+      <li><span class="box"></span><span>Probado en un <strong>móvil real</strong>, no solo en el navegador</span></li>
+      <li><span class="box"></span><span>Formularios validados: probado meter datos incorrectos a propósito</span></li>
+      <li><span class="box"></span><span>Estados de error visibles (qué ve el usuario si algo falla)</span></li>
+      <li><span class="box"></span><span>Probado como usuario normal <strong>Y</strong> como admin</span></li>
+    </ul></div>
+
+    <h3>Seguridad y datos</h3>
+    <div class="card"><ul class="check" data-key="qa-seg">
+      <li><span class="box"></span><span>Ninguna API key en el código ni en GitHub</span></li>
+      <li><span class="box"></span><span>Un usuario no puede ver datos de otro (probado a mano)</span></li>
+      <li><span class="box"></span><span>Pagos: probados los estados de fallo y cancelación, no solo el éxito</span></li>
+      <li><span class="box"></span><span>Copias de seguridad de la base de datos activadas</span></li>
+      <li><span class="box"></span><span>Webhooks de pago verificados con firma</span></li>
+    </ul></div>
+
+    <h3>Listo para usuarios reales</h3>
+    <div class="card"><ul class="check" data-key="qa-prod">
+      <li><span class="box"></span><span>Mensajes de error claros, sin jerga técnica para el usuario</span></li>
+      <li><span class="box"></span><span>Velocidad razonable con datos reales, no solo con tu cuenta de prueba</span></li>
+      <li><span class="box"></span><span>Vista previa correcta al compartir el enlace (Open Graph)</span></li>
+      <li><span class="box"></span><span>Una forma de saber qué hacen los usuarios (analítica básica)</span></li>
+      <li><span class="box"></span><span>CHANGELOG / nota de decisiones al día</span></li>
+    </ul></div>
+    <button class="reset" id="resetc">↺ Reiniciar checklists</button>
+  </section>
+
+  <section id="deploy">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-publicar"/></svg><span>08 — Publicar</span></div>
+    <h2>Publicar sin <span class="hl">sustos</span></h2>
+    <p><strong>Deploy</strong> es poner tu producto en internet. Las plataformas modernas (Vercel, Netlify, Railway o Render, según tu stack) lo hacen casi solo. La jugada profesional es una sola, y te ahorra casi todos los disgustos.</p>
+
+    <div class="card gold reveal"><div class="t">La regla de oro del deploy</div>
+      <p style="margin:0"><strong>Preview antes que producción, SIEMPRE.</strong> Subes una rama → la plataforma te da una URL privada de prueba → la revisas → solo entonces fusionas a producción. La preview es gratis y te evita el 90% de los sustos públicos.</p>
+    </div>
+
+    <ol class="steps">
+      <li><b>Conecta tu repositorio</b><span>Enlaza tu repositorio de GitHub a la plataforma. Esto se hace una sola vez.</span></li>
+      <li><b>Configura las variables de entorno</b><span>El <code class="inl">.env</code> va <strong>en la plataforma</strong>, en su panel, no en el código. Nunca subes las claves al repositorio.</span></li>
+      <li><b>Cada push genera una preview</b><span>Cada push a una rama crea una previsualización automática. Revísala en <strong>móvil y escritorio</strong> antes de seguir.</span></li>
+      <li><b>Fusiona solo cuando funciona</b><span>Solo cuando la preview funciona de verdad, fusionas a la rama principal → se publica.</span></li>
+      <li><b>Si algo sale mal, rollback</b><span>Vuelves a la versión anterior desde el panel en <strong>~90 segundos</strong>. Sin tocar código.</span></li>
+    </ol>
+
+    <div class="note reveal"><b>El estándar mínimo</b> Debería poder volver a una versión que funcionaba en <strong>menos de 2 minutos</strong>. Si no puedes, aún no estás listo para tener usuarios reales.</div>
+  </section>
+
+  <section id="mantenimiento">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-vivo"/></svg><span>09 — Mantenerlo vivo</span></div>
+    <h2>Un producto <span class="hl">vivo</span>, no un proyecto abandonado</h2>
+    <p>Lanzar no es el final: es el día uno. Un producto con usuarios necesita un mantenimiento <strong>mínimo y sostenible</strong> — lo justo para que sea fiable, sin que te coma la vida.</p>
+
+    <div class="do">
+      <div><span class="m">✓</span><div><strong>Monitorización básica:</strong> una forma de enterarte si el producto se cae, sin revisarlo a mano cada día</div></div>
+      <div><span class="m">✓</span><div><strong>Errores a la vista:</strong> un sitio donde se registran los fallos reales de usuarios (logs o una herramienta de errores)</div></div>
+      <div><span class="m">✓</span><div><strong>Backups verificados:</strong> copias automáticas Y haber probado una restauración al menos una vez</div></div>
+      <div><span class="m">✓</span><div><strong>Dependencias al día:</strong> actualizar de forma controlada, en rama y probando, nunca a lo loco</div></div>
+      <div><span class="m">✓</span><div><strong>Feedback de usuarios:</strong> un canal para escuchar qué se rompe y qué falta</div></div>
+    </div>
+
+    <div class="card gold reveal"><div class="t">Mantenimiento sostenible, no vigilancia 24/7</div>
+      <p style="margin:0">Mantenimiento sostenible = lo mínimo para que el producto sea fiable, <strong>automatizado siempre que se pueda</strong>. No se trata de vigilarlo todo el día, sino de que te avise él a ti.</p>
+    </div>
+
+    <div class="note warn reveal"><b>La verdad sobre las copias</b> El backup que nunca has restaurado no es un backup, es una <em>esperanza</em>. Prueba la restauración una vez, en frío, antes de necesitarla de verdad.</div>
+  </section>
+
+  <section id="negocio">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-negocio"/></svg><span>10 — ¿Y el negocio?</span></div>
+    <h2>Tienes un producto. ¿Tienes un <span class="hl">negocio</span>?</h2>
+    <p>Una herramienta que funciona es un activo. Un negocio es otra cosa: que resuelva un <strong>dolor real</strong>, que la gente <strong>vuelva</strong> y que <strong>pague de forma sostenible</strong>. Lo primero es ingeniería; lo segundo es modelo.</p>
+
+    <div class="bigline reveal">Un producto que funciona resuelve un problema técnico.<br><span class="hl">Un negocio resuelve un problema por el que alguien paga, una y otra vez.</span></div>
+
+    <p>Estas son las preguntas que convierten una herramienta en un negocio. Respóndelas con honestidad:</p>
+    <div class="do">
+      <div><span class="m">?</span><div>¿Resuelve un <strong>dolor real y concreto</strong>, o solo es "está chulo"?</div></div>
+      <div><span class="m">?</span><div>¿Alguien ha <strong>pagado YA</strong>, o solo dice que lo usaría?</div></div>
+      <div><span class="m">?</span><div>¿<strong>Vuelven</strong> los usuarios, o lo prueban una vez y desaparecen?</div></div>
+      <div><span class="m">?</span><div>¿El coste de mantenerlo es <strong>menor que lo que ingresa</strong>?</div></div>
+      <div><span class="m">?</span><div>¿Puedes conseguir el <strong>siguiente cliente</strong> sin depender de la suerte?</div></div>
+    </div>
+
+    <div class="note reveal"><b>El orden correcto</b> Valida el problema → construye lo mínimo → cobra pronto → mejora con usuarios reales. Construir mucho antes de cobrar es el error <strong>más caro y más común</strong>.</div>
+  </section>
+
+  <section id="cierre">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-sistema"/></svg><span>El siguiente paso</span></div>
+    <h2>De producto a <span class="hl">sistema</span></h2>
+    <p>Ya sabes convertir una interfaz en un producto real: <strong>estructurado, seguro, cobrable y mantenible</strong>. Eres autónomo. El siguiente salto no es construir un producto más — es construir un <strong>SISTEMA</strong> que produzca por ti: usar la IA con skills, agentes, memoria y procesos para que el trabajo se repita solo.</p>
+    <div class="cta reveal">
+      <h2>¿Y si lo que tienes delante es más grande que una guía?</h2>
+      <p>Esto cubre el flujo de trabajo. Si el atasco es otro —un proceso que no escala, algo que hay que automatizar de verdad, o un sistema que hay que montar entero— cuéntamelo y te digo qué haría yo.</p>
+      <a href="https://guias-ia.vercel.app/#contacto" class="btn" id="ctaNext">Cuéntame tu proyecto <span aria-hidden="true">&#8594;</span></a>
+      <span class="btn-note">Contesto yo, normalmente en menos de 24 h. Sin lista de correo detrás.</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Construye con IA con criterio. Sistemas, no demos.</p>
+    <a class="sig" href="https://instagram.com/noelaliaga_" target="_blank" rel="noopener">@noelaliaga_</a>
+    <p>Sígueme para más sistemas de IA sin humo</p>
+  </footer>
+
+  </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  // progress
+  var bar=document.getElementById('progress');
+  function p(){var h=document.documentElement,s=h.scrollTop||document.body.scrollTop,m=(h.scrollHeight-h.clientHeight)||1;bar.style.width=(s/m*100)+'%';}
+  window.addEventListener('scroll',p,{passive:true});p();
+
+  // active nav on scroll
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function act(){
+    var pos=window.scrollY+140,idx=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=pos)idx=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',act,{passive:true});act();
+
+  // checklists (persist in sessionStorage)
+  function load(k){try{return JSON.parse(sessionStorage.getItem('ck_'+k)||'[]');}catch(e){return[];}}
+  function save(k,v){try{sessionStorage.setItem('ck_'+k,JSON.stringify(v));}catch(e){}}
+  document.querySelectorAll('.check').forEach(function(ul){
+    var key=ul.getAttribute('data-key'),done=load(key),items=[].slice.call(ul.children);
+    items.forEach(function(li,i){if(done.indexOf(i)>-1)li.classList.add('done');
+      li.addEventListener('click',function(){
+        li.classList.toggle('done');
+        var arr=[];items.forEach(function(x,j){if(x.classList.contains('done'))arr.push(j);});save(key,arr);
+      });
+    });
+  });
+  document.getElementById('resetc').addEventListener('click',function(){
+    document.querySelectorAll('.check li').forEach(function(li){li.classList.remove('done');});
+    ['qa-func','qa-seg','qa-prod'].forEach(function(k){save(k,[]);});
+  });
+
+  // scroll reveal (mismo patrón probado en la landing v1.1)
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+      });
+    },{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el,i){
+      el.style.transitionDelay=(Math.min(i%4,3)*60)+'ms';
+      io.observe(el);
+    });
+  }else{
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+  }
+})();
+</script>
+</body>
+</html>

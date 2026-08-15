@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Construye con IA sin romper nada — Guía completa de Git y deploy</title>
+<meta name="description" content="La guía completa de Git, deploy y arquitectura segura para quien construye webs y apps con IA sin ser programador. Flujo profesional, rollback y checklists.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d10;--bg-2:#0f1217;--surface:#14181f;--surface-2:#1a1f28;
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
+  --text:#f3f5f7;--text-dim:#a4adba;--text-faint:#6b7480;
+  --accent:#5eead4;--accent-2:#38bdf8;--warn:#fbbf24;--danger:#fb7185;--green:#4ade80;
+  --radius:16px;--sidebar:264px;
+  --shadow-card:0 18px 50px -28px rgba(0,0,0,.7);
+  --shadow-glow:0 0 0 1px rgba(94,234,212,.08),0 24px 70px -30px rgba(56,189,248,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(900px 560px at 85% -10%,rgba(56,189,248,.10),transparent 60%),radial-gradient(720px 540px at 0% 4%,rgba(94,234,212,.08),transparent 55%),radial-gradient(680px 680px at 50% 116%,rgba(56,189,248,.05),transparent 60%)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+*:focus-visible{outline:2px solid rgba(94,234,212,.65);outline-offset:3px;border-radius:6px}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+.eyebrow-pill{font-family:'JetBrains Mono';font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:6px 14px;display:inline-flex;align-items:center;gap:9px;background:rgba(94,234,212,.05);margin-bottom:18px}
+.eyebrow-pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2.4s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.eyebrow-pill .pulse{animation:none}}
+
+/* layout */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--border);background:rgba(11,13,16,.6);backdrop-filter:blur(10px);padding:26px 18px}
+.sb-brand{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk';font-weight:700;font-size:14px;margin-bottom:6px;padding:0 8px}
+.sb-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);flex-shrink:0}
+.sb-tag{margin:0 8px 22px;font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase;
+  border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px;display:inline-block;background:rgba(94,234,212,.05)}
+.sb-nav a{display:flex;gap:10px;align-items:baseline;padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--text-dim);font-size:13.5px;transition:.15s}
+.sb-nav a:hover{background:var(--surface);color:var(--text)}
+.sb-nav a.active{background:var(--surface-2);color:var(--accent)}
+.sb-nav a .num{font-family:'JetBrains Mono';font-size:11px;color:var(--text-faint);min-width:16px}
+.sb-nav a.active .num{color:var(--accent)}
+
+/* main */
+.main{flex:1;min-width:0}
+.content{max-width:760px;margin:0 auto;padding:0 28px 90px}
+.topmobile{display:none}
+
+section{padding:50px 0;border-top:1px solid var(--border)}
+section:first-of-type{border-top:none;padding-top:64px}
+.eyebrow{font-family:'JetBrains Mono';font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+h1{font-family:'Space Grotesk';font-weight:700;font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.02em;margin-bottom:18px;text-wrap:balance}
+h1 .hl{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:'Space Grotesk';font-weight:700;font-size:clamp(22px,3.4vw,30px);line-height:1.15;letter-spacing:-.01em;margin:14px 0 16px;text-wrap:balance}
+h3{font-family:'Space Grotesk';font-weight:600;font-size:18px;margin:30px 0 10px;color:var(--text)}
+p{color:var(--text-dim);margin-bottom:15px;text-wrap:pretty}
+p strong,li strong{color:var(--text);font-weight:600}
+.lead{font-size:19px;color:var(--text-dim);max-width:620px;text-wrap:pretty}
+em{color:var(--text);font-style:italic}
+code.inl{font-family:'JetBrains Mono';font-size:.86em;color:var(--accent);background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.16);border-radius:6px;padding:2px 6px}
+
+/* code block */
+.code{font-family:'JetBrains Mono';font-size:13px;line-height:1.85;background:#0a0c0f;border:1px solid var(--border);
+  border-radius:12px;padding:18px 20px;margin:16px 0;overflow-x:auto;color:var(--text)}
+.code .c{color:var(--text-faint)}/* comment */
+.code .k{color:var(--accent)}/* command */
+.code .s{color:var(--accent-2)}/* string/arg */
+.code .w{color:var(--danger)}/* warning */
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:14px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--border-strong);box-shadow:var(--shadow-card)}
+.card.gold:hover{border-color:rgba(94,234,212,.5);box-shadow:var(--shadow-glow)}
+.card .t{font-family:'Space Grotesk';font-weight:600;font-size:15px;margin-bottom:8px;display:flex;gap:11px;align-items:center}
+.card .t .n{font-family:'Space Grotesk';font-weight:700;font-size:13px;color:var(--bg);background:linear-gradient(135deg,var(--accent),var(--accent-2));width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex-shrink:0}
+.card p:last-child{margin-bottom:0}
+.card.gold{border-color:rgba(94,234,212,.3);background:linear-gradient(160deg,rgba(94,234,212,.05),var(--surface))}
+.card.red{border-color:rgba(251,113,133,.25)}
+.card.green{border-color:rgba(74,222,128,.25)}
+
+.note{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:16px 20px;margin:18px 0;color:var(--text-dim);font-size:15px}
+.note.warn{border-left-color:var(--warn)}
+.note.ok{border-left-color:var(--green)}
+.note b{color:var(--text)}
+
+/* flow */
+.flowline{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:18px 0 24px}
+.flowline span{font-family:'JetBrains Mono';font-size:11.5px;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:6px 10px;color:var(--text-dim)}
+.flowline span.on{border-color:rgba(94,234,212,.4);color:var(--accent)}
+.flowline i{color:var(--text-faint);font-style:normal}
+
+ol.steps{list-style:none;counter-reset:s;margin:8px 0}
+ol.steps li{position:relative;padding:0 0 20px 44px;border-left:2px solid var(--border);margin-left:12px}
+ol.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-14px;top:-3px;width:26px;height:26px;border-radius:50%;
+  background:var(--surface-2);border:1px solid var(--border-strong);color:var(--accent);font-family:'JetBrains Mono';font-weight:700;font-size:12px;display:grid;place-items:center}
+ol.steps li b{display:block;font-family:'Space Grotesk';color:var(--text);font-size:15px;margin-bottom:3px}
+ol.steps li span{font-size:14px;color:var(--text-dim)}
+
+.dont div,.do div{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);font-size:14.5px;color:var(--text-dim)}
+.dont div:last-child,.do div:last-child{border-bottom:none}
+.dont .m{color:var(--danger);font-family:'JetBrains Mono';flex-shrink:0}
+.do .m{color:var(--green);font-family:'JetBrains Mono';flex-shrink:0}
+
+/* checklist */
+.check li{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:14.5px;color:var(--text-dim);border-bottom:1px solid var(--border)}
+.check li:last-child{border-bottom:none}
+.check .box{width:19px;height:19px;border:1.5px solid var(--border-strong);border-radius:5px;flex-shrink:0;margin-top:2px;display:grid;place-items:center;transition:.15s}
+.check li.done .box{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent}
+.check li.done .box::after{content:"✓";color:var(--bg);font-size:12px;font-weight:700}
+.check li.done span{color:var(--text-faint);text-decoration:line-through}
+.reset{margin-top:10px;background:transparent;border:1px solid var(--border);color:var(--text-faint);font-family:'JetBrains Mono';font-size:11px;padding:7px 14px;border-radius:8px;cursor:pointer}
+.reset:hover{border-color:var(--accent);color:var(--accent)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+
+/* CTA */
+.cta{margin-top:40px;background:linear-gradient(160deg,#10171c,#0c1014);border:1px solid var(--border-strong);border-radius:20px;padding:38px 30px;text-align:center;position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 120% at 50% 0%,rgba(94,234,212,.13),transparent 60%);pointer-events:none}
+.cta>*{position:relative;z-index:1}
+.cta h2{margin-bottom:12px}
+.cta p{max-width:520px;margin:0 auto 20px}
+.btn{display:inline-block;font-family:'Space Grotesk';font-weight:600;font-size:15px;color:var(--bg);
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:11px;padding:14px 30px;text-decoration:none;
+  box-shadow:0 10px 30px rgba(56,189,248,.22);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-note{display:block;margin-top:12px;font-size:11px;color:var(--text-faint);font-family:'JetBrains Mono'}
+
+footer{border-top:1px solid var(--border);padding:34px 0;text-align:center}
+footer p{font-size:12.5px;color:var(--text-faint);margin-bottom:6px}
+footer .sig{display:inline-block;margin:8px 0 6px;font-family:'Space Grotesk';font-weight:700;font-size:20px;text-decoration:none;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 4px}
+.chips span{font-size:12.5px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-family:'JetBrains Mono'}
+.pains{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.pain{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14.5px;color:var(--text-dim)}
+.pain .qm{color:var(--danger);font-family:'JetBrains Mono';font-weight:700;flex-shrink:0}
+@media(max-width:680px){.pains{grid-template-columns:1fr}}
+::selection{background:rgba(94,234,212,.25);color:#fff}
+
+@media(max-width:920px){
+  .sidebar{display:none}
+  .topmobile{display:flex;position:sticky;top:0;z-index:50;align-items:center;justify-content:space-between;
+    height:56px;padding:0 20px;background:rgba(11,13,16,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .topmobile .b{font-family:'Space Grotesk';font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+  .topmobile .b .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .topmobile .tg{font-family:'JetBrains Mono';font-size:9px;letter-spacing:1px;color:var(--accent);border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px}
+}
+@media(max-width:520px){section{padding:38px 0}.content{padding:0 20px 70px}.cta{padding:28px 20px}}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<link rel="canonical" href="https://guias-ia.vercel.app/guias/construir-con-ia-sin-romper-nada/">
+<meta property="og:url" content="https://guias-ia.vercel.app/guias/construir-con-ia-sin-romper-nada/">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/_assets/piel-v4.css">
+<link rel="stylesheet" href="/_assets/capa-v4b.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-comandos" viewBox="0 0 24 24"><rect x="2.6" y="4.2" width="18.8" height="15.6" rx="2.4"/><path d="m6.6 9.4 3 2.6-3 2.6M12.4 15h5"/></symbol>
+    <symbol id="i-flujo" viewBox="0 0 24 24"><circle cx="5.4" cy="6.2" r="2.4"/><circle cx="5.4" cy="17.8" r="2.4"/><circle cx="18.6" cy="6.2" r="2.4"/><path d="M5.4 8.8v6.4M7.9 6.2h8.2M18.6 8.8c0 4-3.4 4.6-6.6 5.2"/></symbol>
+    <symbol id="i-rollback" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 2.7-6.2"/><path d="M3.2 3.2v4.4h4.4"/></symbol>
+    <symbol id="i-deploy" viewBox="0 0 24 24"><path d="M12 3.2c3 2.2 4.6 5.4 4.6 9.2L12 17l-4.6-4.6c0-3.8 1.6-7 4.6-9.2z"/><circle cx="12" cy="10.4" r="1.9"/><path d="M9 18.2c-.9 1-1.3 2.1-1.3 2.6 1 0 2.2-.5 3-1.4M15 18.2c.9 1 1.3 2.1 1.3 2.6-1 0-2.2-.5-3-1.4"/></symbol>
+    <symbol id="i-arquitectura" viewBox="0 0 24 24"><path d="M3.4 8.4 12 3.8l8.6 4.6L12 13z"/><path d="m3.4 12.4 8.6 4.6 8.6-4.6M3.4 16.4 12 21l8.6-4.6"/></symbol>
+    <symbol id="i-checklist" viewBox="0 0 24 24"><path d="M9.4 6.3h11M9.4 12h11M9.4 17.7h11"/><path d="m3.4 6 1.3 1.3 2.2-2.4M3.4 11.7 4.7 13l2.2-2.4M3.4 17.4l1.3 1.3 2.2-2.4"/></symbol>
+    <symbol id="i-prompt" viewBox="0 0 24 24"><path d="M20.4 15.2a2.4 2.4 0 0 1-2.4 2.4H7.6L3.6 21V5.6a2.4 2.4 0 0 1 2.4-2.4h12a2.4 2.4 0 0 1 2.4 2.4z"/><path d="M8 8.6h8M8 12.4h5"/></symbol>
+    <symbol id="i-nivel" viewBox="0 0 24 24"><path d="M4 20V9.4M10 20V4.2M16 20v-7.6M22 20H2"/></symbol>
+  </defs>
+</svg>
+
+<div class="progress" id="progress"></div>
+
+<div class="topmobile">
+  <div class="b"><span class="dot"></span>Construye con IA sin romper nada</div>
+  <span class="tg">Guía completa</span>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="dot"></span>Sin romper nada</div>
+    <span class="sb-tag">Guía completa</span>
+    <nav class="sb-nav" id="nav">
+      <a href="#intro"><span class="num">00</span>Empieza aquí</a>
+      <a href="#git"><span class="num">01</span>Git de verdad</a>
+      <a href="#flujo"><span class="num">02</span>El flujo completo</a>
+      <a href="#rollback"><span class="num">03</span>Rollback: deshacer todo</a>
+      <a href="#deploy"><span class="num">04</span>Deploy sin sustos</a>
+      <a href="#arquitectura"><span class="num">05</span>Arquitectura que no rompe</a>
+      <a href="#checklists"><span class="num">06</span>Checklists operativas</a>
+      <a href="#prompts"><span class="num">07</span>Prompts para Claude Code</a>
+      <a href="#cierre"><span class="num">08</span>Siguiente nivel</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+  <div class="content">
+
+  <section id="intro">
+    <span class="eyebrow-pill"><span class="pulse"></span>Para quien construye con IA y no es programador</span>
+    <h1>Construye con IA <span class="hl">sin romper nada</span></h1>
+    <p class="lead">Ya sabes crear cosas con IA. Esta guía te da lo que falta: el <strong>flujo profesional</strong> para guardarlas, publicarlas y deshacer cualquier error — con la tranquilidad de que tu proyecto está siempre a salvo.</p>
+    <div class="chips"><span>Claude</span><span>Cursor</span><span>Lovable</span><span>Bolt</span><span>Replit</span><span>v0</span></div>
+    <div class="note ok"><b>Esto es la versión completa</b> La mini guía gratuita te quitó el miedo y te dio los 6 comandos. Aquí está todo lo demás: el flujo real de edición, las 3 formas de deshacer un desastre, el deploy seguro, cómo estructurar el proyecto para que la IA no se pierda, y los prompts exactos para trabajar con Claude Code.</div>
+
+    <div class="ficha">
+      <div class="fila"><span class="n">01</span><span class="q">Guardar</span><span class="p">que nada se pierda</span></div>
+      <div class="fila"><span class="n">02</span><span class="q">Deshacer</span><span class="p">volver a cuando funcionaba</span></div>
+      <div class="fila"><span class="n">03</span><span class="q">Publicar</span><span class="p">subirlo sin sudar frío</span></div>
+      <div class="fila"><span class="n">04</span><span class="q">Ordenar</span><span class="p">que la IA no se pierda</span></div>
+    </div>
+
+    <nav class="recorrido" aria-label="Índice de la guía">
+      <p class="tit">El recorrido &#8595;</p>
+      <ol>
+        <li><a href="#git">Los seis comandos, a fondo</a></li>
+        <li><a href="#flujo">El flujo de edición completo</a></li>
+        <li><a href="#rollback">Deshacer cualquier desastre</a></li>
+        <li><a href="#deploy">Publicar sin sustos</a></li>
+        <li><a href="#arquitectura">Una estructura que no se rompe</a></li>
+        <li><a href="#checklists">Las checklists operativas</a></li>
+        <li><a href="#prompts">Prompts para Claude Code</a></li>
+        <li><a href="#cierre">El siguiente nivel</a></li>
+      </ol>
+    </nav>
+
+    <div class="eyebrow" style="margin-top:30px">¿Te suena?</div>
+    <div class="pains">
+      <div class="pain"><span class="qm">?</span><div>Publicaste un cambio y <b>tumbaste la web entera</b> — sin saber cómo volver atrás.</div></div>
+      <div class="pain"><span class="qm">?</span><div>Perdiste <b>horas de trabajo</b> porque algo se rompió y no había copia.</div></div>
+      <div class="pain"><span class="qm">?</span><div>Cada vez que vas a <b>"subir a producción" sudas frío</b>.</div></div>
+      <div class="pain"><span class="qm">?</span><div>La IA se pierde en tu proyecto porque <b>está todo mezclado</b>.</div></div>
+    </div>
+    <div class="note warn reveal"><b>Lo que cuesta no saberlo</b> Tiempo tirado, un susto en cada publicación, y el techo de no atreverte a vender lo que construyes porque no es fiable. Esta guía elimina justo eso — convierte el <em>"a ver si peta"</em> en <em>"publico tranquilo"</em>.</div>
+
+    <h3>Qué vas a dominar</h3>
+    <div class="do">
+      <div><span class="m">✓</span><div>Guardar y publicar cambios sin miedo, con un flujo paso a paso</div></div>
+      <div><span class="m">✓</span><div>Volver atrás en 90 segundos cuando algo sale mal (rollback)</div></div>
+      <div><span class="m">✓</span><div>Publicar en tu dominio real sin sustos, con checklist</div></div>
+      <div><span class="m">✓</span><div>Organizar el proyecto para que tú (y la IA) toquéis lo correcto</div></div>
+      <div><span class="m">✓</span><div>Dirigir a Claude Code con prompts que no rompen lo que funciona</div></div>
+    </div>
+  </section>
+
+  <section id="git">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-comandos"/></svg><span>01 — Los seis comandos</span></div>
+    <h2>Git de <span class="hl">verdad</span> — los 6 comandos, a fondo</h2>
+    <p>Repasamos los seis comandos, ahora con el detalle que necesitas para usarlos en proyectos reales. <strong>Analogía base:</strong> Git guarda versiones de tu proyecto como un historial de Word, pero automático y completo. Si algo se rompe, vuelves a cualquier versión anterior.</p>
+
+    <div class="card"><div class="t"><span class="n">1</span>Traer la última versión</div>
+      <div class="code"><span class="k">git pull</span><br><span class="c"># Sincroniza tu ordenador con lo que está en la nube (GitHub)</span><br><span class="c"># SIEMPRE lo primero del día, antes de tocar nada</span></div>
+      <p>Si no lo haces, trabajas sobre una versión vieja y puedes pisar cambios. Es el "ponerse al día".</p>
+    </div>
+
+    <div class="card"><div class="t"><span class="n">2</span>Crear una rama (copia segura)</div>
+      <div class="code"><span class="k">git checkout -b</span> <span class="s">nombre-del-cambio</span><br><br><span class="c"># Ejemplos:</span><br><span class="k">git checkout -b</span> <span class="s">nueva-seccion-testimonios</span><br><span class="k">git checkout -b</span> <span class="s">fix-formulario-contacto</span></div>
+      <p>La versión buena (la rama <code class="inl">main</code>) queda <strong>intacta</strong>. Trabajas en una copia. Si sale mal, la borras sin consecuencias. <strong>Esta es tu red de seguridad nº1.</strong></p>
+    </div>
+
+    <div class="card"><div class="t"><span class="n">3</span>Ver qué has cambiado</div>
+      <div class="code"><span class="k">git status</span><br><span class="c"># Lista los archivos que tocaste. Verde: nuevos · Rojo: modificados</span></div>
+      <p>No rompe nada, solo informa. Tu "¿dónde estoy?". Úsalo constantemente.</p>
+    </div>
+
+    <div class="card"><div class="t"><span class="n">4</span>Guardar un punto (commit)</div>
+      <div class="code"><span class="k">git add .</span><br><span class="k">git commit -m</span> <span class="s">"descripción clara del cambio"</span><br><br><span class="c"># Buenos mensajes:</span><br><span class="k">git commit -m</span> <span class="s">"añade sección de testimonios"</span><br><span class="k">git commit -m</span> <span class="s">"corrige enlace roto del menú"</span></div>
+      <p>Crea tu punto de guardado. El mensaje es una nota a tu yo futuro: sé específico. <strong>Haz muchos commits pequeños</strong> — cada uno es un seguro al que volver.</p>
+    </div>
+
+    <div class="card"><div class="t"><span class="n">5</span>Subir a la nube</div>
+      <div class="code"><span class="k">git push origin</span> <span class="s">nombre-de-tu-rama</span><br><br><span class="c"># Tu plataforma de deploy (Vercel, Netlify…) suele detectar esto</span><br><span class="c"># y generarte una URL de previsualización automática</span></div>
+      <p>Tus puntos quedan a salvo aunque tu ordenador muera, y puedes ver el resultado online antes de hacerlo oficial.</p>
+    </div>
+
+    <div class="card"><div class="t"><span class="n">6</span>Llevar el cambio a producción</div>
+      <div class="code"><span class="k">git checkout</span> <span class="s">main</span><br><span class="k">git merge</span> <span class="s">nombre-de-tu-rama</span><br><span class="k">git push origin main</span><br><br><span class="c"># Tu web pública se actualiza sola en 1-2 minutos</span></div>
+      <p>El paso final, no el primero. Solo cuando tu cambio funciona de verdad.</p>
+    </div>
+
+    <div class="note warn reveal"><b>La regla de oro</b> Nunca trabajes directamente en <code class="inl">main</code>. Siempre rama → trabajas → fusionas solo cuando estás seguro.</div>
+
+    <h3>Qué NO hacer</h3>
+    <div class="dont">
+      <div><span class="m">✕</span><div>No edites archivos directamente en la web de GitHub (salvo un typo mínimo).</div></div>
+      <div><span class="m">✕</span><div>No hagas <code class="inl">git push --force</code> sin entender qué hace: puede borrar el trabajo de una versión.</div></div>
+      <div><span class="m">✕</span><div>No mezcles dos cambios distintos en una misma rama. Una rama = un cambio.</div></div>
+      <div><span class="m">✕</span><div>No ignores los errores del terminal. Léelos o pásaselos a Claude Code tal cual.</div></div>
+    </div>
+  </section>
+
+  <section id="flujo">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-flujo"/></svg><span>02 — El flujo completo</span></div>
+    <h2>El flujo de edición <span class="hl">completo</span></h2>
+    <p>Esta es la rutina profesional, de principio a fin. Sigue este orden y es <strong>imposible</strong> romper tu proyecto. Ejemplo: quieres <em>añadir una nueva sección de preguntas frecuentes</em>.</p>
+
+    <div class="flowline">
+      <span class="on">git pull</span><i>→</i><span class="on">nueva rama</span><i>→</i><span>editar</span><i>→</i><span class="on">servidor local</span><i>→</i><span>revisar</span><i>→</i><span class="on">build</span><i>→</i><span>push</span><i>→</i><span class="on">preview</span><i>→</i><span>merge</span><i>→</i><span class="on">publicado ✓</span>
+    </div>
+
+    <ol class="steps">
+      <li><b>Ponte al día</b><span>Abre la terminal en tu editor y ejecuta <code class="inl">git pull</code>. Empiezas desde la última versión buena.</span></li>
+      <li><b>Crea tu rama de trabajo</b><span><code class="inl">git checkout -b nuevas-faq</code>. Copia segura: la versión buena no se toca pase lo que pase.</span></li>
+      <li><b>Edita solo lo necesario</b><span>Abre el archivo correcto y haz el cambio. Si tienes el proyecto bien organizado (bloque 05), sabrás exactamente qué archivo tocar. Un cambio cada vez.</span></li>
+      <li><b>Míralo en tu ordenador</b><span>Arranca tu servidor local (ej. <code class="inl">npm run dev</code>) y abre <code class="inl">localhost</code> en el navegador. Revísalo en móvil y escritorio antes de subir nada.</span></li>
+      <li><b>Comprueba que no hay errores</b><span>Genera la versión de producción (ej. <code class="inl">npm run build</code>). Si sale algo en rojo, <strong>para</strong> y pásaselo a Claude Code. No continúes con errores.</span></li>
+      <li><b>Sube el cambio</b><span><code class="inl">git add . && git commit -m "añade FAQ" && git push origin nuevas-faq</code></span></li>
+      <li><b>Revisa la preview online</b><span>Tu plataforma genera una URL de previsualización. Ábrela en el móvil, compártela si necesitas el visto bueno de alguien. Esto NO es tu web real todavía.</span></li>
+      <li><b>Fusiona con la web real</b><span><code class="inl">git checkout main && git merge nuevas-faq && git push</code>. En 1-2 minutos, publicado.</span></li>
+      <li><b>Anota el cambio</b><span>Una línea en un <code class="inl">CHANGELOG.md</code>: fecha + qué cambiaste. Tu historial, tu tranquilidad.</span></li>
+    </ol>
+
+    <div class="note"><b>El principio que lo sostiene</b> Nada llega a tu web real sin haber pasado por <em>local → build sin errores → preview</em>. Tres filtros antes de lo público. Por eso no rompes nada.</div>
+  </section>
+
+  <section id="rollback">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-rollback"/></svg><span>03 — Deshacer · el más importante</span></div>
+    <h2>Rollback: <span class="hl">deshacer</span> cualquier desastre</h2>
+    <div class="note ok"><b>Lo más importante de la guía</b> Nunca estás atrapado. Siempre existe una versión anterior que funcionaba. Volver a ella tarda unos 90 segundos.</div>
+
+    <h3>Opción 1 — Desde tu plataforma de deploy (lo más fácil)</h3>
+    <p>Publicaste algo y se ve mal o está roto. No toques código todavía:</p>
+    <ol class="steps">
+      <li><b>Entra al panel de tu plataforma</b><span>Vercel, Netlify o la que uses → tu proyecto.</span></li>
+      <li><b>Abre el historial de despliegues</b><span>La sección suele llamarse "Deployments". Verás la lista de todas las versiones publicadas.</span></li>
+      <li><b>Encuentra la última que funcionaba</b><span>La anterior a la que rompiste.</span></li>
+      <li><b>Promuévela a producción</b><span>Opción "Promote to Production" (o equivalente). En ~90 segundos tu web vuelve a esa versión. Sin tocar una línea de código.</span></li>
+    </ol>
+
+    <h3>Opción 2 — Desde Git (deshacer el último commit)</h3>
+    <div class="code"><span class="c"># Deshacer el último commit pero CONSERVAR tus cambios en los archivos</span><br><span class="k">git reset --soft HEAD~1</span><br><br><span class="c"># Deshacer del todo y BORRAR los cambios (cuidado)</span><br><span class="k">git reset --hard HEAD~1</span><br><br><span class="w"># ⚠ --hard elimina cambios sin guardar. Úsalo solo si estás 100% seguro.</span></div>
+    <p>Usa <code class="inl">--soft</code> casi siempre: deshace el commit pero tu trabajo sigue ahí para corregirlo.</p>
+
+    <h3>Opción 3 — Simplemente no fusiones</h3>
+    <p>Si estás en una rama y algo no funciona, <strong>no hagas el merge</strong>. Tu web real ni se entera. La rama rota se queda guardada, aislada, sin afectar a nadie.</p>
+    <div class="code"><span class="c"># Volver a la versión buena sin publicar el experimento</span><br><span class="k">git checkout</span> <span class="s">main</span><br><br><span class="c"># La rama con el problema sigue ahí, esperándote, sin hacer daño</span></div>
+
+    <div class="card gold reveal"><div class="t">Jerarquía de decisión cuando algo se rompe</div>
+      <ol class="steps" style="margin-top:6px">
+        <li><b>¿Rollback en la plataforma devuelve la web a la normalidad?</b><span>→ Hazlo primero. Recupera el servicio, investiga después.</span></li>
+        <li><b>¿El error está en un archivo de contenido/texto?</b><span>→ Ábrelo, léelo, pásaselo a Claude Code con el mensaje de error.</span></li>
+        <li><b>¿El error es de código/componente y no lo entiendes?</b><span>→ No improvises a ciegas. Vuelve a la versión buena y pide ayuda con el error exacto.</span></li>
+        <li><b>¿La web está caída del todo?</b><span>→ Rollback en la plataforma SIEMPRE primero. Lo demás puede esperar.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="deploy">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-deploy"/></svg><span>04 — Publicar sin sustos</span></div>
+    <h2>Deploy sin <span class="hl">sustos</span></h2>
+    <p>"Deploy" es simplemente <strong>publicar tu proyecto en internet</strong>. Las plataformas modernas (Vercel, Netlify) lo hacen casi solo: conectas tu repositorio de GitHub y cada vez que haces <code class="inl">push</code>, publican. Pero hay una jugada que te salva la vida.</p>
+
+    <h3>Preview antes que producción — siempre</h3>
+    <p>Cuando subes una <strong>rama</strong> (no <code class="inl">main</code>), tu plataforma genera una <strong>URL de preview</strong>: una copia online privada para que veas el resultado real <em>antes</em> de que lo vea el mundo. Es tu ensayo general.</p>
+    <div class="note"><b>La regla</b> Nunca publiques en producción algo que no hayas visto antes en una preview. La preview es gratis y te ahorra el 90% de los sustos.</div>
+
+    <h3>Contenido sensible: nunca publicar sin validar</h3>
+    <p>Si tu proyecto tiene <strong>datos que no puedes inventar</strong> (precios, cifras, textos legales, contenido en un idioma que no dominas), aplica una regla simple: la IA puede <em>proponer</em>, pero nada llega a producción sin que lo valide un humano que sepa. Marca esos textos como pendientes hasta tener el visto bueno.</p>
+    <div class="grid2">
+      <div class="card red"><div class="t">Nunca sin confirmar</div>
+        <div class="dont"><div><span class="m">✕</span><div>Cifras ("+500 clientes", "10 años")</div></div><div><span class="m">✕</span><div>Precios concretos</div></div><div><span class="m">✕</span><div>Afirmaciones legales / certificaciones</div></div><div><span class="m">✕</span><div>Texto en idioma que no dominas, sin revisar</div></div></div>
+      </div>
+      <div class="card green"><div class="t">Puedes escribir libre</div>
+        <div class="do"><div><span class="m">✓</span><div>Descripciones de lo que ofreces (confirmado)</div></div><div><span class="m">✓</span><div>Datos públicos y verificables</div></div><div><span class="m">✓</span><div>Tu propuesta de valor real</div></div><div><span class="m">✓</span><div>Estructura, diseño, navegación</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="arquitectura">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-arquitectura"/></svg><span>05 — La estructura</span></div>
+    <h2>Arquitectura que <span class="hl">no</span> se rompe</h2>
+    <p>El 80% de los desastres "rompí algo sin querer" vienen de un proyecto desordenado donde el texto, el diseño y la lógica están todos mezclados. La solución es un principio que usan los profesionales y que la IA respeta perfectamente:</p>
+
+    <div class="card gold reveal"><div class="t">Principio fundamental: separa el contenido del diseño</div>
+      <p style="margin:0">Los componentes (el diseño) <strong>nunca</strong> deberían tener el texto escrito dentro. Todo el texto vive en archivos de contenido aparte. ¿Quieres cambiar una frase? Abres un archivo de contenido, no tocas el diseño. <strong>Imposible romper la web por editar un texto.</strong></p>
+    </div>
+
+    <h3>Cómo se ve en la práctica</h3>
+    <div class="code"><span class="s">proyecto/</span><br>├── <span class="s">components/</span>   <span class="c"># el DISEÑO (botones, secciones, cabecera)</span><br>│&nbsp;&nbsp;&nbsp;└── <span class="c"># aquí NO tocas casi nunca</span><br>├── <span class="k">content/</span>      <span class="c"># 🔑 el TEXTO — AQUÍ TOCAS TÚ</span><br>│&nbsp;&nbsp;&nbsp;├── home<br>│&nbsp;&nbsp;&nbsp;├── servicios<br>│&nbsp;&nbsp;&nbsp;└── faq<br>├── <span class="s">public/</span>       <span class="c"># imágenes y vídeos</span><br>└── <span class="k">CHANGELOG</span>     <span class="c"># tu historial de cambios</span></div>
+
+    <p>Con esta separación, el 90% de tus cambios del día a día (textos, FAQs, imágenes, precios) son <strong>fáciles y seguros</strong>: tocas solo la carpeta de contenido. Los cambios de diseño o estructura, los más delicados, los haces con Claude Code y con cuidado.</p>
+
+    <h3>Mapa de "qué tan delicado es cada cambio"</h3>
+    <div class="do"><div><span class="m">●</span><div><strong style="color:var(--green)">Fácil y seguro:</strong> editar textos, FAQs, cambiar un número, añadir un vídeo, una imagen → carpeta de contenido.</div></div></div>
+    <div class="do"><div><span class="m" style="color:var(--warn)">●</span><div><strong style="color:var(--warn)">Medio (con Claude Code):</strong> crear una sección nueva, una página nueva copiando una existente.</div></div></div>
+    <div class="do"><div><span class="m" style="color:var(--danger)">●</span><div><strong style="color:var(--danger)">Delicado:</strong> cambiar la estructura de rutas o la configuración del proyecto → hazlo solo si es necesario, en rama, y prueba a fondo.</div></div></div>
+  </section>
+
+  <section id="checklists">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-checklist"/></svg><span>06 — Las checklists</span></div>
+    <h2>Checklists <span class="hl">operativas</span></h2>
+    <p>Lo que revisas antes y después de cada cambio. Sin saltarte pasos. <em>(Puedes marcarlas — se guardan mientras tengas la página abierta.)</em></p>
+
+    <h3>Antes de empezar a tocar</h3>
+    <div class="card"><ul class="check" data-key="pre">
+      <li><span class="box"></span><span>He hecho <code class="inl">git pull</code> y tengo la versión más reciente</span></li>
+      <li><span class="box"></span><span>Sé exactamente qué voy a cambiar (lo tengo escrito)</span></li>
+      <li><span class="box"></span><span>Estoy en una rama nueva, no en <code class="inl">main</code></span></li>
+      <li><span class="box"></span><span>Voy a hacer UN solo tipo de cambio (contenido O diseño, no ambos)</span></li>
+      <li><span class="box"></span><span>El servidor local arranca sin errores antes de empezar</span></li>
+    </ul></div>
+
+    <h3>Después de cambiar, antes de fusionar</h3>
+    <div class="card"><ul class="check" data-key="post">
+      <li><span class="box"></span><span>El <code class="inl">build</code> termina sin errores</span></li>
+      <li><span class="box"></span><span>Revisado en el navegador en versión móvil</span></li>
+      <li><span class="box"></span><span>Revisado en versión escritorio</span></li>
+      <li><span class="box"></span><span>Preview online revisada antes de mergear</span></li>
+      <li><span class="box"></span><span>Commit con mensaje descriptivo + CHANGELOG actualizado</span></li>
+    </ul></div>
+
+    <h3>Antes de publicar en tu dominio real</h3>
+    <div class="card"><ul class="check" data-key="pub">
+      <li><span class="box"></span><span>Todos los datos sensibles validados (precios, cifras, idiomas)</span></li>
+      <li><span class="box"></span><span>Velocidad y SEO comprobados (ej. Lighthouse: Performance &gt; 85)</span></li>
+      <li><span class="box"></span><span>Formularios y botones probados de verdad en móvil</span></li>
+      <li><span class="box"></span><span>Vista previa de enlace correcta (Open Graph) al compartir</span></li>
+      <li><span class="box"></span><span>Herramienta de medición conectada (ej. Search Console / analítica)</span></li>
+    </ul></div>
+    <button class="reset" id="resetc">↺ Reiniciar checklists</button>
+  </section>
+
+  <section id="prompts">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-prompt"/></svg><span>07 — Hablar con Claude Code</span></div>
+    <h2><span class="hl">Prompts</span> para construir con Claude Code</h2>
+    <p>Construir con IA va bien o mal según cómo le hables. Dos plantillas que puedes copiar y adaptar — la diferencia entre que la IA respete tu proyecto o lo rompa.</p>
+
+    <h3>Prompt 1 — Hacer un cambio sin romper lo demás</h3>
+    <div class="code copiable" style="white-space:pre-wrap"><span class="c"># Pégalo y rellena los [corchetes]</span>
+
+Quiero hacer este cambio: [describe el cambio concreto].
+
+ANTES de tocar nada:
+1. Localiza el archivo o archivos exactos que hay que modificar.
+2. Dime cuáles son y qué vas a cambiar. Espera mi OK.
+
+Reglas:
+- Modifica SOLO lo necesario para este cambio. No toques nada más.
+- No cambies estructura, rutas ni configuración sin avisarme.
+- Si para hacerlo bien hay que tocar algo delicado, PARA y explícamelo.
+- Al terminar, dime qué archivos cambiaste y cómo probarlo en local.</div>
+
+    <h3>Prompt 2 — Arrancar un proyecto bien estructurado</h3>
+    <div class="code copiable" style="white-space:pre-wrap"><span class="c"># Para empezar un proyecto nuevo con bases sanas</span>
+
+Vamos a crear la estructura base de un proyecto [tipo de proyecto].
+
+PRINCIPIO OBLIGATORIO:
+- Separa el contenido del diseño. Ningún texto escrito dentro de los
+  componentes: todo el texto vive en archivos de contenido aparte.
+- Estructura clara: componentes / contenido / recursos.
+
+LO QUE QUIERO QUE CREES:
+1. La estructura de carpetas completa.
+2. Los archivos de contenido base con datos reales (los que te doy abajo).
+3. Un CHANGELOG.md vacío para registrar cambios.
+
+DATOS REALES: [pega aquí tu información: secciones, textos, servicios…]
+
+REGLAS:
+- No inventes datos que no te he dado (cifras, precios, años).
+- Marca como pendiente cualquier texto que falte por confirmar.
+- Al terminar, muéstrame el árbol de archivos y explícame cada decisión.</div>
+
+    <div class="note warn reveal"><b>La que nunca falla</b> "localiza y dime qué vas a cambiar, espera mi OK". Ese paso intermedio convierte a la IA de un riesgo en un colaborador. Pídelo siempre en cambios delicados.</div>
+  </section>
+
+  <section id="cierre">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-nivel"/></svg><span>08 — El siguiente nivel</span></div>
+    <h2>Ya no rompes nada. Ahora, <span class="hl">construye</span> más rápido.</h2>
+    <p>Con esto tienes el flujo completo: guardas, publicas, deshaces y estructuras sin miedo. Eres autónomo. El siguiente salto no es "no romper" — es <strong>convertir a Claude Code en tu equipo de producción</strong>: que trabaje en paralelo, recuerde tu proyecto entre sesiones y produzca como una agencia.</p>
+    <div class="cta reveal">
+      <h2>¿Y si lo que tienes delante es más grande que una guía?</h2>
+      <p>Esto cubre el flujo de trabajo. Si el atasco es otro —un proceso que no escala, algo que hay que automatizar de verdad, o un sistema que hay que montar entero— cuéntamelo y te digo qué haría yo.</p>
+      <a href="https://guias-ia.vercel.app/#contacto" class="btn" id="ctaNext">Cuéntame tu proyecto <span aria-hidden="true">&#8594;</span></a>
+      <span class="btn-note">Contesto yo, normalmente en menos de 24 h. Sin lista de correo detrás.</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Construye con IA sin miedo a la terminal.</p>
+    <a class="sig" href="https://instagram.com/noelaliaga_" target="_blank" rel="noopener">@noelaliaga_</a>
+    <p>Sígueme para más sistemas de IA con criterio</p>
+  </footer>
+
+  </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  // progress
+  var bar=document.getElementById('progress');
+  function p(){var h=document.documentElement,s=h.scrollTop||document.body.scrollTop,m=(h.scrollHeight-h.clientHeight)||1;bar.style.width=(s/m*100)+'%';}
+  window.addEventListener('scroll',p,{passive:true});p();
+
+  // active nav on scroll
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function act(){
+    var pos=window.scrollY+140,idx=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=pos)idx=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',act,{passive:true});act();
+
+  // checklists (persist in sessionStorage)
+  function load(k){try{return JSON.parse(sessionStorage.getItem('ck_'+k)||'[]');}catch(e){return[];}}
+  function save(k,v){try{sessionStorage.setItem('ck_'+k,JSON.stringify(v));}catch(e){}}
+  document.querySelectorAll('.check').forEach(function(ul){
+    var key=ul.getAttribute('data-key'),done=load(key),items=[].slice.call(ul.children);
+    items.forEach(function(li,i){if(done.indexOf(i)>-1)li.classList.add('done');
+      li.addEventListener('click',function(){
+        li.classList.toggle('done');
+        var arr=[];items.forEach(function(x,j){if(x.classList.contains('done'))arr.push(j);});save(key,arr);
+      });
+    });
+  });
+  document.getElementById('resetc').addEventListener('click',function(){
+    document.querySelectorAll('.check li').forEach(function(li){li.classList.remove('done');});
+    ['pre','post','pub'].forEach(function(k){save(k,[]);});
+  });
+
+  // scroll reveal (mismo patrón probado en la landing v1.1)
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+      });
+    },{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el,i){
+      el.style.transitionDelay=(Math.min(i%4,3)*60)+'ms';
+      io.observe(el);
+    });
+  }else{
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+  }
+})();
+</script>
+<script src="/_assets/copiar.js" defer></script>
+</body>
+</html>

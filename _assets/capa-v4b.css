@@ -1,0 +1,249 @@
+/* ==========================================================================
+   CAPA V4b · el vocabulario visual común de la biblioteca
+   ──────────────────────────────────────────────────────────────────────────
+   QUÉ ES
+   Todo lo que se fue inventando guía a guía durante el repaso: terminales
+   con cromo de ventana, avisos con nombre, énfasis en serif itálica, fichas
+   de entrada, paneles enfrentados y marcos para diagramas. Estaba copiado
+   dentro de cada archivo; aquí vive una sola vez.
+
+   CÓMO SE APLICA
+   Después de piel-v4.css, que es quien define los tokens de color:
+     <link rel="stylesheet" href="/_assets/piel-v4.css">
+     <link rel="stylesheet" href="/_assets/capa-v4b.css">
+   El orden importa.
+
+   POR QUÉ HAY TANTOS !important
+   piel-v4 pinta todos los <pre> con fondo oscuro y fuerza la tipografía sans
+   en cualquier elemento que no sea <pre> o <code>, con un selector de
+   especificidad alta. Las piezas monoespaciadas de aquí tienen que
+   recuperarse de eso explícitamente.
+   ========================================================================== */
+
+/* --- Tokens que esta capa da por hechos, con reserva por si falta piel-v4 --- */
+:root{
+  --v4-tinta:var(--text,var(--ink,#0b0f14));
+  --v4-tinta-2:var(--text-dim,var(--ink-2,#39444f));
+  --v4-tinta-3:var(--text-faint,var(--ink-3,#64707d));
+  --v4-linea:var(--border,var(--line,rgba(11,15,20,.09)));
+  --v4-linea-2:var(--border-strong,var(--line-2,rgba(11,15,20,.16)));
+  --v4-azul:var(--accent,#0369a1);       /* 5,6:1 · vale para texto pequeño */
+  --v4-azul-2:var(--accent-2,#0284c7);   /* 3,9:1 · solo texto grande */
+  --v4-rojo:var(--danger,#be123c);
+  --v4-serif:var(--serif,'Newsreader',ui-serif,Georgia,serif);
+  --v4-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+/* ==========================================================================
+   ANTETÍTULO DE SECCIÓN CON ICONO
+   ========================================================================== */
+.errnum{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.errnum .ico{
+  width:19px;height:19px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+}
+
+/* ==========================================================================
+   ÉNFASIS DENTRO DEL TEXTO CORRIDO
+   La frase que carga con el argumento pasa a serif itálica. Una por sección
+   como mucho: si se subraya todo, no se subraya nada.
+   ========================================================================== */
+.en{
+  font-family:var(--v4-serif)!important;font-style:italic;font-weight:600;
+  color:var(--v4-tinta);letter-spacing:-.008em;font-size:1.06em;
+}
+.en.az{color:var(--v4-azul)}
+
+/* ==========================================================================
+   AVISOS CON NOMBRE
+   El título del aviso salta a su propia línea, en serif itálica. Se usa el
+   azul de 5,6:1 y no el de titulares: a este tamaño el texto todavía cuenta
+   como pequeño y necesita 4,5:1.
+   ========================================================================== */
+.note b:first-child{
+  display:block;font-family:var(--v4-serif);font-style:italic;font-weight:500;
+  font-size:17.5px;line-height:1.2;color:var(--v4-azul);
+  letter-spacing:-.012em;margin:0 0 6px;
+}
+.note.warn b:first-child{color:var(--v4-rojo)}
+
+/* ==========================================================================
+   TERMINAL CON CROMO DE VENTANA
+   ========================================================================== */
+.term{
+  background:#0f141d;border:1px solid rgba(56,189,248,.16);border-radius:12px;
+  margin:18px 0 22px;overflow:hidden;
+  box-shadow:0 2px 4px rgba(11,15,20,.10),0 22px 50px -30px rgba(11,15,20,.5);
+}
+.term .barra{
+  display:flex;align-items:center;gap:7px;padding:9px 13px;
+  background:#171d29;border-bottom:1px solid rgba(255,255,255,.055);
+}
+.term .pt{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.term .pt1{background:#e0555f}.term .pt2{background:#d3a13c}.term .pt3{background:#48a86b}
+.term .nom{
+  flex:1;text-align:center;font-size:10.2px;color:#7a8ba0;
+  letter-spacing:.07em;text-transform:uppercase;margin-right:39px;
+}
+.term pre{
+  margin:0!important;padding:15px 17px!important;overflow-x:auto;
+  font-size:12.2px;line-height:1.78;background:none!important;border:0!important;
+  box-shadow:none!important;border-radius:0!important;color:#c3cedd!important;
+}
+.term .mono-c{color:#5f7086!important}   /* comentario */
+.term .mono-a{color:#7dd3fc!important}   /* lo que importa */
+.term .mono-v{color:#6ee7a8!important}   /* salió bien */
+.term .mono-x{color:#f8a5a5!important}   /* salió mal */
+@media(max-width:560px){.term pre{font-size:11.2px}.term .nom{font-size:9.4px}}
+
+/* ==========================================================================
+   LAS DOS FICHAS DE ENTRADA
+   La entrada escalonada nunca parte de opacidad 0: si el navegador ignora la
+   animación, las filas siguen siendo legibles.
+   ========================================================================== */
+@keyframes v4sube{from{opacity:.25;transform:translateY(7px)}to{opacity:1;transform:none}}
+.ficha{
+  border:1px solid var(--v4-linea);border-radius:14px;background:rgba(255,255,255,.72);
+  margin:0 0 16px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(11,15,20,.04),0 16px 34px -28px rgba(11,15,20,.4);
+}
+.ficha .fila{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px dashed var(--v4-linea-2);
+  transition:background .18s ease;animation:v4sube .5s cubic-bezier(.16,1,.3,1) both;
+}
+.ficha .fila:nth-child(1){animation-delay:.03s}
+.ficha .fila:nth-child(2){animation-delay:.09s}
+.ficha .fila:nth-child(3){animation-delay:.15s}
+.ficha .fila:nth-child(4){animation-delay:.21s}
+.ficha .fila:nth-child(5){animation-delay:.27s}
+.ficha .fila:nth-child(6){animation-delay:.33s}
+.ficha .fila:last-child{border-bottom:0}
+.ficha .fila:hover{background:rgba(56,189,248,.08)}
+.ficha .n{font-size:10.5px;color:var(--v4-tinta-3);flex:0 0 20px}
+.ficha .q{font-weight:700;font-size:15.5px;color:var(--v4-tinta);letter-spacing:-.01em}
+.ficha .p{margin-left:auto;font-size:11.5px;color:var(--v4-tinta-3);text-align:right;padding-left:14px}
+
+.recorrido{
+  border:1px solid var(--v4-linea);border-radius:14px;background:rgba(255,255,255,.72);
+  padding:18px 18px 6px;margin:0 0 30px;
+  box-shadow:0 1px 2px rgba(11,15,20,.04),0 16px 34px -28px rgba(11,15,20,.4);
+}
+.recorrido .tit{
+  font-family:var(--v4-serif);font-style:italic;font-weight:500;
+  color:var(--v4-azul-2);font-size:20px;letter-spacing:-.012em;margin:0 0 10px;
+}
+.recorrido ol{list-style:none;margin:0;padding:0;counter-reset:r}
+.recorrido li{counter-increment:r}
+.recorrido a{
+  display:flex;align-items:baseline;gap:12px;padding:9px 2px;
+  border-bottom:1px dashed var(--v4-linea);text-decoration:none;
+  color:var(--v4-tinta-2);font-size:14.5px;transition:color .18s ease;
+}
+.recorrido li:last-child a{border-bottom:0}
+.recorrido a::before{
+  content:counter(r,decimal-leading-zero);font-family:var(--v4-mono);
+  font-size:10px;color:var(--v4-tinta-3);flex:0 0 20px;
+}
+.recorrido a::after{
+  content:'\2192';margin-left:auto;color:var(--v4-azul);
+  opacity:0;transform:translateX(-5px);transition:opacity .2s ease,transform .2s ease;
+}
+.recorrido a:hover,.recorrido a:focus-visible{color:var(--v4-azul)}
+.recorrido a:hover::after,.recorrido a:focus-visible::after{opacity:1;transform:none}
+@media(max-width:560px){.ficha .p{margin-left:34px;text-align:left;padding-left:0;flex-basis:100%}}
+
+/* ==========================================================================
+   DOS PANELES ENFRENTADOS
+   Sin verde ni rojo: la biblioteca tiene un solo acento. Lo que encaja va en
+   azul, lo que no va en gris — que es exactamente la jerarquía.
+   ========================================================================== */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:18px 0 26px}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+.pan{border:1px solid var(--v4-linea);border-radius:14px;padding:15px 18px 4px;background:rgba(255,255,255,.72)}
+.pan.si{border-color:rgba(2,132,199,.28);background:rgba(56,189,248,.07)}
+.pan.op{border-color:var(--v4-linea-2)}
+.pan .rot{display:block;font-size:10.4px;letter-spacing:.11em;text-transform:uppercase;color:var(--v4-tinta-3);margin:0 0 12px}
+.pan.si .rot{color:var(--v4-azul)}
+.pan .tit{
+  display:block;font-family:var(--v4-serif);font-style:italic;font-weight:600;
+  font-size:19px;color:var(--v4-tinta);letter-spacing:-.012em;margin:0 0 9px;
+}
+.pan ul{list-style:none;margin:0;padding:0}
+.pan li{position:relative;padding:0 0 14px 23px;font-size:14.5px;line-height:1.6;color:var(--v4-tinta-2)}
+.pan li::before{position:absolute;left:0;top:1px;font-size:12.5px;font-family:var(--v4-mono)}
+.pan.si li::before{content:'\2713';color:var(--v4-azul)}
+.pan.no li::before{content:'\2715';color:var(--v4-tinta-3)}
+.pan.op li::before{content:'\00B7';color:var(--v4-tinta-3);font-size:17px;top:-3px}
+.pan li b{color:var(--v4-tinta);font-weight:700}
+
+/* ==========================================================================
+   MARCO PARA DIAGRAMAS
+   ========================================================================== */
+.dgm{margin:22px 0 24px}
+.dgm .marco{
+  background:#fff;border:1px solid var(--v4-linea);border-radius:16px;
+  padding:14px;overflow-x:auto;
+  box-shadow:0 1px 2px rgba(11,15,20,.04),0 20px 44px -30px rgba(11,15,20,.4);
+}
+.dgm svg{display:block;width:100%;height:auto;min-width:520px}
+.dgm figcaption{margin-top:11px;font-size:13px;line-height:1.6;color:var(--v4-tinta-3)}
+
+/* --- Recuperar la monoespaciada donde piel-v4 fuerza la sans --- */
+.term pre span,.term .nom,.ficha .n,.ficha .p,.pan .rot,.dgm figcaption,.dgm svg text{
+  font-family:var(--v4-mono)!important;
+}
+
+/* ==========================================================================
+   BOTÓN DE COPIAR EN LOS BLOQUES DE PROMPT
+   ──────────────────────────────────────────────────────────────────────────
+   El botón lo inserta copiar.js, no el HTML. Así, si el script no llega a
+   ejecutarse, no queda un botón muerto que promete algo que no hace: el
+   texto sigue ahí y se selecciona a mano como siempre.
+
+   Se copia el prompt limpio, sin la línea de comentario de arriba, que es
+   una instrucción para quien lee y no forma parte de lo que hay que pegar.
+   ========================================================================== */
+.code.copiable{position:relative}
+.code.copiable{padding-top:38px!important}
+
+.btn-copiar{
+  position:absolute;top:9px;right:9px;
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--v4-mono);font-size:11px;letter-spacing:.04em;
+  color:#9fb3c8;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.14);border-radius:7px;
+  padding:5px 10px;cursor:pointer;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.btn-copiar:hover{background:rgba(56,189,248,.16);color:#cfe6f8;border-color:rgba(56,189,248,.4)}
+.btn-copiar:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+.btn-copiar[data-estado="hecho"]{
+  background:rgba(110,231,168,.16);color:#8ef0b8;border-color:rgba(110,231,168,.42);
+}
+.btn-copiar[data-estado="fallo"]{
+  background:rgba(248,165,165,.14);color:#f8a5a5;border-color:rgba(248,165,165,.4);
+}
+.btn-copiar svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:520px){.btn-copiar span{display:none}.btn-copiar{padding:6px 8px}}
+
+/* ==========================================================================
+   LLAMADA FINAL
+   ──────────────────────────────────────────────────────────────────────────
+   Las seis guías completas traen el fondo oscuro escrito a pelo
+   —linear-gradient(160deg,#10171c,#0c1014)— y no como variable, así que
+   piel-v4 no puede alcanzarlo redefiniendo tokens: quedaba una card negra
+   al final de una página clara. Se corrige aquí, para las seis a la vez.
+   ========================================================================== */
+.cta{
+  background:linear-gradient(168deg,rgba(56,189,248,.14),rgba(255,255,255,.92))!important;
+  border:1px solid rgba(2,132,199,.24)!important;
+  box-shadow:0 1px 2px rgba(11,15,20,.04),0 24px 52px -34px rgba(11,15,20,.45);
+}
+.cta::before{
+  background:radial-gradient(72% 120% at 50% 0%,rgba(56,189,248,.20),transparent 62%)!important;
+}
+.cta h2{color:var(--v4-tinta)}
+.cta p{color:var(--v4-tinta-2)}
+.cta .btn-note{color:var(--v4-tinta-3)}

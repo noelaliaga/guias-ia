@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De localhost a producción — deploy real con Next.js y Vercel</title>
+<meta name="description" content="La guía para publicar tu app de Next.js en producción sin sustos: Git, Vercel, variables de entorno, preview vs producción, dominios, server vs client, errores de build y rollback. Para quien construye con IA y quiere publicar como un profesional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d10;--bg-2:#0f1217;--surface:#14181f;--surface-2:#1a1f28;
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
+  --text:#f3f5f7;--text-dim:#a4adba;--text-faint:#6b7480;
+  --accent:#5eead4;--accent-2:#38bdf8;--warn:#fbbf24;--danger:#fb7185;--green:#4ade80;
+  --radius:16px;--sidebar:264px;
+  --shadow-card:0 18px 50px -28px rgba(0,0,0,.7);
+  --shadow-glow:0 0 0 1px rgba(94,234,212,.08),0 24px 70px -30px rgba(56,189,248,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(900px 560px at 85% -10%,rgba(56,189,248,.10),transparent 60%),radial-gradient(720px 540px at 0% 4%,rgba(94,234,212,.08),transparent 55%),radial-gradient(680px 680px at 50% 116%,rgba(56,189,248,.05),transparent 60%)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+
+/* focus + scrollbar polish */
+*:focus-visible{outline:2px solid rgba(94,234,212,.65);outline-offset:3px;border-radius:6px}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* layout */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--border);background:rgba(11,13,16,.6);backdrop-filter:blur(10px);padding:26px 18px}
+.sb-brand{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk';font-weight:700;font-size:14px;margin-bottom:6px;padding:0 8px}
+.sb-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);flex-shrink:0}
+.sb-tag{margin:0 8px 22px;font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase;
+  border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px;display:inline-block;background:rgba(94,234,212,.05)}
+.sb-nav a{display:flex;gap:10px;align-items:baseline;padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--text-dim);font-size:13.5px;transition:.15s}
+.sb-nav a:hover{background:var(--surface);color:var(--text)}
+.sb-nav a.active{background:var(--surface-2);color:var(--accent)}
+.sb-nav a .num{font-family:'JetBrains Mono';font-size:11px;color:var(--text-faint);min-width:16px}
+.sb-nav a.active .num{color:var(--accent)}
+
+/* main */
+.main{flex:1;min-width:0}
+.content{max-width:760px;margin:0 auto;padding:0 28px 90px}
+.topmobile{display:none}
+
+section{padding:50px 0;border-top:1px solid var(--border)}
+section:first-of-type{border-top:none;padding-top:64px}
+.eyebrow{font-family:'JetBrains Mono';font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+h1{font-family:'Space Grotesk';font-weight:700;font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.02em;margin-bottom:18px;text-wrap:balance}
+h1 .hl{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:'Space Grotesk';font-weight:700;font-size:clamp(22px,3.4vw,30px);line-height:1.15;letter-spacing:-.01em;margin:14px 0 16px;text-wrap:balance}
+h3{font-family:'Space Grotesk';font-weight:600;font-size:18px;margin:30px 0 10px;color:var(--text)}
+p{color:var(--text-dim);margin-bottom:15px;text-wrap:pretty}
+p strong,li strong{color:var(--text);font-weight:600}
+.lead{font-size:19px;color:var(--text-dim);max-width:620px;text-wrap:pretty}
+em{color:var(--text);font-style:italic}
+code.inl{font-family:'JetBrains Mono';font-size:.86em;color:var(--accent);background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.16);border-radius:6px;padding:2px 6px}
+
+/* code block */
+.code{font-family:'JetBrains Mono';font-size:13px;line-height:1.85;background:#0a0c0f;border:1px solid var(--border);
+  border-radius:12px;padding:18px 20px;margin:16px 0;overflow-x:auto;color:var(--text)}
+.code .c{color:var(--text-faint)}/* comment */
+.code .k{color:var(--accent)}/* command */
+.code .s{color:var(--accent-2)}/* string/arg */
+.code .w{color:var(--danger)}/* warning */
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:14px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--border-strong);box-shadow:var(--shadow-card)}
+.card .t{font-family:'Space Grotesk';font-weight:600;font-size:15px;margin-bottom:8px;display:flex;gap:11px;align-items:center}
+.card .t .n{font-family:'Space Grotesk';font-weight:700;font-size:13px;color:var(--bg);background:linear-gradient(135deg,var(--accent),var(--accent-2));width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex-shrink:0}
+.card p:last-child{margin-bottom:0}
+.card.gold{border-color:rgba(94,234,212,.3);background:linear-gradient(160deg,rgba(94,234,212,.05),var(--surface))}
+.card.gold:hover{border-color:rgba(94,234,212,.5);box-shadow:var(--shadow-glow)}
+.card.red{border-color:rgba(251,113,133,.25)}
+.card.red .t .n{background:linear-gradient(135deg,var(--danger),#f43f5e)}
+.card.green{border-color:rgba(74,222,128,.25)}
+
+.note{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:16px 20px;margin:18px 0;color:var(--text-dim);font-size:15px}
+.note.warn{border-left-color:var(--warn)}
+.note.danger{border-left-color:var(--danger)}
+.note.ok{border-left-color:var(--green)}
+.note b{color:var(--text)}
+
+/* flow */
+.flowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 24px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:13px}
+.flowline span{font-family:'JetBrains Mono';font-size:11.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text-dim);white-space:nowrap;transition:.2s}
+.flowline span.on{border-color:rgba(94,234,212,.32);color:var(--accent);background:rgba(94,234,212,.06)}
+.flowline i{color:var(--text-faint);font-style:normal}
+
+/* eyebrow pill */
+.eyebrow-pill{font-family:'JetBrains Mono';font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);
+  border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:6px 14px;display:inline-flex;align-items:center;gap:9px;background:rgba(94,234,212,.05);margin-bottom:20px}
+.eyebrow-pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2.4s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.eyebrow-pill .pulse{animation:none}}
+
+/* before/after compare */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.ba .col{border-radius:14px;padding:20px 22px;border:1px solid var(--border);background:var(--surface)}
+.ba .col.before{border-color:rgba(251,113,133,.28);background:linear-gradient(160deg,rgba(251,113,133,.05),var(--surface))}
+.ba .col.after{border-color:rgba(74,222,128,.28);background:linear-gradient(160deg,rgba(74,222,128,.05),var(--surface))}
+.ba .lab{font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ba .col.before .lab{color:var(--danger)}
+.ba .col.after .lab{color:var(--green)}
+.ba .col .h{font-family:'Space Grotesk';font-weight:600;font-size:15.5px;color:var(--text);margin-bottom:7px}
+.ba .col p{font-size:14px;margin:0}
+@media(max-width:560px){.ba{grid-template-columns:1fr}}
+
+/* journey system card */
+.journey{background:linear-gradient(165deg,var(--surface-2),var(--surface));border:1px solid var(--border-strong);border-radius:16px;overflow:hidden;margin:22px 0 4px;box-shadow:var(--shadow-glow)}
+.journey-head{display:flex;align-items:center;gap:7px;padding:13px 17px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.22)}
+.journey-head i{width:11px;height:11px;border-radius:50%;display:block}
+.journey-head .r{background:#fb7185}.journey-head .y{background:#fbbf24}.journey-head .g{background:#4ade80}
+.journey-head .ttl{margin-left:9px;font-family:'JetBrains Mono';font-size:12px;color:var(--text-faint)}
+.journey-body{padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.jstep{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;transition:background .2s}
+.jstep:hover{background:rgba(94,234,212,.045)}
+.jstep .jn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:'JetBrains Mono';font-weight:700;font-size:11.5px;
+  color:var(--accent);background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.22);flex-shrink:0}
+.jstep .ji{min-width:0}
+.jstep .ji b{font-family:'Space Grotesk';font-weight:600;font-size:13.5px;color:var(--text);display:block;line-height:1.25}
+.jstep.final{background:rgba(94,234,212,.05)}
+.jstep.final .jn{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--bg);border-color:transparent}
+.jstep.final .ji b{color:var(--accent)}
+@media(max-width:560px){.journey-body{grid-template-columns:1fr}}
+
+ol.steps{list-style:none;counter-reset:s;margin:8px 0}
+ol.steps li{position:relative;padding:0 0 20px 44px;border-left:2px solid var(--border);margin-left:12px}
+ol.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-14px;top:-3px;width:26px;height:26px;border-radius:50%;
+  background:var(--surface-2);border:1px solid var(--border-strong);color:var(--accent);font-family:'JetBrains Mono';font-weight:700;font-size:12px;display:grid;place-items:center}
+ol.steps li b{display:block;font-family:'Space Grotesk';color:var(--text);font-size:15px;margin-bottom:3px}
+ol.steps li span{font-size:14px;color:var(--text-dim)}
+
+.dont div,.do div{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);font-size:14.5px;color:var(--text-dim)}
+.dont div:last-child,.do div:last-child{border-bottom:none}
+.dont .m{color:var(--danger);font-family:'JetBrains Mono';flex-shrink:0}
+.do .m{color:var(--green);font-family:'JetBrains Mono';flex-shrink:0}
+
+/* before/after split (problem/fix) */
+.adef{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.adef .b{border-radius:13px;padding:17px 19px;border:1px solid var(--border)}
+.adef .atk{border-color:rgba(251,113,133,.26);background:linear-gradient(160deg,rgba(251,113,133,.045),var(--surface))}
+.adef .def{border-color:rgba(74,222,128,.26);background:linear-gradient(160deg,rgba(74,222,128,.045),var(--surface))}
+.adef .lab{font-family:'JetBrains Mono';font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:9px}
+.adef .atk .lab{color:var(--danger)}
+.adef .def .lab{color:var(--green)}
+.adef .b p{font-size:14px;margin:0}
+@media(max-width:560px){.adef{grid-template-columns:1fr}}
+
+/* checklist */
+.check li{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:14.5px;color:var(--text-dim);border-bottom:1px solid var(--border)}
+.check li:last-child{border-bottom:none}
+.check .box{width:19px;height:19px;border:1.5px solid var(--border-strong);border-radius:5px;flex-shrink:0;margin-top:2px;display:grid;place-items:center;transition:.15s}
+.check li.done .box{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent}
+.check li.done .box::after{content:"✓";color:var(--bg);font-size:12px;font-weight:700}
+.check li.done span{color:var(--text-faint);text-decoration:line-through}
+.reset{margin-top:10px;background:transparent;border:1px solid var(--border);color:var(--text-faint);font-family:'JetBrains Mono';font-size:11px;padding:7px 14px;border-radius:8px;cursor:pointer}
+.reset:hover{border-color:var(--accent);color:var(--accent)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+
+.bigline{font-family:'Space Grotesk';font-weight:600;font-size:clamp(20px,3vw,26px);line-height:1.3;color:var(--text);margin:8px 0 18px}
+.bigline .hl{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* CTA */
+.cta{margin-top:40px;background:linear-gradient(160deg,#10171c,#0c1014);border:1px solid var(--border-strong);border-radius:20px;padding:38px 30px;text-align:center;position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 120% at 50% 0%,rgba(94,234,212,.13),transparent 60%);pointer-events:none}
+.cta>*{position:relative;z-index:1}
+.cta h2{margin-bottom:12px}
+.cta p{max-width:520px;margin:0 auto 20px}
+.btn{display:inline-block;font-family:'Space Grotesk';font-weight:600;font-size:15px;color:var(--bg);
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:11px;padding:14px 30px;text-decoration:none;
+  box-shadow:0 10px 30px rgba(56,189,248,.22);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-note{display:block;margin-top:12px;font-size:11px;color:var(--text-faint);font-family:'JetBrains Mono'}
+
+footer{border-top:1px solid var(--border);padding:34px 0;text-align:center}
+footer p{font-size:12.5px;color:var(--text-faint);margin-bottom:6px}
+footer .sig{display:inline-block;margin:8px 0 6px;font-family:'Space Grotesk';font-weight:700;font-size:20px;text-decoration:none;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+::selection{background:rgba(94,234,212,.25);color:#fff}
+
+@media(max-width:920px){
+  .sidebar{display:none}
+  .topmobile{display:flex;position:sticky;top:0;z-index:50;align-items:center;justify-content:space-between;
+    height:56px;padding:0 20px;background:rgba(11,13,16,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .topmobile .b{font-family:'Space Grotesk';font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+  .topmobile .b .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .topmobile .tg{font-family:'JetBrains Mono';font-size:9px;letter-spacing:1px;color:var(--accent);border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:4px 9px}
+}
+@media(max-width:520px){section{padding:38px 0}.content{padding:0 20px 70px}.cta{padding:28px 20px}}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<link rel="canonical" href="https://guias-ia.vercel.app/guias/deploy-real-nextjs-vercel/">
+<meta property="og:url" content="https://guias-ia.vercel.app/guias/deploy-real-nextjs-vercel/">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/_assets/piel-v4.css">
+<link rel="stylesheet" href="/_assets/capa-v4b.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-maquina" viewBox="0 0 24 24"><rect x="2.6" y="4" width="18.8" height="12.4" rx="2"/><path d="M8.4 20.4h7.2M12 16.4v4"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6.2" cy="5.6" r="2.4"/><circle cx="6.2" cy="18.4" r="2.4"/><circle cx="17.8" cy="9.4" r="2.4"/><path d="M6.2 8v8M8.6 6.6c4.4.6 6.8 1.4 6.8 2.8M17.8 11.8c0 4-5 3.6-9.2 5.2"/></symbol>
+    <symbol id="i-cohete" viewBox="0 0 24 24"><path d="M12 3.2c3 2.2 4.6 5.4 4.6 9.2L12 17l-4.6-4.6c0-3.8 1.6-7 4.6-9.2z"/><circle cx="12" cy="10.4" r="1.9"/><path d="M9 18.2c-.9 1-1.3 2.1-1.3 2.6 1 0 2.2-.5 3-1.4M15 18.2c.9 1 1.3 2.1 1.3 2.6-1 0-2.2-.5-3-1.4"/></symbol>
+    <symbol id="i-env" viewBox="0 0 24 24"><circle cx="7.8" cy="12" r="3.8"/><path d="M11.6 12h9.6M17.4 12v3.4M20.4 12v2.4"/></symbol>
+    <symbol id="i-ramas" viewBox="0 0 24 24"><path d="M6.4 3.4v17.2"/><circle cx="6.4" cy="7" r="2.2"/><circle cx="17.6" cy="7" r="2.2"/><circle cx="17.6" cy="17" r="2.2"/><path d="M8.6 7h6.8M8.6 17h6.8"/></symbol>
+    <symbol id="i-dominio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6M12 3.2c2.4 2.6 3.6 5.6 3.6 8.8s-1.2 6.2-3.6 8.8c-2.4-2.6-3.6-5.6-3.6-8.8S9.6 5.8 12 3.2z"/></symbol>
+    <symbol id="i-capas" viewBox="0 0 24 24"><path d="M3.4 8.4 12 3.8l8.6 4.6L12 13z"/><path d="m3.4 12.4 8.6 4.6 8.6-4.6M3.4 16.4 12 21l8.6-4.6"/></symbol>
+    <symbol id="i-build" viewBox="0 0 24 24"><path d="M12 3.4 21.4 20H2.6z"/><path d="M12 9.6v4.4M12 17.2h.01"/></symbol>
+    <symbol id="i-rollback" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 2.7-6.2"/><path d="M3.2 3.2v4.4h4.4"/></symbol>
+    <symbol id="i-checklist" viewBox="0 0 24 24"><path d="M9.4 6.3h11M9.4 12h11M9.4 17.7h11"/><path d="m3.4 6 1.3 1.3 2.2-2.4M3.4 11.7 4.7 13l2.2-2.4M3.4 17.4l1.3 1.3 2.2-2.4"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4.6 6v6c0 4.6 3.1 7.9 7.4 9.2 4.3-1.3 7.4-4.6 7.4-9.2V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
+  </defs>
+</svg>
+
+<div class="progress" id="progress"></div>
+
+<div class="topmobile">
+  <div class="b"><span class="dot"></span>Deploy Next.js + Vercel</div>
+  <span class="tg">Guía completa</span>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="dot"></span>Deploy Next.js + Vercel</div>
+    <span class="sb-tag">Guía completa</span>
+    <nav class="sb-nav" id="nav">
+      <a href="#intro"><span class="num">00</span>Empieza aquí</a>
+      <a href="#queesdeploy"><span class="num">01</span>Qué es deploy de verdad</a>
+      <a href="#git"><span class="num">02</span>Git + GitHub: el cimiento</a>
+      <a href="#vercel"><span class="num">03</span>Vercel en 10 minutos</a>
+      <a href="#env"><span class="num">04</span>Variables de entorno</a>
+      <a href="#preview"><span class="num">05</span>Preview vs Producción</a>
+      <a href="#dominios"><span class="num">06</span>Dominios y HTTPS</a>
+      <a href="#serverclient"><span class="num">07</span>Server vs Client</a>
+      <a href="#builderrors"><span class="num">08</span>Errores de build</a>
+      <a href="#rollback"><span class="num">09</span>Rollback y monitorización</a>
+      <a href="#checklist"><span class="num">10</span>Checklist de publicación</a>
+      <a href="#cierre"><span class="num">✦</span>Siguiente nivel</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+  <div class="content">
+
+  <section id="intro">
+    <span class="eyebrow-pill"><span class="pulse"></span>Para quien construye con IA y se atasca al publicar</span>
+    <h1>De localhost a <span class="hl">producción</span>: deploy real con Next.js y Vercel</h1>
+    <p class="lead">Construir la app con IA ya lo tienes. Lo que frena a casi todo el mundo es el último paso: <strong>publicarla bien</strong>. Variables que no cargan, builds que fallan en producción aunque iban en tu máquina, dominios que no apuntan. Esta guía cierra ese hueco, paso a paso.</p>
+
+    <div class="ba reveal">
+      <div class="col before">
+        <div class="lab">● Antes</div>
+        <div class="h">"En mi máquina funciona."</div>
+        <p>Corre en tu <code class="inl">localhost</code>, contigo delante. Cuando intentas publicarlo, falla el build, las claves no aparecen o el dominio no carga — y no sabes por qué.</p>
+      </div>
+      <div class="col after">
+        <div class="lab">● Después</div>
+        <div class="h">"Funciona para todo el mundo, en internet."</div>
+        <p>Publicado en un dominio propio con HTTPS, con preview antes de cada cambio, variables bien cargadas y vuelta atrás en segundos si algo sale mal.</p>
+      </div>
+    </div>
+
+    <div class="journey reveal">
+      <div class="journey-head"><i class="r"></i><i class="y"></i><i class="g"></i><span class="ttl">deploy_nextjs.ruta — 10 pasos</span></div>
+      <div class="journey-body">
+        <div class="jstep"><span class="jn">01</span><div class="ji"><b>Qué es deploy</b></div></div>
+        <div class="jstep"><span class="jn">02</span><div class="ji"><b>Git + GitHub</b></div></div>
+        <div class="jstep"><span class="jn">03</span><div class="ji"><b>Vercel en 10 min</b></div></div>
+        <div class="jstep"><span class="jn">04</span><div class="ji"><b>Variables de entorno</b></div></div>
+        <div class="jstep"><span class="jn">05</span><div class="ji"><b>Preview vs Producción</b></div></div>
+        <div class="jstep"><span class="jn">06</span><div class="ji"><b>Dominios y HTTPS</b></div></div>
+        <div class="jstep"><span class="jn">07</span><div class="ji"><b>Server vs Client</b></div></div>
+        <div class="jstep"><span class="jn">08</span><div class="ji"><b>Errores de build</b></div></div>
+        <div class="jstep"><span class="jn">09</span><div class="ji"><b>Rollback</b></div></div>
+        <div class="jstep final"><span class="jn">10</span><div class="ji"><b>Checklist</b></div></div>
+      </div>
+    </div>
+
+    <h3>Qué vas a conseguir</h3>
+    <div class="do">
+      <div><span class="m">✓</span><div>Tu app de Next.js <strong>publicada en internet</strong> con tu propio dominio y HTTPS</div></div>
+      <div><span class="m">✓</span><div>El flujo profesional: <strong>preview antes que producción</strong>, siempre</div></div>
+      <div><span class="m">✓</span><div>Variables de entorno bien cargadas — y entender el error de <code class="inl">NEXT_PUBLIC</code></div></div>
+      <div><span class="m">✓</span><div>Saber <strong>leer un error de build</strong> en vez de quedarte en blanco</div></div>
+      <div><span class="m">✓</span><div>Volver a una versión que funcionaba en <strong>menos de un minuto</strong></div></div>
+    </div>
+
+    <div class="note reveal"><b>Esta guía asume una cosa</b> Ya tienes una app de Next.js que corre en tu <code class="inl">localhost</code>. No te enseña a construirla — te enseña a <strong>publicarla como un profesional</strong>, que es justo donde la IA te deja tirado.</div>
+  </section>
+
+  <section id="queesdeploy">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-maquina"/></svg><span>01 — Qué es publicar</span></div>
+    <h2>«En mi máquina funciona» <span class="hl">no</span> es producción</h2>
+    <p>Cuando ejecutas <code class="inl">npm run dev</code>, tu app corre en tu ordenador, para ti, en una dirección (<code class="inl">localhost:3000</code>) que <strong>solo tú ves</strong>. Eso es desarrollo. <strong>Deploy</strong> es el paso de convertir eso en algo que vive en internet y que cualquiera puede abrir desde su móvil.</p>
+
+    <div class="card gold reveal">
+      <div class="t">La diferencia que lo explica todo</div>
+      <p style="margin:0">En tu máquina, todo está a mano: tus archivos, tus claves, tu versión de cada cosa. En producción, <strong>nada de eso viene incluido</strong>. Hay que decírselo al servidor, explícitamente. La mayoría de los fallos de deploy son cosas que en tu máquina "ya estaban" y en producción nadie puso.</p>
+    </div>
+
+    <h3>Las tres cosas que cambian al publicar</h3>
+    <div class="card"><div class="t"><span class="n">1</span>El código tiene que "compilarse" (build)</div>
+      <p style="margin:0">En desarrollo, Next.js es flexible y perdona. Para producción hace un <strong>build</strong>: una versión optimizada y estricta. Cosas que en <code class="inl">dev</code> funcionaban a medias, en el build <strong>fallan</strong>. Es bueno: te obliga a arreglarlas antes de que las vea un usuario.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">2</span>Las variables y claves no viajan contigo</div>
+      <p style="margin:0">Tu archivo <code class="inl">.env</code> local <strong>no se sube</strong> (y bien que hace). En producción tienes que volver a meter esas variables, en el panel del servidor. Olvidarlo es el fallo nº1 de deploy.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">3</span>Hay un dominio y un HTTPS de por medio</div>
+      <p style="margin:0">Ya no es <code class="inl">localhost</code>: es una dirección pública, idealmente tu propio dominio, sirviéndose de forma cifrada. Eso hay que conectarlo.</p>
+    </div>
+
+    <div class="note warn reveal"><b>La regla mental de toda la guía</b> Si algo "funciona en tu máquina pero no al publicar", la pregunta correcta casi siempre es <em>"¿qué había en mi ordenador que no le he dado al servidor?"</em>. Variables, versiones, archivos. Esa pregunta resuelve el 80% de los sustos.</div>
+  </section>
+
+  <section id="git">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-git"/></svg><span>02 — El cimiento: Git</span></div>
+    <h2>Git + GitHub: el <span class="hl">cimiento</span> del que sale todo</h2>
+    <p>El deploy moderno no se hace "subiendo archivos" a mano. Se hace conectando tu <strong>repositorio de GitHub</strong> a la plataforma: cada vez que guardas un cambio (un <em>push</em>), se publica solo. Por eso, sin Git bien puesto, no hay deploy serio.</p>
+
+    <div class="flowline">
+      <span class="on">Tu código</span><i>→</i><span class="on">commit</span><i>→</i><span class="on">push a GitHub</span><i>→</i><span class="on">Vercel detecta</span><i>→</i><span class="on">build</span><i>→</i><span class="on">publicado</span>
+    </div>
+
+    <p>El mínimo que necesitas tener montado antes de tocar Vercel:</p>
+    <ol class="steps">
+      <li><b>Un repositorio en GitHub</b><span>Tu proyecto subido a un repo. Si va a tener datos o lógica de negocio, que sea <strong>privado</strong>.</span></li>
+      <li><b>Un <code class="inl">.gitignore</code> correcto</b><span>Que ignore <code class="inl">.env</code>, <code class="inl">node_modules</code> y <code class="inl">.next</code>. Next.js ya te lo genera bien por defecto — comprueba que está.</span></li>
+      <li><b>El lockfile subido</b><span><code class="inl">package-lock.json</code> (o <code class="inl">pnpm-lock.yaml</code>) <strong>sí</strong> se sube. Garantiza que Vercel instale exactamente lo mismo que tú.</span></li>
+    </ol>
+
+    <div class="code"><span class="c"># Lo que NUNCA se sube (ya viene en el .gitignore de Next.js):</span><br><span class="w">.env</span><span class="c">           ← tus claves</span><br><span class="w">node_modules</span><span class="c">   ← las dependencias (se reinstalan solas)</span><br><span class="w">.next</span><span class="c">          ← el build (se regenera en cada deploy)</span></div>
+
+    <div class="note reveal"><b>Si Git todavía te da respeto</b> (no sabes hacer commits con seguridad, te da miedo romper algo, no sabes volver atrás), ese es el cimiento real de todo esto. Conviene tenerlo sólido antes de publicar — lo tienes cubierto en la guía de Git de esta misma línea.</div>
+  </section>
+
+  <section id="vercel">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-cohete"/></svg><span>03 — Tu primer deploy</span></div>
+    <h2>Tu <span class="hl">primer</span> deploy en Vercel, en 10 minutos</h2>
+    <p>Vercel es la plataforma creada por el mismo equipo que hace Next.js, así que el encaje es perfecto: detecta tu proyecto, lo configura solo y lo publica. El primer deploy es sorprendentemente corto.</p>
+
+    <ol class="steps">
+      <li><b>Entra con tu cuenta de GitHub</b><span>Vercel se conecta a GitHub. Le das permiso a los repos que quieras publicar.</span></li>
+      <li><b>Importa tu repositorio</b><span>"Add New → Project", eliges tu repo de Next.js. Vercel <strong>reconoce solo</strong> que es Next.js y rellena la configuración de build.</span></li>
+      <li><b>Añade tus variables de entorno</b><span>Antes de pulsar Deploy, mete las variables (las del <a href="#env" style="color:var(--accent);text-decoration:none">Paso 04 ↗</a>). Si tu app las necesita para arrancar, sin ellas el build falla.</span></li>
+      <li><b>Deploy</b><span>Vercel instala dependencias, hace el build y te da una URL pública. En 1-2 minutos, tu app está en internet.</span></li>
+    </ol>
+
+    <div class="card gold reveal"><div class="t">Lo que Vercel hace por ti sin que lo pidas</div>
+      <p style="margin:0">HTTPS automático, una URL para cada cambio, reconstrucción en cada push, y una red que sirve tu app rápido en todo el mundo. <strong>No tienes que configurar un servidor.</strong> Por eso es la opción por defecto para Next.js.</p>
+    </div>
+
+    <div class="note warn reveal"><b>Antes del primer deploy</b> Ejecuta <code class="inl">npm run build</code> en local. Si falla ahí, fallará en Vercel — y es mil veces más cómodo leer el error en tu terminal que en los logs de la plataforma. Publica solo cuando el build pasa en local.</div>
+  </section>
+
+  <section id="env">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-env"/></svg><span>04 — Variables de entorno</span></div>
+    <h2>Variables de entorno: el <span class="hl">fallo nº1</span> de todo deploy</h2>
+    <p>Si algo va a fallarte al publicar, es esto. Tus claves y configuraciones viven en un <code class="inl">.env</code> local que <strong>no se sube</strong>. En producción, ese archivo no existe — tienes que volver a meter cada variable en el panel de Vercel.</p>
+
+    <div class="adef reveal">
+      <div class="b atk"><div class="lab">▲ El síntoma</div><p>En local todo va. Publicas y la app casca, o no conecta a la base de datos, o los pagos no funcionan. "Pero si en mi máquina iba…".</p></div>
+      <div class="b def"><div class="lab">▼ La causa</div><p>Las variables del <code class="inl">.env</code> local no están en Vercel. Las metes en <em>Settings → Environment Variables</em> y rehaces el deploy.</p></div>
+    </div>
+
+    <h3>El concepto que tienes que entender sí o sí: público vs privado</h3>
+    <p>En Next.js hay <strong>dos tipos</strong> de variable, y confundirlos causa o un fallo o una filtración:</p>
+    <div class="grid2">
+      <div class="card green"><div class="t">Privada (servidor)</div>
+        <p style="margin:0">Sin prefijo especial. Solo existe en el servidor, el navegador <strong>nunca la ve</strong>. Aquí van tus secretos: claves de base de datos, <code class="inl">STRIPE_SECRET_KEY</code>, tokens.</p>
+      </div>
+      <div class="card red"><div class="t">Pública (<code class="inl">NEXT_PUBLIC_</code>)</div>
+        <p style="margin:0">Con el prefijo <code class="inl">NEXT_PUBLIC_</code>, se incrusta en el código que llega al navegador. <strong>Cualquiera puede leerla.</strong> Solo para cosas no secretas (la URL pública de tu API, una clave publicable).</p>
+      </div>
+    </div>
+    <div class="code"><span class="c"># .env — privada: vive solo en el servidor</span><br><span class="k">STRIPE_SECRET_KEY</span>=<span class="s">sk_live_••••••</span><br><span class="k">DATABASE_URL</span>=<span class="s">postgres://••••••</span><br><br><span class="c"># pública: acaba en el navegador, visible para todos</span><br><span class="k">NEXT_PUBLIC_SITE_URL</span>=<span class="s">https://tudominio.com</span></div>
+
+    <div class="note danger reveal"><b>El error que cuesta caro</b> Poner <code class="inl">NEXT_PUBLIC_</code> a una clave secreta "para que funcione en el frontend". Acabas de publicar tu clave secreta a todo internet. Si una clave es secreta, <strong>nunca</strong> lleva ese prefijo: se usa desde el servidor. Si la pusiste mal y ya desplegaste, rótala.</div>
+
+    <div class="note warn reveal"><b>El matiz que confunde a todo el mundo</b> Las <code class="inl">NEXT_PUBLIC_</code> se incrustan <strong>cuando se hace el build</strong>, no en tiempo real. ¿Consecuencia? Si cambias una <code class="inl">NEXT_PUBLIC_</code> en el panel de Vercel, <strong>no cambia nada hasta que vuelves a desplegar</strong> (Redeploy). Las privadas (de servidor) sí se leen en cada petición; estas no. Si "actualicé la variable y sigue igual", es esto: te falta el redeploy.</div>
+
+    <div class="note reveal"><b>Vercel tiene tres entornos</b> Al guardar una variable eliges si vale para <strong>Production</strong>, <strong>Preview</strong> y/o <strong>Development</strong>. Lo profesional: claves de prueba (Stripe test, base de datos de staging) en Preview/Development, y las reales (Stripe live, BBDD de producción) <strong>solo</strong> en Production. Así una preview nunca cobra de verdad ni toca datos reales.</div>
+  </section>
+
+  <section id="preview">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-ramas"/></svg><span>05 — Preview y producción</span></div>
+    <h2>Preview y producción: el flujo que te evita el <span class="hl">90%</span> de los sustos</h2>
+    <p>Esta es la jugada profesional, y es una sola idea: <strong>nunca publicas directo a producción</strong>. Cada cambio pasa primero por una versión de prueba con su propia URL privada, la revisas, y solo entonces la promueves.</p>
+
+    <div class="card gold reveal"><div class="t">La regla de oro del deploy</div>
+      <p style="margin:0"><strong>Preview antes que producción, SIEMPRE.</strong> Subes una rama → Vercel te da una URL de <em>preview</em> automática → la revisas en móvil y escritorio → solo cuando funciona de verdad, fusionas a la rama principal y se publica.</p>
+    </div>
+
+    <p>Así se traduce en la práctica con Vercel:</p>
+    <ol class="steps">
+      <li><b>La rama principal = producción</b><span>Lo que está en tu rama <code class="inl">main</code> es lo que ven los usuarios. No se toca a lo loco.</span></li>
+      <li><b>Cada otra rama = preview</b><span>Trabajas en una rama aparte. Cada push a esa rama genera una URL de preview privada, idéntica a producción pero sin afectar a nadie.</span></li>
+      <li><b>Revisas la preview de verdad</b><span>La abres en el móvil, pruebas los flujos clave, compruebas que las variables cargan. Es gratis y te ahorra el ridículo público.</span></li>
+      <li><b>Fusionas solo cuando funciona</b><span>Merge a <code class="inl">main</code> → Vercel publica esa versión en tu dominio. Con confianza, no con los dedos cruzados.</span></li>
+    </ol>
+
+    <div class="note reveal"><b>Por qué esto lo cambia todo</b> Separas "probar" de "publicar". Puedes experimentar todo lo que quieras en preview sin que un usuario vea nunca un error. El día que tengas clientes reales, este flujo es lo que te deja dormir.</div>
+  </section>
+
+  <section id="dominios">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-dominio"/></svg><span>06 — Tu propio dominio</span></div>
+    <h2>Tu propio <span class="hl">dominio</span>, con HTTPS, sin dramas</h2>
+    <p>Vercel te da una URL gratis (<code class="inl">tu-proyecto.vercel.app</code>), perfecta para probar. Para algo serio quieres tu <strong>propio dominio</strong> (<code class="inl">tudominio.com</code>). Conectarlo es más fácil de lo que parece.</p>
+
+    <ol class="steps">
+      <li><b>Compra el dominio</b><span>En cualquier registrador (Namecheap, Cloudflare, etc.). Es lo único que cuesta dinero aquí, y poco.</span></li>
+      <li><b>Añádelo en Vercel</b><span>En <em>Settings → Domains</em>, escribes tu dominio. Vercel te dice exactamente qué configurar.</span></li>
+      <li><b>Apunta el DNS</b><span>En tu registrador, añades los registros que Vercel te indica (un registro <code class="inl">A</code> o un <code class="inl">CNAME</code>). Es copiar y pegar lo que te dan.</span></li>
+      <li><b>Espera la propagación</b><span>El cambio de DNS tarda de minutos a un par de horas en extenderse. Paciencia: no está roto, está propagándose.</span></li>
+    </ol>
+
+    <div class="card gold reveal"><div class="t">El HTTPS te lo regala</div>
+      <p style="margin:0">En cuanto el dominio apunta bien, Vercel emite y renueva el <strong>certificado HTTPS automáticamente</strong>, gratis. No tienes que tocar nada. El candado del navegador aparece solo.</p>
+    </div>
+
+    <div class="note warn reveal"><b>Decide cuál es tu versión oficial</b> <code class="inl">Tudominio.com</code> o <code class="inl">www.tudominio.com</code>. Elige una como principal y que la otra <strong>redirija</strong> a ella (Vercel lo hace en un clic). Tener las dos vivas sin redirección te divide el SEO y confunde. Una manda, la otra redirige.</div>
+  </section>
+
+  <section id="serverclient">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-capas"/></svg><span>07 — Server y client</span></div>
+    <h2>Server y client: lo que corre <span class="hl">dónde</span>, y por qué importa</h2>
+    <p>Next.js moderno (App Router) ejecuta tu código en <strong>dos sitios distintos</strong>: parte en el servidor, parte en el navegador del usuario. Entender esta frontera te evita los dos errores más típicos al publicar: filtrar un secreto y romper el build.</p>
+
+    <div class="grid2">
+      <div class="card"><div class="t">Server Components (por defecto)</div>
+        <p style="margin:0">Corren <strong>en el servidor</strong>. Aquí puedes leer la base de datos y usar claves secretas con tranquilidad: el navegador nunca ve este código. Es lo que tienes por defecto.</p>
+      </div>
+      <div class="card"><div class="t">Client Components (<code class="inl">"use client"</code>)</div>
+        <p style="margin:0">Corren <strong>en el navegador</strong>. Necesarios para interactividad (clicks, estados, formularios vivos). Aquí <strong>nunca</strong> metas un secreto: todo lo que toca el cliente es público.</p>
+      </div>
+    </div>
+
+    <div class="card red reveal"><div class="t"><span class="n">!</span>El error que la IA comete a menudo</div>
+      <p style="margin:0">Le pides interactividad, marca un componente como <code class="inl">"use client"</code> y dentro deja una clave secreta o una llamada directa a la base de datos. Eso <strong>se filtra al navegador</strong> o rompe el build. La regla: lo sensible vive en el servidor; al cliente solo le pasas el resultado, nunca las llaves.</p>
+    </div>
+
+    <div class="note warn reveal"><b>Una señal de alerta en el código de la IA</b> Si ves <code class="inl">"use client"</code> arriba del archivo y una clave secreta o <code class="inl">process.env</code> de algo privado abajo, para. Eso o no compila o te expone. Mueve la parte sensible a un Server Component o a una ruta de servidor.</div>
+  </section>
+
+  <section id="builderrors">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg><span>08 — Cuando el build falla</span></div>
+    <h2>Cuando el build falla: <span class="hl">leer</span> el error en vez de entrar en pánico</h2>
+    <p>Tarde o temprano un deploy fallará. La buena noticia: el build te dice <strong>qué y dónde</strong> falló, en los logs de Vercel. No tienes que entenderlo todo — solo saber dónde mirar y reconocer las causas típicas.</p>
+
+    <h3>Las 4 causas que explican casi todos los fallos de build</h3>
+    <div class="card"><div class="t"><span class="n">1</span>Falta una variable de entorno</div>
+      <p style="margin:0">El error menciona algo <code class="inl">undefined</code> o una conexión que falla. Casi siempre es una variable que está en tu <code class="inl">.env</code> local pero no en Vercel. <a href="#env" style="color:var(--accent);text-decoration:none">Paso 04 ↗</a>.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">2</span>Mayúsculas en los imports</div>
+      <p style="margin:0">Tu Mac o Windows no distingue <code class="inl">Boton</code> de <code class="inl">boton</code>, pero el servidor de Vercel (Linux) <strong>sí</strong>. Un import con la mayúscula mal pasa en local y rompe en producción. Revisa que el nombre del archivo y el del import coincidan <em>exactamente</em>.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">3</span>Algo de servidor usado en el cliente</div>
+      <p style="margin:0">El error habla de un módulo que "no se puede usar en el cliente". Es el tema del <a href="#serverclient" style="color:var(--accent);text-decoration:none">Paso 07 ↗</a>: algo que solo vive en el servidor se coló en un componente de cliente.</p>
+    </div>
+    <div class="card"><div class="t"><span class="n">4</span>Errores de tipos o de lint estrictos</div>
+      <p style="margin:0">El build de producción es más estricto que <code class="inl">dev</code>. Variables sin usar, tipos que no cuadran (TypeScript) o reglas de lint que en desarrollo eran avisos, aquí <strong>frenan</strong> el build. El log te da archivo y línea.</p>
+    </div>
+
+    <div class="note reveal"><b>El truco que ahorra horas</b> Copia el error del log de Vercel y pásaselo tal cual a la IA, con el contexto <em>"esto me falla en el build de producción de Next.js en Vercel, en local sí compilaba"</em>. Con el mensaje exacto, la IA acierta la causa casi siempre. Sin el mensaje, adivina.</div>
+  </section>
+
+  <section id="rollback">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-rollback"/></svg><span>09 — Deshacer y vigilar</span></div>
+    <h2>Rollback y vigilancia: <span class="hl">dormir</span> tranquilo</h2>
+    <p>Publicar no es el final. Un producto en internet necesita poder <strong>volver atrás</strong> cuando algo sale mal y <strong>enterarse</strong> si se cae. Las dos cosas, con Vercel, son casi gratis.</p>
+
+    <div class="card gold reveal"><div class="t">Rollback en menos de un minuto</div>
+      <p style="margin:0">Cada deploy queda guardado. Si publicas algo y se rompe, entras en el panel, eliges una versión anterior que funcionaba y la promueves a producción. <strong>Vuelves a la normalidad en segundos, sin tocar código.</strong> Esto es lo que convierte un desastre en un susto.</p>
+    </div>
+
+    <h3>Lo mínimo para no ir a ciegas</h3>
+    <div class="do">
+      <div><span class="m">✓</span><div><strong>Errores con contexto → Sentry:</strong> los logs de Vercel te dan el error; <strong>Sentry</strong> te dice además qué usuario, en qué navegador y con qué pasos llegó. Tiene plan gratis y SDK oficial para Next.js. Es el estándar.</div></div>
+      <div><span class="m">✓</span><div><strong>Analítica y rendimiento → Vercel Analytics + Speed Insights:</strong> uso real de tus páginas y tus Core Web Vitals medidos con usuarios de verdad. Se activan con un clic.</div></div>
+      <div><span class="m">✓</span><div><strong>Aviso de caídas → un monitor de uptime:</strong> <strong>Better Stack</strong>, <strong>UptimeRobot</strong> o <strong>Checkly</strong> hacen ping a tu web y te avisan (email/Slack) si deja de responder, sin que mires nada.</div></div>
+    </div>
+
+    <div class="note warn reveal"><b>El estándar mínimo</b> Debes poder volver a una versión que funcionaba en <strong>menos de 2 minutos</strong>. Con el rollback de Vercel ya lo cumples — pero pruébalo una vez <em>antes</em> de necesitarlo, para saber dónde está el botón el día que tengas prisa y nervios.</div>
+  </section>
+
+  <section id="checklist">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-checklist"/></svg><span>10 — La checklist</span></div>
+    <h2>La <span class="hl">checklist</span> de publicación</h2>
+    <p>Esto es lo que repasas antes de cada deploy a producción. Sin saltarte líneas. <em>(Puedes marcarlas — se guardan mientras tengas la página abierta.)</em></p>
+
+    <h3>Antes del primer deploy</h3>
+    <div class="card"><ul class="check" data-key="dep-first">
+      <li><span class="box"></span><span>Repositorio en GitHub (privado si hay datos o lógica de negocio)</span></li>
+      <li><span class="box"></span><span><code class="inl">.gitignore</code> correcto: <code class="inl">.env</code>, <code class="inl">node_modules</code> y <code class="inl">.next</code> ignorados</span></li>
+      <li><span class="box"></span><span>Lockfile (<code class="inl">package-lock.json</code> / <code class="inl">pnpm-lock.yaml</code>) subido al repo</span></li>
+      <li><span class="box"></span><span><code class="inl">npm run build</code> pasa en local, sin errores</span></li>
+      <li><span class="box"></span><span>Todas las variables del <code class="inl">.env</code> metidas en Vercel</span></li>
+    </ul></div>
+
+    <h3>Variables y seguridad</h3>
+    <div class="card"><ul class="check" data-key="dep-env">
+      <li><span class="box"></span><span>Ninguna clave secreta lleva el prefijo <code class="inl">NEXT_PUBLIC_</code></span></li>
+      <li><span class="box"></span><span>Ningún secreto dentro de un componente <code class="inl">"use client"</code></span></li>
+      <li><span class="box"></span><span>Variables separadas entre producción y preview si hace falta (claves de prueba vs reales)</span></li>
+    </ul></div>
+
+    <h3>Antes de cada publicación a producción</h3>
+    <div class="card"><ul class="check" data-key="dep-prod">
+      <li><span class="box"></span><span>Cambio revisado en una URL de <strong>preview</strong> antes de fusionar</span></li>
+      <li><span class="box"></span><span>Preview probada en <strong>móvil real</strong>, no solo en escritorio</span></li>
+      <li><span class="box"></span><span>Dominio apuntando bien y con HTTPS activo (candado en el navegador)</span></li>
+      <li><span class="box"></span><span>Versión oficial decidida: <code class="inl">www</code> o sin <code class="inl">www</code>, con redirección de la otra</span></li>
+      <li><span class="box"></span><span>Sabes dónde está el botón de <strong>rollback</strong> por si hay que volver atrás</span></li>
+    </ul></div>
+    <button class="reset" id="resetc">↺ Reiniciar checklists</button>
+
+    <div class="note ok reveal"><b>Si pasas esta checklist</b>, no con los dedos cruzados. Y tienes red de seguridad: preview para no romper, y rollback para volver si algo se cuela.</div>
+  </section>
+
+  <section id="cierre">
+    <div class="eyebrow errnum"><svg class="ico" aria-hidden="true"><use href="#i-escudo"/></svg><span>El siguiente paso</span></div>
+    <h2>Ya está en producción. ¿Está <span class="hl">protegido</span>?</h2>
+    <p>Sabes publicar tu app de Next.js como un profesional: Git, Vercel, variables, preview, dominio y rollback. Pero "estar en internet" también significa estar <strong>expuesto</strong>: formularios públicos, datos de usuarios, una superficie que cualquiera puede tantear. Publicar bien es la mitad; la otra mitad es que aguante a quien intente reventarlo.</p>
+
+    <div class="bigline reveal">Publicar te pone en internet.<br><span class="hl">Asegurar te mantiene en internet.</span></div>
+
+    <div class="cta reveal">
+      <h2>¿Y si lo que tienes delante es más grande que una guía?</h2>
+      <p>Esto cubre el flujo de trabajo. Si el atasco es otro —un proceso que no escala, algo que hay que automatizar de verdad, o un sistema que hay que montar entero— cuéntamelo y te digo qué haría yo.</p>
+      <a href="https://guias-ia.vercel.app/#contacto" class="btn" id="ctaNext">Cuéntame tu proyecto <span aria-hidden="true">&#8594;</span></a>
+      <span class="btn-note">Contesto yo, normalmente en menos de 24 h. Sin lista de correo detrás.</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Construye con IA y publícalo como un profesional. Sistemas, no demos.</p>
+    <a class="sig" href="https://instagram.com/noelaliaga_" target="_blank" rel="noopener">@noelaliaga_</a>
+    <p>Sígueme para construir software real con IA</p>
+  </footer>
+
+  </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  // progress
+  var bar=document.getElementById('progress');
+  function p(){var h=document.documentElement,s=h.scrollTop||document.body.scrollTop,m=(h.scrollHeight-h.clientHeight)||1;bar.style.width=(s/m*100)+'%';}
+  window.addEventListener('scroll',p,{passive:true});p();
+
+  // active nav on scroll
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function act(){
+    var pos=window.scrollY+140,idx=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=pos)idx=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',act,{passive:true});act();
+
+  // checklists (persist in sessionStorage)
+  function load(k){try{return JSON.parse(sessionStorage.getItem('ck_'+k)||'[]');}catch(e){return[];}}
+  function save(k,v){try{sessionStorage.setItem('ck_'+k,JSON.stringify(v));}catch(e){}}
+  document.querySelectorAll('.check').forEach(function(ul){
+    var key=ul.getAttribute('data-key'),done=load(key),items=[].slice.call(ul.children);
+    items.forEach(function(li,i){if(done.indexOf(i)>-1)li.classList.add('done');
+      li.addEventListener('click',function(){
+        li.classList.toggle('done');
+        var arr=[];items.forEach(function(x,j){if(x.classList.contains('done'))arr.push(j);});save(key,arr);
+      });
+    });
+  });
+  document.getElementById('resetc').addEventListener('click',function(){
+    document.querySelectorAll('.check li').forEach(function(li){li.classList.remove('done');});
+    ['dep-first','dep-env','dep-prod'].forEach(function(k){save(k,[]);});
+  });
+
+  // scroll reveal (mismo patrón probado en la línea)
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+      });
+    },{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el,i){
+      el.style.transitionDelay=(Math.min(i%4,3)*60)+'ms';
+      io.observe(el);
+    });
+  }else{
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+  }
+})();
+</script>
+</body>
+</html>

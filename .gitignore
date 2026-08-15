@@ -39,3 +39,7 @@ _TEMPLATE_GUIA.html
 
 # --- Recursos de la landing V3, que ya no se usa ---
 assets/
+
+# Versiones anteriores. Ni se publican ni se versionan: para eso está
+# el historial de git. Ver _ARCHIVO_*/LEEME.md
+_ARCHIVO_*/

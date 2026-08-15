@@ -42,3 +42,7 @@ assets/
 .env.local
 .env*
 .vercel/
+
+# Versiones anteriores. Ni se publican ni se versionan: para eso está
+# el historial de git. Ver _ARCHIVO_*/LEEME.md
+_ARCHIVO_*/

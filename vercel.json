@@ -4,6 +4,38 @@
   "trailingSlash": true,
   "rewrites": [
     {
+      "source": "/guias/deploy-real-nextjs-vercel",
+      "destination": "/05_DEPLOY_NEXTJS/deploy_nextjs_completa_FREE"
+    },
+    {
+      "source": "/guias/deploy-real-nextjs-vercel/",
+      "destination": "/05_DEPLOY_NEXTJS/deploy_nextjs_completa_FREE"
+    },
+    {
+      "source": "/guias/seguridad-real-guia-completa",
+      "destination": "/04_SEGURIDAD_IA/seguridad_ia_completa_FREE"
+    },
+    {
+      "source": "/guias/seguridad-real-guia-completa/",
+      "destination": "/04_SEGURIDAD_IA/seguridad_ia_completa_FREE"
+    },
+    {
+      "source": "/guias/de-interfaz-a-producto-real",
+      "destination": "/02_ERRORES_APPS_IA/interfaz_a_producto_real_FREE"
+    },
+    {
+      "source": "/guias/de-interfaz-a-producto-real/",
+      "destination": "/02_ERRORES_APPS_IA/interfaz_a_producto_real_FREE"
+    },
+    {
+      "source": "/guias/construir-con-ia-sin-romper-nada",
+      "destination": "/01_GIT_SIN_ROMPER/git_completa_FREE"
+    },
+    {
+      "source": "/guias/construir-con-ia-sin-romper-nada/",
+      "destination": "/01_GIT_SIN_ROMPER/git_completa_FREE"
+    },
+    {
       "source": "/guias/git-basico-sin-romper-tu-proyecto",
       "destination": "/01_GIT_SIN_ROMPER/mini_git_sin_romper_FREE"
     },

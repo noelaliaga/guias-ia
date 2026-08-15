@@ -207,3 +207,57 @@ h1 .hl,h2 .hl,h3 .hl,h4 .hl{
 .rail a,.rail span,.rail p,.rail li{color:var(--ink-2)}
 .rail a:hover{color:var(--topic)}
 .rail [aria-current],.rail .is-actual{background:var(--topic-soft);color:var(--topic)}
+
+/* ==========================================================================
+   RESTOS DEL TURQUESA
+   ──────────────────────────────────────────────────────────────────────────
+   Las guías nacieron con --accent:#5eead4 y, además del token, hay reglas
+   que escribieron ese color a pelo como rgba(94,234,212,…). Redefinir el
+   token no las alcanza: hay que sobrescribir declaración por declaración.
+
+   Casi todas son alfas del 5 al 30%, así que no cantan a simple vista, pero
+   estaban en las DOCE guías. Las dos que sí se notan:
+     ::selection      · se ve cada vez que alguien selecciona texto
+     *:focus-visible  · es el anillo de foco al navegar con teclado
+
+   Esta hoja la cargan todas, así que se arregla una vez.
+   ========================================================================== */
+
+::selection{background:rgba(56,189,248,.28);color:var(--text)}
+
+/* Anillo de foco. Sólido y en el azul de 5,6:1: un borde translúcido sobre
+   fondo claro se queda por debajo del 3:1 que exige AA para elementos no
+   textuales, y el foco es justo lo que no puede ser dudoso. */
+*:focus-visible{outline:2px solid #0369a1!important;outline-offset:2px}
+
+/* Píldoras y etiquetas */
+.sb-tag,.eyebrow-pill,.topmobile .tg{
+  background:rgba(56,189,248,.07)!important;
+  border-color:rgba(2,132,199,.30)!important;
+}
+
+/* Tarjeta destacada */
+.card.gold{
+  background:linear-gradient(160deg,rgba(56,189,248,.06),var(--surface))!important;
+  border-color:rgba(2,132,199,.28)!important;
+}
+.card.gold:hover{border-color:rgba(2,132,199,.48)!important}
+
+/* Línea de flujo, mapa de módulos y tarjetas de sistema */
+.flowline span.on{
+  background:rgba(56,189,248,.07)!important;
+  border-color:rgba(2,132,199,.34)!important;
+}
+.jstep:hover,.sysc-step:hover{background:rgba(56,189,248,.06)!important}
+.jstep.final,.sysc-step.final{background:rgba(56,189,248,.07)!important}
+.jstep .jn,.sysc-n,.gate .gn b{
+  background:rgba(56,189,248,.10)!important;
+  border-color:rgba(2,132,199,.24)!important;
+}
+.gate:hover{border-color:rgba(2,132,199,.30)!important}
+.prompt{border-color:rgba(2,132,199,.24)!important}
+
+/* Halo de las piezas que lo llevan */
+.journey,.system-card{
+  box-shadow:0 0 0 1px rgba(2,132,199,.10),0 24px 60px -34px rgba(11,15,20,.45)!important;
+}
