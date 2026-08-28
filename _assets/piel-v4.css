@@ -261,3 +261,81 @@ h1 .hl,h2 .hl,h3 .hl,h4 .hl{
 .journey,.system-card{
   box-shadow:0 0 0 1px rgba(2,132,199,.10),0 24px 60px -34px rgba(11,15,20,.45)!important;
 }
+
+/* ==========================================================================
+   TANDA V4c · LO OSCURO QUE SOBREVIVIÓ AL CAMBIO DE PIEL      2026-08-28
+   ──────────────────────────────────────────────────────────────────────────
+   Auditoría con navegador real (contraste calculado elemento a elemento, a
+   390px y a 1280px, sobre las trece guías). El patrón es siempre el mismo:
+   la guía escribió un color oscuro A PELO, la piel clara redefinió la tinta,
+   y quedó tinta oscura sobre fondo oscuro. Lo que sigue es esa lista, cerrada.
+
+   Nada de esto es rediseño: son los sitios donde el color va a pelo y el
+   bloque de arriba —«hay que sobrescribir declaración por declaración»— no
+   había llegado todavía.
+   ========================================================================== */
+
+/* --- 1 · La barra superior de móvil (library.css, dentro de @media) -------
+   Era el peor de todos: barra en rgba(11,13,16,.88) con el título en tinta
+   #0b0f14 encima. 1,32:1 — el título estaba, pero no se leía. Afectaba a las
+   tres guías de library.css (Git, Seguridad, Claude Code) y solo en móvil,
+   que es justo donde más se leen. Mismo cristal que .topmobile en el resto. */
+.topbar{
+  background:rgba(247,249,251,.92)!important;
+  border-bottom:1px solid var(--line)!important;
+}
+.topbar .who{color:var(--ink)}
+.topbar a.back{color:var(--ink-2)}
+.topbar a.back:hover{color:var(--topic)}
+
+/* --- 2 · El bloque de código de library.css ------------------------------
+   .code y pre ya estaban resueltos arriba, pero library.css llama al suyo
+   .b-code y se quedó fuera: fondo #0a0c0f con color:var(--ink) —que la piel
+   había pasado a tinta oscura— daba 1,03:1. Bloques enteros de comandos
+   invisibles en Claude Code y en Seguridad. Mismo trato que .code y pre. */
+.b-code{
+  background:#0b0f14!important;
+  border:0!important;
+  color:rgba(255,255,255,.86)!important;
+  border-radius:14px;
+  box-shadow:0 2px 4px rgba(11,15,20,.1),0 22px 48px -26px rgba(11,15,20,.5);
+}
+.b-code .c{color:rgba(255,255,255,.42)!important}
+.b-code .k{font-family:var(--mono)!important;font-style:normal!important;color:var(--accent-mat)!important}
+
+/* --- 3 · La sintaxis de color dentro de los bloques oscuros ---------------
+   --ok y --danger se recalibraron para leerse sobre PAPEL (#15803d, #be123c).
+   Dentro del bloque de código el fondo sigue siendo oscuro, así que ahí esos
+   mismos valores caen a 2,3:1 y 3,1:1. Sobre oscuro van los tintes claros. */
+.b-code .s,.code .s,pre .s{color:#86efac!important}
+.b-code .w,.code .w,pre .w{color:#fda4af!important}
+
+/* --- 4 · Los paneles de terminal de Agentes y Automatización --------------
+   Son oscuros a propósito y así se quedan: lo que fallaba era el comentario
+   en gris apagado (#5f7086 / #5b6b80 → 3,2–3,6:1). Se sube el gris hasta
+   pasar AA sin perder el matiz de «esto es un comentario, no un comando». */
+.term .mono-c{color:#8a9bb3!important}
+.arranque .meta .m2,.arranque .der .mas{color:#8a9bb3!important}
+
+/* --- 5 · La cabecera de la tarjeta «ruta» ---------------------------------
+   .journey-head llevaba background:rgba(0,0,0,.22), un lavado de la época
+   oscura: sobre la tarjeta clara se convierte en una banda gris sucia y deja
+   su título en 2,84:1. Pasa a ser una superficie más de la casa. */
+.journey-head{background:var(--surface-2)!important;border-bottom:1px solid var(--border)!important}
+.journey-head .ttl{color:var(--text-dim)!important}
+
+/* --- 6 · El número del último paso de la ruta -----------------------------
+   Esto lo rompió la propia piel: el bloque de arriba pinta .jstep .jn con un
+   azul al 10% !important, y eso se come el degradado del paso final pero no
+   su color de texto —que era var(--bg), o sea papel—. Resultado: número
+   blanco sobre azul clarito, 1,13:1. Se le devuelve su relleno sólido. */
+.jstep.final .jn{
+  background:var(--accent)!important;
+  border-color:transparent!important;
+  color:#fff!important;
+}
+
+/* --- 7 · Código en línea --------------------------------------------------
+   library.css lo pinta con --topic (#0284c7, 3,4:1 sobre su propia píldora).
+   Baja al azul de cuerpo, que es el que ya usa .inl en las demás guías. */
+:where(p,li,td) code{color:var(--accent)}
